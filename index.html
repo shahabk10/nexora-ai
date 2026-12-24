@@ -167,6 +167,54 @@ footer{border-top:1px solid var(--line);padding:30px 0 calc(34px + max(env(safe-
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toast{transition:none}}
 </style>
+
+<style id="nexora-animated-theme">
+/* Nexora animated black / white / logo-blue theme */
+:root{--bg:#f7f9fc;--panel:#ffffff;--panel2:#eef4fb;--ink:#05070a;--muted:#526173;--line:#d7e3f0;--accent:#0161cd;--accent-ink:#fff;--lime:#5db2ff;--dark:#030609;--dark2:#07111d;--dark-ink:#f7fbff;--dark-muted:#b9c9da;--shadow:0 22px 55px rgba(1,35,75,.16)}
+@media(prefers-color-scheme:dark){:root{--bg:#030609;--panel:#0a111b;--panel2:#0d1928;--ink:#f4f8fd;--muted:#a9bccd;--line:#1d3047;--accent:#4da3ff;--accent-ink:#03101f;--shadow:0 22px 55px rgba(0,0,0,.5)}}
+body{overflow-x:hidden;background:linear-gradient(180deg,var(--bg),var(--panel2) 55%,var(--bg))}
+.hero{position:relative;background:radial-gradient(760px 460px at 88% -12%,rgba(1,97,205,.72),transparent 62%),radial-gradient(520px 340px at 4% 105%,rgba(93,178,255,.28),transparent 65%),linear-gradient(145deg,#020407,#071522 58%,#02070d)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(2px);opacity:.75}
+.hero::before{width:340px;height:340px;right:-110px;top:90px;background:radial-gradient(circle,rgba(93,178,255,.35),transparent 68%);animation:floatOrb 7s ease-in-out infinite}
+.hero::after{width:210px;height:210px;left:-70px;bottom:-60px;background:radial-gradient(circle,rgba(1,97,205,.45),transparent 68%);animation:floatOrb 9s ease-in-out infinite reverse}
+.hero-grid{position:relative;z-index:1}
+.hero h1 em{background:linear-gradient(90deg,#fff,#5db2ff,#0161cd,#9fd2ff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.hero .tag{background:rgba(255,255,255,.06);border-color:rgba(93,178,255,.38);backdrop-filter:blur(10px)}
+.hero-points span{border-color:rgba(93,178,255,.35);background:rgba(255,255,255,.045);backdrop-filter:blur(8px)}
+.btn{background:linear-gradient(135deg,#0161cd,#2490ff);color:#fff;box-shadow:0 12px 30px rgba(1,97,205,.32);transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+.btn:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(1,97,205,.42);filter:brightness(1.06)}
+.btn.secondary{background:rgba(255,255,255,.04);border-color:rgba(159,210,255,.45);box-shadow:none}
+.chat{animation:floatCard 6s ease-in-out infinite;border-color:rgba(93,178,255,.45)}
+.chat-head{background:linear-gradient(135deg,#030609,#08284a)}
+.chat-live{background:#5db2ff;color:#03101f}
+.msg.user{background:#0161cd}.chip:hover{border-color:#0161cd;color:#0161cd}
+.chat-form button{background:#0161cd;color:#fff}
+.card,.step,.arch-step{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+.card:hover,.step:hover,.arch-step:hover{transform:translateY(-6px);border-color:rgba(1,97,205,.55);box-shadow:0 22px 45px rgba(1,35,75,.16)}
+.card.featured,.pack.pop,.deliver{background:radial-gradient(520px 280px at 90% 0%,rgba(1,97,205,.65),transparent 62%),linear-gradient(145deg,#030609,#071522)}
+.arch-step:not(:last-child)::after{background:#0161cd;color:#fff;animation:pulseArrow 2.2s ease-in-out infinite}
+.step .n{background:linear-gradient(135deg,#0161cd,#5db2ff);color:#fff}
+.pop-badge{background:#5db2ff;color:#03101f}
+.final{background:radial-gradient(650px 330px at 85% 0%,rgba(1,97,205,.75),transparent 62%),linear-gradient(145deg,#020407,#071522)}
+.toast{color:#9fd2ff;border-color:rgba(93,178,255,.45)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.75,.25,1);transition-delay:var(--reveal-delay,0ms)}
+.reveal.is-visible{opacity:1;transform:none}
+.founder-section{padding:70px 18px;background:radial-gradient(620px 320px at 50% 0%,rgba(1,97,205,.20),transparent 65%)}
+.founder-card{width:min(760px,100%);margin:auto;text-align:center;padding:clamp(30px,6vw,52px);border:1px solid rgba(1,97,205,.35);border-radius:32px;background:linear-gradient(155deg,var(--panel),var(--panel2));box-shadow:var(--shadow);position:relative;overflow:hidden}
+.founder-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#030609,#0161cd,#5db2ff,#fff,#0161cd);background-size:220% 100%;animation:shine 5s linear infinite}
+.founder-kicker{font-family:"JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-size:.75rem;font-weight:700}
+.founder-card h2{font-size:clamp(2rem,6vw,3.2rem);margin:12px 0 8px}
+.founder-card p{color:var(--muted);font-size:1.08rem}
+.founder-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+.founder-links a{text-decoration:none;font-weight:800;padding:13px 20px;border-radius:999px;border:1px solid var(--accent);transition:transform .25s ease,background .25s ease,color .25s ease}
+.founder-links a:first-child{background:#0161cd;color:#fff}.founder-links a:hover{transform:translateY(-3px)}
+@keyframes floatOrb{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-24px,28px,0) scale(1.08)}}
+@keyframes floatCard{0%,100%{transform:translateY(0) rotate(-.25deg)}50%{transform:translateY(-12px) rotate(.25deg)}}
+@keyframes shine{to{background-position:220% 0}}
+@keyframes pulseArrow{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.18)}}
+@media(max-width:600px){.hero{border-radius:0 0 26px 26px}.hero-grid{padding:38px 0 42px}.chat{animation-duration:7s}.founder-section{padding:48px 14px}.founder-links a{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
 </head>
 <body>
 
@@ -558,5 +606,17 @@ footer{border-top:1px solid var(--line);padding:30px 0 calc(34px + max(env(safe-
 
 })();
 </script>
-<section style="padding:40px;text-align:center"><h2>Founder</h2><p>Shahab Ullah Khattak — Founder of Nexora AI</p><a href="https://shahabk10.github.io/shahabkhattak-profile/">Founder Profile Card</a> | <a href="https://github.com/shahabk10">GitHub</a></section></body>
+<section class="founder-section" aria-labelledby="founder-heading"><div class="founder-card"><div class="founder-kicker">Founder</div><h2 id="founder-heading">Shahab Ullah Khattak</h2><p>Founder of Nexora AI</p><div class="founder-links"><a href="https://shahabk10.github.io/shahabkhattak-profile/">Founder Profile Card</a><a href="https://github.com/shahabk10">GitHub</a></div></div></section>
+<script id="nexora-reveal-script">
+(() => {
+  const items = document.querySelectorAll('.sec-head,.card,.step,.arch-step,.deliver,.final,.founder-card,.industries span');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  items.forEach((el, i) => { el.classList.add('reveal'); el.style.setProperty('--reveal-delay', `${(i % 4) * 80}ms`); });
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px' });
+  items.forEach(el => observer.observe(el));
+})();
+</script>
+</body>
 </html>
