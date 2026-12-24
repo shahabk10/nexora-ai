@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAE1klEQVR42u3ZeWwUVRwH8O/vzc7s1b16cfTacrSANFhQWhCUxEQweJQYTUjASCp/of7DH2o8Es/Iv0Ig4QhEAxINJqLgEZFCOEQMBbFaWqk9KLRdWHa33dmd3Zn3/IPK0W5IV1uR5P3+fTNv3uf95vfbmVkSQuBuDoa7PCRAAiRAAiRAAiRAAiRAAiRAAiRAAiRAAu5M2P7xmeF4ujeatgRy3cpEv/3mIcPkZ7vipzv1tpAxYHCHSkV+rarEWV3qDrjV28z54/nY+m8urXywYElV7hgCDp2Lbv6h70Sb3hfnFkfAyWaXOdY+Ov6hSl/a4ruOX950IHSqM5FOAgIQAkQgwIYpE+wr5wXWPDwuLyczY8P3vbv2h0I6Xzwzl2hEi6GsvsxZXLz1Rde6r0KppIAAmAARLAEit4d98PSEo63x3ccisAAGl4sVeBSfU0maoi9qRnSOlADRfVMd21cHZxa5M2xNc3Tjd70rFuY9Xp03wiVlB1i378Irn1wCMZ+X1VX75k12azbW2KnvOBLu1wVIgBMEKou11Q/lPjLTV5qrqQqzBMJx8/gf/VsaLjc06zwlKku0r9dOKS9w/vsayALQ0pOoeac5EuXTS+07VpfNLfdcH/roaGjV1k4uGDh/ptb34YrScV5t+AxCiDUft286EEYaT9R4ttWX5996L/VEU/sbw4tm+CYVOke/C+35+UokYtkd2LCy5ObVA3iyOlBeqCJtza9wbasPZlz9xavGSzs79p3uBzFobG/jQO3bv7//Zbeesq4f8+7ei/Xr21/+rGvk25pFEZ/8MwEuZpW5F1Z4hgx5HEpRQDvfbgQLtBx7hjnPXogv39jW1J4CASoRA4DzvenXdl/8rTuxtX6SQ2UAeqJp2FhvzOICCo1qBizOIwkLAkUBVVWGnsUYOWwMgJ7iGRvuc1vamjoNaFRX6/n8xbK6ao8wBRhBVXYeiWw73HftSIURADbCBpQVgDHm0hgA3eAZ88sIIBAADB3d3NB3qtUAw6tL8/e8MHXZnLwFFTmwuMdB430MhE0HQ/Gkda1IkM3qswAQcM9EB7joCqfihjX8AC4EBNiw+eKGufvEVQjMnep6s67o2u7abQQOv8v27AN+MDrXk27q1m9caYweJVYtzJ8xxbGkyuuyKxk6DADKsH3dEbOlxwBh2Wy/Qx08seNKCkQ2BYur/E4HmWne0mcAIEbZttEsinjaBNexN6a7NCXTPSq4uDlbN2LAsBIpARsF8wdbk56yvj0bAzApXw3m2d0aS8R5LGHdmIXGJgMAfM4MFfz3DwoAcD60BgIuxetk4DjSOmBy3p80X9/T9UtHEgzLa3OJUTItQNBsdH3pJMYmA7evkRwng0BqWHUUB+wLKtz7T/ZvORRu6jauxs0zHUlYqJnmXF6bd7A5NjBgQlWKA+qgX4BDjFUGbhNLZ3nBRDxp8Vuvrir03lPF5RPVVNxqaIydadVhifsrnNufD7o0xedUNI1KAmxOMAfA5EI7hAjmayPvpDRaf7OaXHz60xWvgz12b4Yn4bZQYmvD5V8vJDSNLap0r5hf4HcNJv9wS9SuUM1kL4BYwjraGptTnlPoUf9rwMhCZN0m/2dvZDTqM8p3YgmQAAmQAAmQAAmQAAmQAAmQAAmQAAm4M/EX4MfoqkB46y4AAAAASUVORK5CYII=">
+<title>Nexora AI — AI Services for Business</title>
+<meta name="description" content="Nexora AI is an AI services company: AI chatbots, automation & agents, AI video & content, AI-powered websites, document AI and AI consulting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf2ee; --panel:#ffffff; --panel2:#e2eae4; --ink:#0b1a15; --muted:#4c5f57;
+  --line:#c9d6cd; --accent:#087a57; --accent-ink:#ffffff; --lime:#c6f04a;
+  --dark:#071511; --dark2:#0d231c; --dark-ink:#eef7f1; --dark-muted:#a9c2b4;
+  --shadow:0 18px 45px rgba(7,30,22,.13); --radius:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#060f0c;--panel:#0c1c16;--panel2:#12261e;--ink:#edf6f0;--muted:#a7beb1;--line:#234033;--accent:#2fd598;--accent-ink:#04120c;--shadow:0 18px 45px rgba(0,0,0,.45)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3{font-family:Sora,Manrope,sans-serif;line-height:1.08;margin:0;letter-spacing:-.02em}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+button{min-height:40px;cursor:pointer}
+.wrap{width:min(1180px,100% - 36px);margin-inline:auto}
+.mono{font-family:"JetBrains Mono",monospace}
+.tag{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:999px;border:1px solid transparent;background:var(--lime);color:#10200f;font-weight:800;text-decoration:none}
+.btn.secondary{background:transparent;color:var(--dark-ink);border-color:#3a5a4c}
+.btn.green{background:var(--accent);color:var(--accent-ink)}
+.btn:active{transform:translateY(1px)}
+/* header */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:Sora,sans-serif;font-weight:800;font-size:1.02rem;white-space:nowrap}
+.logo-mark{height:42px;width:auto;border-radius:10px;background:#fff;padding:4px 8px;flex:none;border:1px solid var(--line);object-fit:contain}
+.logo small{display:block;font-family:"JetBrains Mono",monospace;font-weight:400;font-size:.58rem;letter-spacing:.18em;color:var(--muted)}
+.nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.nav-links a{text-decoration:none;font-weight:700;font-size:.9rem;padding:10px 11px;border-radius:999px;color:var(--muted)}
+.nav-links a:hover{color:var(--ink);background:var(--panel2)}
+.nav .btn{min-height:42px;padding:9px 16px;font-size:.9rem}
+/* hero */
+.hero{background:radial-gradient(720px 420px at 88% -10%,#14503c 0%,transparent 60%),var(--dark);color:var(--dark-ink);border-radius:0 0 34px 34px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;padding:58px 0 52px;align-items:center}
+.hero .tag{background:#0d231c;border-color:#2b4a3d;color:var(--dark-muted)}
+.hero h1{font-size:clamp(2.35rem,5.4vw,4.35rem);margin:20px 0 18px}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero .lede{font-size:1.12rem;color:var(--dark-muted);max-width:34rem}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero-points{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.hero-points span{font-size:.85rem;font-weight:700;border:1px solid #2b4a3d;border-radius:999px;padding:8px 12px;color:#cfe4d7}
+.hero-points b{color:var(--lime)}
+/* chat */
+.chat{background:#f7faf7;color:#0b1a15;border-radius:24px;box-shadow:0 30px 70px rgba(0,0,0,.4);overflow:hidden;border:1px solid #2b4a3d}
+.chat-head{display:flex;align-items:center;gap:12px;padding:15px 18px;background:#0d231c;color:#eef7f1}
+.chat-avatar{width:40px;height:40px;border-radius:12px;background:var(--lime);color:#10200f;display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:800;flex:none;object-fit:contain;background:#fff;padding:3px}
+.chat-head b{display:block;font-family:Sora,sans-serif}
+.chat-head small{color:#9fc3ae;display:flex;align-items:center;gap:6px}
+.chat-head small i{width:7px;height:7px;border-radius:50%;background:#2fd598;display:block}
+.chat-live{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:.65rem;letter-spacing:.12em;color:#10200f;background:var(--lime);padding:5px 9px;border-radius:999px;font-weight:600}
+.chat-body{height:330px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#f7faf7,#edf3ee)}
+.msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:.94rem;line-height:1.45;white-space:pre-line}
+.msg.bot{background:#fff;border:1px solid #d8e3da;border-bottom-left-radius:5px;align-self:flex-start}
+.msg.user{background:#087a57;color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+.msg.typing{color:#6b7f74;font-family:"JetBrains Mono",monospace;font-size:.8rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px 4px;background:#edf3ee}
+.chip{min-height:38px;border:1px solid #b9cec0;background:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:.83rem;color:#0b3d2c}
+.chip:hover{border-color:#087a57}
+.chat-form{display:flex;gap:9px;padding:12px 14px 15px;background:#edf3ee}
+.chat-form input{flex:1;min-width:0;min-height:48px;border:1px solid #b9cec0;border-radius:999px;padding:12px 16px;background:#fff;color:#0b1a15}
+.chat-form button{min-height:48px;border:0;border-radius:999px;background:#0b1a15;color:var(--lime);font-weight:800;padding:12px 18px}
+.chat-note{padding:0 18px 14px;background:#edf3ee;color:#63766b;font-size:.78rem}
+/* sections */
+section{padding:64px 0 8px}
+.sec-head{max-width:44rem;margin-bottom:30px}
+.sec-head h2{font-size:clamp(1.8rem,3.6vw,2.7rem);margin:16px 0 12px}
+.sec-head p{color:var(--muted);font-size:1.05rem}
+.industries{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.industries span{font-weight:800;font-size:.88rem;padding:9px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.grid{display:grid;gap:16px}
+.services{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:0 4px 18px rgba(7,30,22,.04)}
+.card .num{font-family:"JetBrains Mono",monospace;color:var(--accent);font-weight:600;font-size:.8rem}
+.card h3{font-size:1.3rem;margin:12px 0 9px}
+.card p{color:var(--muted)}
+.card ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.card li{padding-left:24px;position:relative;font-weight:600;font-size:.94rem}
+.card li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:800}
+.card.featured{background:var(--dark);color:var(--dark-ink);border-color:#2b4a3d}
+.card.featured p{color:var(--dark-muted)}
+.card.featured .num{color:var(--lime)}
+/* architecture */
+.arch{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch}
+.arch-step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+.arch-step b{font-family:Sora,sans-serif;display:block;margin-bottom:6px}
+.arch-step span{color:var(--muted);font-size:.88rem}
+.arch-step .k{font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.1em;color:var(--accent);display:block;margin-bottom:10px}
+.arch-step:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);z-index:2;width:22px;height:22px;border-radius:50%;background:var(--lime);color:#10200f;display:grid;place-items:center;font-weight:800;font-size:.8rem}
+/* process */
+.steps{grid-template-columns:repeat(3,1fr)}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.step .n{width:42px;height:42px;border-radius:50%;background:var(--panel2);color:var(--accent);display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:800;margin-bottom:15px}
+.step h3{font-size:1.08rem;margin-bottom:8px}
+.step p{color:var(--muted);font-size:.94rem}
+.deliver{margin-top:16px;background:var(--dark);color:var(--dark-ink);border-radius:var(--radius);padding:28px;display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center}
+.deliver h3{font-size:1.45rem;margin-bottom:10px}
+.deliver p{color:var(--dark-muted)}
+code.snippet{display:block;background:#04100b;border:1px solid #2b4a3d;border-radius:14px;padding:17px;font-family:"JetBrains Mono",monospace;font-size:.82rem;line-height:1.65;color:#b9f2d4;white-space:pre-wrap;word-break:break-word}
+.copy-btn{margin-top:12px;border:1px solid #3a5a4c;background:transparent;color:var(--dark-ink);border-radius:999px;padding:10px 16px;font-weight:800;min-height:44px}
+.copy-btn.light{border-color:var(--line);color:var(--ink)}
+/* packages */
+.packages{grid-template-columns:repeat(3,1fr);align-items:stretch}
+.pack{display:flex;flex-direction:column}
+.pack .price{font-family:Sora,sans-serif;font-size:2.35rem;font-weight:800;margin:14px 0 2px}
+.pack .price small{font-size:.9rem;color:var(--muted);font-family:Manrope,sans-serif;font-weight:700}
+.pack .btn{margin-top:22px}
+.pack.pop{background:var(--dark);color:var(--dark-ink);border-color:#2b4a3d;box-shadow:var(--shadow)}
+.pack.pop p,.pack.pop .price small{color:var(--dark-muted)}
+.pop-badge{align-self:flex-start;background:var(--lime);color:#10200f;font-weight:800;font-size:.75rem;padding:6px 10px;border-radius:999px}
+.note{color:var(--muted);font-size:.9rem;margin-top:16px}
+/* brief */
+.brief{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+form.brief-form{display:grid;gap:14px}
+.field label{display:block;font-weight:800;font-size:.9rem;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);padding:12px 14px}
+.field textarea{min-height:92px;resize:vertical}
+#briefOut{width:100%;min-height:300px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:16px;font-family:"JetBrains Mono",monospace;font-size:.85rem;line-height:1.6;resize:vertical}
+.reco{background:var(--panel2);border-radius:14px;padding:15px 17px;font-weight:700;margin-bottom:14px}
+.reco b{color:var(--accent)}
+/* faq + footer */
+.faq{display:grid;gap:11px;max-width:52rem}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px 20px}
+summary{font-weight:800;padding:16px 0;cursor:pointer;min-height:40px}
+details p{color:var(--muted);padding:0 0 18px}
+.final{margin:64px 0;background:radial-gradient(600px 300px at 85% 0%,#14503c,transparent 60%),var(--dark);color:var(--dark-ink);border-radius:34px;padding:48px;text-align:center}
+.final h2{font-size:clamp(1.9rem,4vw,3rem);max-width:38rem;margin:0 auto 14px}
+.final p{color:var(--dark-muted);max-width:34rem;margin:0 auto 26px}
+footer{border-top:1px solid var(--line);padding:30px 0 calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));color:var(--muted);font-size:.92rem}
+.foot{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--dark);color:var(--lime);font-weight:800;padding:13px 20px;border-radius:999px;z-index:99;transition:transform .3s;box-shadow:var(--shadow);border:1px solid #2b4a3d;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:920px){
+  .hero-grid,.brief,.deliver{grid-template-columns:1fr}
+  .services,.steps,.packages{grid-template-columns:1fr 1fr}
+  .arch{grid-template-columns:1fr 1fr}
+  .arch-step::after{display:none!important}
+  .nav-links{display:none}
+  .nav .btn{margin-left:auto}
+}
+@media(max-width:600px){
+  .wrap{width:calc(100% - 28px)}
+  .hero-grid{padding:38px 0 34px;gap:30px}
+  .chat-body{height:300px}
+  section{padding-top:46px}
+  .services,.steps,.packages,.arch{grid-template-columns:1fr}
+  .final{padding:28px 20px;border-radius:26px}
+  .card,.step{padding:22px}
+  .hero-cta .btn{flex:1}
+  .logo{font-size:.95rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top"><img class="logo-mark" src="data:image/png;base64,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" alt="Nexora AI logo"><span>Nexora AI<small>AI SERVICES COMPANY</small></span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#services">Services</a><a href="#process">Process</a><a href="#packages">Packages</a><a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn" href="#brief">Start a project</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO + LIVE DEMO -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="tag"><i></i> Now accepting first clients</span>
+        <h1>One AI partner for your <em>whole business.</em></h1>
+        <p class="lede">Nexora AI is an AI services company. Our flagship AI chatbots answer customers 24/7 on your website and WhatsApp — and we also build automation agents, AI video &amp; content, AI-powered websites and document AI, all deployment-ready.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#brief">Start a project →</a>
+          <a class="btn secondary" href="#services">Explore services</a>
+        </div>
+        <div class="hero-points">
+          <span><b>6</b> AI service lines</span>
+          <span><b>24/7</b> chatbot replies</span>
+          <span><b>Urdu + English</b> support</span>
+          <span><b>3–7 days</b> starter delivery target</span>
+        </div>
+      </div>
+
+      <div class="chat" id="demo" aria-label="Live chatbot demo">
+        <div class="chat-head">
+          <img class="chat-avatar" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAIK0lEQVR42u3ce2zVZxkH8O/zvr/f71x6enra0xZaWkqBwhiXDca4DdQtSKZzJlsAM92mwuaMmYuJZt7CRDPUORcTMBrCZTOYkE2dk81INm9lLggd99vcCi2lsJ5yejs9l57f5X3849BCK23BNhTN+/zRNCfv+Z33/fR5n/eS5hAzQ8fgITSBBtJAGkgDaSANpIE0kA4NpIE0kAbSQBpIA2kgHRpIA2kgDaSBNJAG0kA6NJAG0kAaSANpIA2kgTSQDg3034RxM3TCU9zUlmnucNqSbspWkhCyRFHImFBoVkYDguh6H3g2nt65Nz6uwHxocanflDcXUCLj7D/dfeBs+oPWbFdKmaaoiBjzqvOWTQtNiPgHNH63IfHawY63TiQa425HWjlZD4oBQAifX0aCNLXEundO+IE7imZOyLvGDqRtb+22M3852A1JbSn3G5+ovFmA2pP29rcvbt8Tf7/F9myGkAADAAOitbLY+PI9xV9bUR60JICj55I/fOPC64cS6RRDCggCEYzL/cm6iHVxrCP7zqnYT3fHVy8If+u+8sklgWG7kezxjp3PwjLg8tGmzAgHRaP1b8BHzyUf33Zmf70NQZAEAviSDwggwGN4atXigl88Oum3dW3rfvdhvEvBFERgBXgMpSAJEgBBMVyGEJBEAqwAmyeXGT97eMKn5xYP3RPF/OM3mp9/vaUkLF56YsqSmsjYAx1oTKzceLrxogdTgAGXITjoJ0uCQd09rByQQUyA4jmV1skLtusSSbBieFxUIBZUB+ZWBauiViQgiKgzrRri9oGzqbqGns6EByFIEjsqFMDmNZWfXVQ6bJeaO7JBSxTlmWOfQW1J5+PPnTjU4JIlWDERr5gVWnVn5M7qvJKwz3bVsebUltr4rgNJksQAXEASgdhVZVH5xMcKH15SXF1ylWLsKVXf2rO9tnVLbXtHEmQQu4gE+dWnqu++tfDGLCCjAPTsruZ1r7SQJVihKEjPP1T2+btKpei3gbBd70svNv7q7Q4yBCDAzK53z+y8nz9SNaMsOOxHHDmXfPylprr6DAnJrjdroln7nRlDZAczfxDLhPyyPOIb431QPGm/+I92SGKGz8Avv1C5Ztn4AToALEM+fd/4gpBkxQCzxytuy/vNV6Zci47jqXi3U5ovAAJApjje7Hxu85mde1u7e9yr1qDvv3Zu7ndPLPze8dr3Osd4H/TP+u6GliwZBjve/fPDqxcMWkGnjgtMihpHkjaDC/Np0yNVRSFr2OfvO5145tXzb51MsSISAmAwSNLuw927DyfmVcc2rCy/d3a032KacrbuaUvblL6otta2fvSWyFhmUF1DmhUxM0n6zMKiIVpaUlQVW2AGYElEQ8OXz537Yp98of7NIxmGQZLYY3bBxADIEDDkwQZ75caGX78Tu/JdrgfH49ximrbVGE+xxngWRAACPtw+MTR046KQASYAGUdlnGFq3x8OxR/b2tSeApkEVux6FcVy3hTL7O0yAWRQyqYndzTvrU/0q6yXStEoDHCk77/0J2L4LRnwDfM0n0QOSCn21NDumad2NKWzgiTYU+MLaOOjE/aum/7Xb9bUjLPY49zwmUGSulJ45vfNtnv5iUSUQ6LrP6aMMlDYJwAGwXaUPVxSEAiCQSAC0VCNX9jd0hTzYBC7fEu5+aev13x1eXlFob8gYE0uNqEYjKBJ+X6GYhj0t1PpPe939S1iV6QRjzHQlHF+MEBI23w6lh66MV8xBYY4gjbGM6/s74SUUAgFaPMXJ145eSNBAoOBfD+tXRohAgiezbsOdvR9Cud+jDh9RgFo0dSQMBSYlYcLnfawh4B+NWKQ+Pt7Xa3tDgTBVasXFnxkeqT/7rH3F8YD86OVUQMKEOLdhkzW9QY8fuTHhJECLZ6av3x2PjJeSUQsnJI/zLUG99UIiMGn2L76NFgAEAatWlA4gDjWrUAAc8CkaeMDM8p8UAyBhrid6FEABOXScxTSZxT2QQFTbltTvWNabFFNePr44HAZdJWl5j/jTG5lZISCmFne75ajpdM+eSEDKaC4NF9EQ8bEYgucAlGyRyUyXknIZL5iLtNYAwGoKPR/+/6qa2nZB8RDFk+nN9MsQ/jMfkN8ua6tpd0jQ7DL8ycFTSn9vcu+gsg6CgCDL5+fxnyKXd/BD6qvNAxRHSqKLBAg0JVWJy9cLvx1Z7qe+2MLBIFhmFi9MAoglVW9yaIsQwxIz5FPsxsKFOgdgGJSg++DlkzNAysidlw8/fL5Pf/qOvVhatOfLzy46Uysk0kQO2r5rLylNWEG6mM9ubunoEnhgMztffq2P0LeBFPs2qOsMHfUIAXqcQYV+tTtRRtKWprbFUmqO92z/Cf1huRMFiAiSexycQE9++AEyxAtXT31rTYEQfGkEn/YT7mjfN9yqf63ptiyaWFpAh4cD8mrHcR7i5pvw6pyQzK7TJIcRRlHQAoQsa2i+bRlbdUd1eFckQqYAi7DUXfVBP2mAcBvUNAiuAyXo3kjTSG5fv36GwY0MepTcA83pgsCeHL5uMLBL3RuqwxVFolDTemuhJfbN8NjafDdM4LbHpu0fOaltT9gycoieeBssixq/GhVRWnYyr1YEMDx8+lbJ/p+sLKiNN8aUd288V9Ncaw5yYw5laFruTZ981jnseZM1lEVUWvRlNDSaWFLDsz69pTNjGj/y5NEj+s3yDJGmkGkv7vjJqpBGkgDaSAdGkgDaSANpIE0kAbSQDo0kAbSQBpIA2kgDaSBNJAODaSBNJAG0kAaSANpIB0aSANpIA2kgTTQ/0/8G0bEb3jm6M0GAAAAAElFTkSuQmCC" alt="Nexora AI logo">
+          <div><b>Nexora AI Assistant</b><small><i></i> Online — replies instantly</small></div>
+          <span class="chat-live">LIVE DEMO</span>
+        </div>
+        <div class="chat-body" id="chatBody" aria-live="polite"></div>
+        <div class="chips" id="chips"></div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" placeholder="Ask about our services, prices, delivery…" autocomplete="off" aria-label="Ask the demo chatbot">
+          <button type="submit">Send</button>
+        </form>
+        <p class="chat-note">Live demo of our flagship service — the AI chatbot. Ask it about everything else we build, too.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <section id="services" class="wrap">
+    <div class="sec-head">
+      <span class="tag"><i></i> Services</span>
+      <h2>Six ways AI can work for your business</h2>
+      <p>Chatbots are our flagship, but not our limit. Pick one service or combine several — every build is deployment-ready: hosted, tested, connected to your channels, and handed over with a simple guide.</p>
+      <div class="industries">
+        <span>Clinics</span><span>Restaurants</span><span>Online stores</span><span>Real estate</span><span>Salons</span><span>Education</span><span>Local services</span>
+      </div>
+    </div>
+    <div class="grid services">
+      <article class="card featured">
+        <span class="num">01 · FLAGSHIP</span>
+        <h3>AI Chatbots — Website &amp; WhatsApp</h3>
+        <p>Our signature service: a smart assistant that answers questions, recommends products, takes orders and books appointments around the clock — on your website, your WhatsApp number, or both.</p>
+        <ul><li>Trained on your services, prices &amp; FAQs</li><li>Lead capture — name, phone, requirement</li><li>Urdu, Roman Urdu &amp; English</li><li>Human handoff &amp; owner alerts for hot leads</li></ul>
+      </article>
+      <article class="card">
+        <span class="num">02</span>
+        <h3>AI Automation &amp; Agents</h3>
+        <p>AI agents that do the repetitive work for you — following up leads, sorting emails, updating your CRM and moving data between your tools automatically.</p>
+        <ul><li>Lead follow-up &amp; reminder workflows</li><li>Email, inbox &amp; CRM automation</li><li>Reports and summaries on autopilot</li><li>Connects the tools you already use</li></ul>
+      </article>
+      <article class="card">
+        <span class="num">03</span>
+        <h3>AI Video &amp; Content</h3>
+        <p>Scroll-stopping short-form videos and social content produced with AI — for TikTok, Reels, Shorts and ads, without a camera crew or studio.</p>
+        <ul><li>Short-form AI videos &amp; product videos</li><li>Scripts, voiceover &amp; captions included</li><li>Social content calendars</li><li>Fast turnaround, consistent branding</li></ul>
+      </article>
+      <article class="card">
+        <span class="num">04</span>
+        <h3>AI-Powered Websites</h3>
+        <p>Fast, modern business websites with AI built in from day one — chatbot, smart search and lead capture included, not bolted on later.</p>
+        <ul><li>Business &amp; landing-page websites</li><li>Built-in AI chatbot and lead forms</li><li>Mobile-first, quick to load</li><li>Easy for you to update</li></ul>
+      </article>
+      <article class="card">
+        <span class="num">05</span>
+        <h3>Document AI / RAG</h3>
+        <p>Chat with your own business files. Upload PDFs, price lists and policies — the AI answers only from your documents, with accurate, sourced replies.</p>
+        <ul><li>PDFs, docs &amp; website content</li><li>Knowledge search for your team</li><li>Accurate answers, no made-up info</li><li>Easy to update anytime</li></ul>
+      </article>
+      <article class="card">
+        <span class="num">06</span>
+        <h3>AI Consulting &amp; Integration</h3>
+        <p>Not sure where AI fits? We audit your processes, find the highest-value opportunities, and integrate AI into the tools and workflows you already have.</p>
+        <ul><li>AI opportunity audit &amp; roadmap</li><li>Integration with existing tools</li><li>Team training &amp; handover guides</li><li>Ongoing care, tuning &amp; reports</li></ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="wrap">
+    <div class="sec-head">
+      <span class="tag"><i></i> Built to scale</span>
+      <h2>From first customer to ten thousand</h2>
+      <p>One clean pipeline powers every Nexora AI solution — chatbot, agent, website or document AI — so it stays fast and reliable as your business grows.</p>
+    </div>
+    <div class="arch">
+      <div class="arch-step"><span class="k">STEP A</span><b>Request comes in</b><span>A customer message, a new lead, a document — any time.</span></div>
+      <div class="arch-step"><span class="k">STEP B</span><b>AI understands</b><span>Reads intent in Urdu, Roman Urdu or English.</span></div>
+      <div class="arch-step"><span class="k">STEP C</span><b>Knowledge &amp; tools</b><span>Your services, prices, documents and connected apps.</span></div>
+      <div class="arch-step"><span class="k">STEP D</span><b>Action taken</b><span>Answer sent, lead saved, workflow run, human notified.</span></div>
+      <div class="arch-step"><span class="k">STEP E</span><b>You see results</b><span>Chats, leads, tasks done — in a simple report.</span></div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process" class="wrap">
+    <div class="sec-head">
+      <span class="tag"><i></i> How delivery works</span>
+      <h2>From your first message to a live AI solution</h2>
+      <p>Whichever service you choose, delivery follows the same simple path — transparent, and handled end-to-end by us.</p>
+    </div>
+    <div class="grid steps">
+      <div class="step"><div class="n">1</div><h3>Discovery call</h3><p>We learn your business, your customers and where AI will help most. 20 minutes is enough.</p></div>
+      <div class="step"><div class="n">2</div><h3>You share your info</h3><p>Services, prices, FAQs, documents, brand assets or your website link. No format rules — send what you have.</p></div>
+      <div class="step"><div class="n">3</div><h3>We build &amp; train</h3><p>Your solution is built, trained on your data and tested against real scenarios.</p></div>
+      <div class="step"><div class="n">4</div><h3>You test a live link</h3><p>We send a private demo link. You try it yourself and tell us what to adjust.</p></div>
+      <div class="step"><div class="n">5</div><h3>We deploy it for you</h3><p>Website embed, WhatsApp connection, workflow go-live or content delivery — we handle the technical side.</p></div>
+      <div class="step"><div class="n">6</div><h3>Support &amp; growth</h3><p>Monthly tuning, new capabilities and reports so your AI keeps getting smarter.</p></div>
+    </div>
+
+    <div class="deliver">
+      <div>
+        <h3>Chatbot delivery is one line of code</h3>
+        <p>For websites, the client (or we, with their permission) pastes a single snippet before the closing body tag — and the chatbot appears. For WhatsApp, we connect the number and the bot starts answering there. No app to install, nothing to maintain.</p>
+        <button class="copy-btn" data-copy="embedCode" type="button">Copy embed snippet</button>
+      </div>
+      <code class="snippet" id="embedCode">&lt;!-- Nexora AI chatbot --&gt;
+&lt;script src="https://chat.nexoraai.example/widget.js"
+        data-bot-id="YOUR-BOT-ID" async&gt;&lt;/script&gt;</code>
+    </div>
+  </section>
+
+  <!-- PACKAGES -->
+  <section id="packages" class="wrap">
+    <div class="sec-head">
+      <span class="tag"><i></i> Launch packages</span>
+      <h2>Simple pricing to get started</h2>
+      <p>Launch pricing for our flagship chatbot packages. Every package includes setup, training, testing and deployment. Automation, video, websites and consulting are quoted per project — tell us the scope in your brief.</p>
+    </div>
+    <div class="grid packages">
+      <article class="card pack">
+        <span class="num">STARTER</span>
+        <div class="price">$79 <small>one-time</small></div>
+        <p>For small businesses that want instant answers on one channel.</p>
+        <ul><li>Website <em>or</em> WhatsApp chatbot</li><li>Up to 30 FAQs / services</li><li>Lead capture form</li><li>1 language</li><li>7 days post-launch support</li></ul>
+        <a class="btn green" href="#brief" data-pack="Starter ($79)">Choose Starter</a>
+      </article>
+      <article class="card pack pop">
+        <span class="pop-badge">Best value</span>
+        <div class="price">$199 <small>one-time</small></div>
+        <p><strong>Growth</strong> — for businesses ready to sell and book on autopilot.</p>
+        <ul><li>Website + WhatsApp chatbot</li><li>Document training (PDFs, price lists)</li><li>Booking / order flow</li><li>Urdu + English</li><li>Human handoff &amp; lead alerts</li><li>30 days support</li></ul>
+        <a class="btn" href="#brief" data-pack="Growth ($199)">Choose Growth</a>
+      </article>
+      <article class="card pack">
+        <span class="num">SCALE</span>
+        <div class="price">Custom</div>
+        <p>For teams that need integrations, analytics and serious volume.</p>
+        <ul><li>Automation, video &amp; website projects</li><li>CRM / sheets / API integrations</li><li>Multi-branch or multi-language</li><li>Analytics dashboard</li><li>Monthly care plan from $29/mo</li><li>Priority support</li></ul>
+        <a class="btn green" href="#brief" data-pack="Scale (custom)">Talk to us</a>
+      </article>
+    </div>
+    <p class="note">Launch pricing for our first clients. Other services — AI automation &amp; agents, AI video &amp; content, AI-powered websites, consulting — are quoted custom based on scope. Monthly care (hosting, updates, tuning) is optional after the included support period.</p>
+  </section>
+
+  <!-- BRIEF BUILDER -->
+  <section id="brief" class="wrap">
+    <div class="sec-head">
+      <span class="tag"><i></i> Start a project</span>
+      <h2>Build your project brief in 30 seconds</h2>
+      <p>Answer a few quick questions — we generate a ready-to-send brief and recommend the right package or a custom quote.</p>
+    </div>
+    <div class="brief">
+      <div class="card">
+        <form class="brief-form" id="briefForm">
+          <div class="field"><label for="bizName">Business name</label><input id="bizName" placeholder="e.g. City Dental Clinic"></div>
+          <div class="field"><label for="bizType">Business type</label>
+            <select id="bizType"><option>Clinic / healthcare</option><option>Restaurant / cafe</option><option>Online store</option><option>Real estate</option><option>Salon / spa</option><option>Education / academy</option><option>Local service</option><option>Other</option></select></div>
+          <div class="field"><label for="service">Which service do you need?</label>
+            <select id="service"><option>AI Chatbot (website / WhatsApp)</option><option>AI Automation &amp; Agents</option><option>AI Video &amp; Content</option><option>AI-Powered Website</option><option>Document AI / RAG</option><option>AI Consulting &amp; Integration</option><option>Not sure — advise me</option></select></div>
+          <div class="field"><label for="channel">Where should it live / connect?</label>
+            <select id="channel"><option value="Website">Website only</option><option value="WhatsApp">WhatsApp only</option><option value="Website + WhatsApp">Website + WhatsApp</option><option value="Existing tools (CRM, email, sheets)">My existing tools (CRM, email, sheets)</option><option value="Social media">Social media</option><option value="Not sure yet">Not sure yet</option></select></div>
+          <div class="field"><label for="goal">Main goal</label>
+            <select id="goal"><option>Answer customer questions</option><option>Capture leads</option><option>Take bookings / appointments</option><option>Take orders</option><option>Answer from my documents</option><option>Automate repetitive work</option><option>Create video / social content</option><option>Build or redesign my website</option><option>Add AI to my existing process</option></select></div>
+          <div class="field"><label for="notes">Anything else? (optional)</label><textarea id="notes" placeholder="Languages, timings, special services…"></textarea></div>
+          <button class="btn green" type="submit">Generate my brief</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="reco" id="reco">Recommended package: <b>Growth ($199)</b> — website + WhatsApp with document training.</div>
+        <textarea id="briefOut" readonly aria-label="Generated project brief"></textarea>
+        <button class="copy-btn light" data-copy="briefOut" type="button">Copy brief</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="wrap">
+    <div class="sec-head">
+      <span class="tag"><i></i> FAQ</span>
+      <h2>Questions clients ask us</h2>
+    </div>
+    <div class="faq">
+      <details><summary>What services do you offer besides chatbots?</summary><p>Chatbots are our flagship, but Nexora AI also builds AI automation &amp; agents, AI video &amp; social content, AI-powered websites, document AI (RAG), and offers AI consulting &amp; integration into your existing tools. Many clients start with a chatbot and add more as they grow.</p></details>
+      <details><summary>How long does it take to launch?</summary><p>Starter chatbots target 3–7 days from receiving your business information. Automation, website and video projects are scheduled during the discovery call based on scope.</p></details>
+      <details><summary>Do I need technical knowledge?</summary><p>No. We build, train, test and deploy everything. For a website we either install the one-line snippet for you or guide your developer — it takes two minutes.</p></details>
+      <details><summary>Can the chatbot speak Urdu?</summary><p>Yes — Urdu, Roman Urdu and English, and it can switch based on how the customer writes.</p></details>
+      <details><summary>What if the bot doesn't know an answer?</summary><p>It politely collects the customer's contact details and notifies you, so no lead is ever lost. We then add that answer in the next tuning round.</p></details>
+      <details><summary>Can it grow with my business?</summary><p>Yes. The same setup scales from a few chats a day to high volume, and we can add channels, languages, automations and integrations as you grow.</p></details>
+      <details><summary>How do payments work?</summary><p>Typically 50% to start and 50% on delivery. Monthly care is optional and covers hosting, updates and improvements.</p></details>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="final">
+      <h2>Ready to put AI to work in your business?</h2>
+      <p>Try the flagship chatbot demo at the top of this page, then build your project brief — your first AI solution could be live this week.</p>
+      <a class="btn" href="#brief">Build my brief →</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><strong>Nexora AI</strong> · AI services for growing businesses</span>
+    <span>Chatbots · Automation · Video · Websites · Document AI · Consulting — based in Pakistan, serving clients online</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var toast=document.getElementById('toast'), toastTimer;
+  function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show')},2600);}
+
+  /* ---------- copy buttons ---------- */
+  function copyText(text){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve,reject){
+      var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');resolve();}catch(e){reject(e);}
+      document.body.removeChild(ta);
+    });
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var el=document.getElementById(btn.getAttribute('data-copy'));
+      if(!el)return;
+      var text=('value' in el)?el.value:el.textContent;
+      copyText(text.trim()).then(function(){showToast('Copied — ready to paste');})
+        .catch(function(){showToast('Copy nahi hua — text select karke copy karein');});
+    });
+  });
+
+  /* ---------- demo chatbot ---------- */
+  var body=document.getElementById('chatBody');
+  var form=document.getElementById('chatForm');
+  var input=document.getElementById('chatInput');
+  var chipsBox=document.getElementById('chips');
+  var CHIPS=['What services do you offer?','What are your prices?','WhatsApp chatbot?','AI automation?','AI video & content?','How do I start?'];
+
+  function addMsg(text,who){
+    var d=document.createElement('div');d.className='msg '+who;d.textContent=text;
+    body.appendChild(d);body.scrollTop=body.scrollHeight;return d;
+  }
+  function reply(text){
+    var t=addMsg('typing…','bot typing');
+    setTimeout(function(){t.className='msg bot';t.textContent=text;body.scrollTop=body.scrollHeight;},650);
+  }
+  function brain(q){
+    var s=q.toLowerCase();
+    function has(){for(var i=0;i<arguments.length;i++){if(s.indexOf(arguments[i])>-1)return true;}return false;}
+    if(has('service','what do you do','offer','domains','multiple','else','other'))
+      return "Nexora AI is an AI services company with six service lines:\n1) AI Chatbots — website & WhatsApp (our flagship)\n2) AI Automation & Agents\n3) AI Video & Content\n4) AI-Powered Websites\n5) Document AI / RAG\n6) AI Consulting & Integration\n\nAsk me about any of them.";
+    if(has('automation','agent','workflow','crm','follow-up','follow up','automate'))
+      return "Our AI Automation & Agents service puts repetitive work on autopilot: lead follow-ups, email and inbox sorting, CRM updates, reminders and reports — connected to the tools you already use. Quoted per project based on scope.";
+    if(has('video','content','reel','tiktok','shorts','youtube','social media','advertising','ad video'))
+      return "Our AI Video & Content service produces short-form videos for TikTok, Reels and Shorts, product videos and social content — scripts, voiceover and captions included, no camera crew needed. Quoted per project or as a monthly content pack.";
+    if(has('consult','integration','integrate','existing tools','audit','roadmap','advise'))
+      return "Our AI Consulting & Integration service starts with an audit of your processes to find where AI saves the most time and money, then we integrate AI into your existing tools and train your team.";
+    if(has('build a website','new website','redesign','website design','landing page','web design'))
+      return "Our AI-Powered Websites service builds fast, modern business websites with AI built in from day one — chatbot, smart search and lead capture included. Quoted per project based on pages and features.";
+    if(has('price','cost','package','charge','kitna','fees','rate'))
+      return "Our flagship chatbot packages:\n• Starter — $79 (website or WhatsApp bot)\n• Growth — $199 (website + WhatsApp, document training, bookings)\n• Scale — custom, with integrations\n\nAutomation, video, websites and consulting are quoted per project. Monthly care is optional from $29/mo.";
+    if(has('whatsapp'))
+      return "Yes! We connect the chatbot to your WhatsApp number so it answers questions, shares prices, takes orders and books appointments automatically — in Urdu, Roman Urdu and English. Hot leads alert you instantly.";
+    if(has('website','site','embed','install'))
+      return "For websites, installation is one line of code — we paste it for you or guide your developer. The chat bubble then appears on every page, answering visitors 24/7 and capturing leads.";
+    if(has('fast','time','deliver','days','kitne din','long'))
+      return "Starter chatbots target 3–7 days after we receive your business info. First you get a private test link, approve it, and then we deploy it live.";
+    if(has('clinic','doctor','dental','hospital','patient'))
+      return "For clinics, the bot answers treatment and fee questions, shares timings, and books appointments — collecting the patient's name and number for your front desk. Growth package ($199) is perfect for this.";
+    if(has('restaurant','cafe','food','menu','order'))
+      return "For restaurants, the bot shares the menu, takes orders on WhatsApp, answers delivery questions and confirms timings — even at 2am.";
+    if(has('shop','store','ecommerce','e-commerce','product','sell'))
+      return "For online stores, the bot recommends products, answers delivery/return questions and recovers interested visitors by capturing their contact details.";
+    if(has('urdu','language','roman'))
+      return "Bilkul! Hamare chatbots Urdu, Roman Urdu aur English — teeno mein jawab dete hain, customer jis language mein likhe usi mein.";
+    if(has('document','pdf','rag','file','policy'))
+      return "That's our Document Bot (RAG): we train it on your PDFs, price lists and policies, and it answers only from your documents — accurate, with no made-up information.";
+    if(has('human','agent','staff','person'))
+      return "Whenever a question needs a human, the bot collects the customer's details and notifies your team instantly — so no lead is ever lost.";
+    if(has('start','begin','order now','buy','shuru','get started','hire'))
+      return "Easy — scroll to “Start a project”, answer a few quick questions, and your project brief is generated instantly. Then we do a short discovery call and start building.";
+    if(has('ceo','founder','owner','who runs','who made','who created','boss','malik'))
+      return "Nexora AI was founded by Shahab, an AI engineer, who leads the company. He started Nexora AI to help businesses answer customers 24/7 with AI chatbots, automation and AI content.";
+    if(has('who are you','shahab','your company','about nexora','about your'))
+      return "Nexora AI is an AI services company founded by Shahab, an AI engineer, based in Pakistan and serving clients online. Chatbots are our flagship, and we also build automation agents, AI video & content, AI-powered websites, document AI, and offer AI consulting.";
+    if(has('hello','hi','salam','assalam','hey'))
+      return "Assalam-o-Alaikum! Great to meet you. I can tell you about our AI services, prices and delivery — or tap a question below.";
+    if(has('thank','shukriya'))
+      return "You're most welcome! If you'd like a bot like me for your business, tap “How do I start?” below.";
+    return "Good question! In short: Nexora AI builds chatbots (our flagship), automation agents, AI video & content, AI-powered websites and document AI — trained on your business and live in days. Ask me about services, prices or delivery time.";
+  }
+  function ask(q){
+    if(!q.trim())return;
+    addMsg(q,'user');reply(brain(q));
+  }
+  CHIPS.forEach(function(c){
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;
+    b.addEventListener('click',function(){ask(c);});
+    chipsBox.appendChild(b);
+  });
+  form.addEventListener('submit',function(e){e.preventDefault();ask(input.value);input.value='';input.focus();});
+  addMsg("Assalam-o-Alaikum! I'm the Nexora AI assistant — a live demo of our flagship chatbot service.\n\nAsk me about our services, prices or delivery time.",'bot');
+
+  /* ---------- brief builder ---------- */
+  var chosenPack='';
+  document.querySelectorAll('[data-pack]').forEach(function(a){
+    a.addEventListener('click',function(){chosenPack=a.getAttribute('data-pack');generate();});
+  });
+  function recommend(service,channel,goal){
+    if(service==='AI Automation & Agents'||service==='AI Video & Content'||service==='AI-Powered Website'||service==='AI Consulting & Integration'||goal==='Automate repetitive work'||goal==='Create video / social content'||goal==='Build or redesign my website'||goal==='Add AI to my existing process')
+      return {name:'Custom quote',why:'scoped to your project after a short discovery call'};
+    if(service==='Document AI / RAG'||goal==='Answer from my documents'||channel==='Website + WhatsApp')
+      return {name:'Growth ($199)',why:'website + WhatsApp with document training and bookings'};
+    if(goal==='Take bookings / appointments'||goal==='Take orders')
+      return {name:'Growth ($199)',why:'booking/order flows with lead alerts'};
+    return {name:'Starter ($79)',why:'one channel, instant answers and lead capture'};
+  }
+  function generate(){
+    var name=document.getElementById('bizName').value.trim()||'[Your business]';
+    var type=document.getElementById('bizType').value;
+    var service=document.getElementById('service').value;
+    var channel=document.getElementById('channel').value;
+    var goal=document.getElementById('goal').value;
+    var notes=document.getElementById('notes').value.trim();
+    var rec=recommend(service,channel,goal);
+    document.getElementById('reco').innerHTML='Recommended package: <b>'+rec.name+'</b> — '+rec.why+'.';
+    var lines=[
+      'PROJECT BRIEF — Nexora AI',
+      '--------------------------------',
+      'Business: '+name+' ('+type+')',
+      'Service needed: '+service,
+      'Channel / connection: '+channel,
+      'Main goal: '+goal,
+      'Recommended package: '+rec.name
+    ];
+    if(chosenPack)lines.push('Package I selected: '+chosenPack);
+    if(notes)lines.push('Notes: '+notes);
+    lines.push('','Next step: a short discovery call, then we build a test demo for approval before deployment.');
+    document.getElementById('briefOut').value=lines.join('\n');
+  }
+  document.getElementById('briefForm').addEventListener('submit',function(e){
+    e.preventDefault();generate();showToast('Brief ready — copy karke bhej dein');
+  });
+  ['bizName','bizType','service','channel','goal','notes'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',generate);
+    document.getElementById(id).addEventListener('change',generate);
+  });
+  generate();
+
+})();
+</script>
+<section style="padding:40px;text-align:center"><h2>Founder</h2><p>Shahab Ullah Khattak — Founder of Nexora AI</p><a href="https://shahabk10.github.io/shahabkhattak-profile/">Founder Profile Card</a> | <a href="https://github.com/shahabk10">GitHub</a></section></body>
+</html>
