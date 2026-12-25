@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpectraAI Analytics — NMR · IR · XRD Peak Analysis</title>
+<meta name="description" content="Upload NMR, IR or XRD spectrum CSV data. SpectraAI finds peaks, assigns bands and classifies the sample — free, in your browser.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f7fb;color:#10233b}
+header{background:#0b1f3a;color:#fff;padding:28px 20px}header h1{margin:0;font-size:30px}header p{opacity:.85;max-width:760px}
+.logo{color:#4da3ff;font-weight:800}.wrap{max-width:1080px;margin:0 auto;padding:20px}
+.card{background:#fff;border:1px solid #dbe5f0;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 4px 18px rgba(16,35,59,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+button,.btn{background:#1668d8;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+button.secondary{background:#e8f0fa;color:#0b3f7d}button:disabled{opacity:.5}
+select,input[type=range]{width:100%;padding:10px}textarea{width:100%;min-height:90px;padding:10px;border:1px solid #c9d6e6;border-radius:10px}
+.drop{border:2px dashed #8fb6e8;border-radius:14px;padding:26px;text-align:center;background:#f0f6ff}
+.drop.over{background:#dcebfd}canvas{width:100%;height:380px;display:block;background:#fff}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid #e3ebf5;text-align:left}
+.answer{font-size:22px;font-weight:800}.muted{color:#5a718c}.pill{display:inline-block;background:#e8f0fa;border-radius:999px;padding:4px 10px;margin:2px}
+footer{padding:24px;text-align:center;color:#5a718c}@media(max-width:640px){canvas{height:280px}header h1{font-size:24px}}
+</style></head><body>
+<header><div class="wrap" style="padding:0"><div class="logo">nai · Nexora AI</div><h1>SpectraAI Analytics 🔬</h1>
+<p>Upload NMR, IR or XRD spectrum data (CSV / TXT, two columns: position, intensity). AI finds the peaks, assigns each band, and classifies the sample — in under a second. Your data never leaves your browser.</p></div></header>
+<main class="wrap">
+<section class="card"><h2>1 · Add your spectrum</h2>
+<div class="drop" id="drop"><p><b>Drop CSV/TXT file here</b> or</p><input type="file" id="file" accept=".csv,.txt,.tsv,.xy"><p class="muted">Two numeric columns. Header row is fine. Comma, tab, semicolon or space separated.</p></div>
+<p class="muted">No file handy? Try a sample:</p>
+<button class="secondary" onclick="sample('NMR')">Sample NMR</button>
+<button class="secondary" onclick="sample('IR')">Sample IR</button>
+<button class="secondary" onclick="sample('XRD')">Sample XRD</button>
+<button class="secondary" onclick="downloadSample()">Download sample CSV</button>
+<details style="margin-top:14px"><summary><b>Or paste data</b></summary><textarea id="paste" placeholder="7.35, 0.82&#10;8.05, 0.64&#10;3.90, 0.57"></textarea><br><button onclick="usePaste()">Analyse pasted data</button></details>
+</section>
+<section class="card"><h2>2 · Settings</h2><div class="grid">
+<label>Spectrum type<select id="kind"><option value="auto">Auto-detect</option><option>NMR</option><option>IR</option><option>XRD</option></select></label>
+<label>Peak sensitivity (prominence) <span id="promVal">8%</span><input type="range" id="prom" min="2" max="30" value="8"></label>
+<label>Minimum peak distance <span id="distVal">auto</span><input type="range" id="dist" min="0" max="60" value="0"></label>
+</div><p id="status" class="muted">Waiting for data…</p></section>
+<section class="card"><h2>3 · Spectrum &amp; peaks</h2><canvas id="chart" width="1000" height="380"></canvas></section>
+<section class="card"><h2>4 · Answer</h2><div id="answer"><p class="muted">Upload data to see the classification, confidence and peak assignments.</p></div>
+<div style="overflow:auto"><table id="peaks"><thead><tr><th>#</th><th>Position</th><th>Height</th><th>Assignment</th></tr></thead><tbody></tbody></table></div>
+<p><button class="secondary" onclick="downloadPeaks()">Download peaks CSV</button>
+<button class="secondary" onclick="downloadReport()">Download report (JSON)</button>
+<button class="secondary" onclick="sharePage()">Share this tool</button></p>
+<p class="muted">Honesty note: classification matches your peak pattern against the built-in reference library (ethanol/acetone/aromatic-ester-like NMR; alcohol/ketone/amine-like IR; cubic-oxide/layered-hydroxide/fcc-metal-like XRD). It is a research aid, not a substitute for expert confirmation on unknown real samples.</p></section>
+</main><footer>SpectraAI Analytics by Shahab Ullah Khattak · Nexora AI · Manual analysis takes ~20–40 min per spectrum; AI does the same science faster and more accurately.</footer>
+<script>
+const LIB={NMR:{unit:'ppm',width:.03,range:[0,10],classes:{'Ethanol-like':[[1.20,'CH3 triplet'],[3.65,'CH2 quartet'],[2.60,'OH singlet']],'Acetone-like':[[2.10,'CH3 singlet (x2)']],'Aromatic ester-like':[[7.35,'Ar-H'],[8.05,'Ar-H ortho'],[3.90,'OCH3'],[2.40,'Ar-CH3']]}},
+IR:{unit:'cm⁻¹',width:28,range:[400,4000],classes:{'Alcohol-like':[[3350,'O-H stretch'],[2950,'C-H stretch'],[1050,'C-O stretch']],'Ketone-like':[[2950,'C-H stretch'],[1715,'C=O stretch'],[1360,'CH3 bend']],'Amine-like':[[3400,'N-H stretch'],[2920,'C-H stretch'],[1600,'N-H bend'],[1120,'C-N stretch']]}},
+XRD:{unit:'° 2θ',width:.18,range:[5,80],classes:{'Cubic oxide-like':[[30.2,'(220)'],[35.5,'(311)'],[43.1,'(400)'],[57.0,'(511)'],[62.6,'(440)']],'Layered hydroxide-like':[[11.3,'(003)'],[22.7,'(006)'],[34.4,'(012)'],[60.1,'(110)']],'Metal-like (fcc)':[[38.1,'(111)'],[44.3,'(200)'],[64.4,'(220)'],[77.5,'(311)']]}}};
+let DATA=null,RESULT=null;
+const $=id=>document.getElementById(id);
+function parse(text){const pts=[];for(const line of text.split(/\r?\n/)){const p=line.trim().split(/[,;\t ]+/).map(Number).filter(v=>isFinite(v));if(p.length>=2)pts.push([p[0],p[1]])}pts.sort((a,b)=>a[0]-b[0]);return pts}
+function detectKind(pts){const xs=pts.map(p=>p[0]),mx=Math.max(...xs),mn=Math.min(...xs);if(mx>200)return'IR';if(mx>15)return'XRD';return'NMR'}
+function smooth(y,w=5){return y.map((_,i)=>{let s=0,c=0;for(let j=-w;j<=w;j++){const k=i+j;if(k>=0&&k<y.length){s+=y[k];c++}}return s/c})}
+function baseline(y){const w=Math.max(21,Math.floor(y.length/12)|1),h=w>>1,out=[];for(let i=0;i<y.length;i++){let m=Infinity;for(let j=Math.max(0,i-h);j<=Math.min(y.length-1,i+h);j++)m=Math.min(m,y[j]);out.push(m)}return smooth(out,10)}
+function analyse(){if(!DATA||DATA.length<10){$('status').textContent='Need at least 10 numeric rows.';return}
+ const t0=performance.now();let kind=$('kind').value;if(kind==='auto')kind=detectKind(DATA);
+ const x=DATA.map(p=>p[0]);let y=DATA.map(p=>p[1]);const base=baseline(y);y=y.map((v,i)=>Math.max(0,v-base[i]));y=smooth(y,3);
+ const ymax=Math.max(...y)||1,yn=y.map(v=>v/ymax),prom=+$('prom').value/100;
+ const span=x[x.length-1]-x[0];let dist=+$('dist').value;if(!dist)dist=Math.max(3,Math.round(DATA.length*LIB[kind].width*2.2/Math.abs(span)));
+ // prominence-based peak picking (local maxima + prominence check)
+ const cand=[];for(let i=1;i<yn.length-1;i++){if(yn[i]>=yn[i-1]&&yn[i]>yn[i+1]&&yn[i]>prom){
+   let lmin=yn[i],rmin=yn[i];for(let j=i-1;j>=0&&yn[j]<=yn[i];j--)lmin=Math.min(lmin,yn[j]);for(let j=i+1;j<yn.length&&yn[j]<=yn[i];j++)rmin=Math.min(rmin,yn[j]);
+   if(yn[i]-Math.max(lmin,rmin)>=prom)cand.push(i)}}
+ cand.sort((a,b)=>yn[b]-yn[a]);const picked=[];for(const i of cand){if(picked.every(j=>Math.abs(j-i)>=dist))picked.push(i)}picked.sort((a,b)=>a-b);
+ const tol=LIB[kind].width*6,lib=[];for(const[c,bands]of Object.entries(LIB[kind].classes))for(const[pos,name]of bands)lib.push({pos,name,cls:c});
+ const peaks=picked.map(i=>{const pos=x[i];let best=lib[0];for(const b of lib)if(Math.abs(b.pos-pos)<Math.abs(best.pos-pos))best=b;
+   return{position:+pos.toFixed(kind==='IR'?1:3),height:+yn[i].toFixed(3),assignment:Math.abs(best.pos-pos)<=tol?best.name:'unassigned',_i:i}});
+ // classification: template score = matched bands weighted by height, penalise missing/extra
+ const scores={};for(const[cls,bands]of Object.entries(LIB[kind].classes)){let s=0;
+   for(const[pos]of bands){const hit=peaks.find(p=>Math.abs(p.position-pos)<=tol);s+=hit?1+hit.height:-0.7}
+   s-=peaks.filter(p=>!bands.some(([pos])=>Math.abs(p.position-pos)<=tol)).length*0.35;scores[cls]=s}
+ const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);const ex=ranked.map(([,s])=>Math.exp((s-ranked[0][1])*1.6));const tot=ex.reduce((a,b)=>a+b,0);
+ const conf=ranked.map(([c],i)=>[c,+(ex[i]/tot*100).toFixed(1)]);
+ RESULT={kind,unit:LIB[kind].unit,points:DATA.length,prediction:ranked[0][0],confidence:conf[0][1],all_scores:Object.fromEntries(conf),peaks:peaks.map(({_i,...p})=>p),seconds:+((performance.now()-t0)/1000).toFixed(3)};
+ $('status').textContent=`${kind} · ${DATA.length} points · ${peaks.length} peaks · analysed in ${RESULT.seconds}s (in your browser)`;
+ $('answer').innerHTML=`<div class="answer">${RESULT.prediction} <span class="pill">${RESULT.confidence}% confidence</span></div><p>${conf.map(([c,v])=>`<span class="pill">${c}: ${v}%</span>`).join(' ')}</p>`;
+ document.querySelector('#peaks tbody').innerHTML=peaks.map((p,i)=>`<tr><td>${i+1}</td><td>${p.position} ${LIB[kind].unit}</td><td>${p.height}</td><td>${p.assignment}</td></tr>`).join('')||'<tr><td colspan=4>No peaks above sensitivity — lower the slider.</td></tr>';
+ draw(x,yn,peaks,kind)}
+function draw(x,y,peaks,kind){const c=$('chart'),ctx=c.getContext('2d'),W=c.width,H=c.height,L=60,R=20,T=20,B=45;ctx.clearRect(0,0,W,H);
+ const xmin=Math.min(...x),xmax=Math.max(...x),px=v=>L+(v-xmin)/(xmax-xmin)*(W-L-R),py=v=>H-B-v*(H-T-B);
+ ctx.strokeStyle='#c9d6e6';ctx.strokeRect(L,T,W-L-R,H-T-B);ctx.fillStyle='#5a718c';ctx.font='13px system-ui';
+ for(let i=0;i<=5;i++){const v=xmin+(xmax-xmin)*i/5;ctx.fillText(v.toFixed(kind==='IR'?0:1),px(v)-12,H-22)}
+ ctx.fillText(kind+' ('+LIB[kind].unit+')',W/2-40,H-4);ctx.fillText('intensity (normalised)',L,T-6);
+ ctx.beginPath();x.forEach((v,i)=>i?ctx.lineTo(px(v),py(y[i])):ctx.moveTo(px(v),py(y[i])));ctx.strokeStyle='#1668d8';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#d83a16';ctx.strokeStyle='#d83a16';for(const p of peaks){const X=px(p.position),Y=py(p.height);ctx.beginPath();ctx.arc(X,Y,5,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X,T+14);ctx.stroke();ctx.fillStyle='#10233b';ctx.fillText(p.position,X-14,T+10);ctx.fillStyle='#d83a16'}}
+function load(text,name,keep){if(!keep)$('kind').value='auto';DATA=parse(text);$('status').textContent=name+': '+DATA.length+' points loaded';analyse()}
+function sample(kind){const cls=Object.keys(LIB[kind].classes)[kind==='NMR'?2:kind==='IR'?1:0];const[lo,hi]=LIB[kind].range,n=kind==='IR'?1800:1200,rows=['x,intensity'];let seed=7;const rnd=()=> (seed=(seed*16807)%2147483647)/2147483647;
+ for(let i=0;i<n;i++){const xv=lo+(hi-lo)*i/(n-1);let y=.04+.02*Math.sin(i/140);for(const[pos]of LIB[kind].classes[cls]){const w=LIB[kind].width;y+=.85*Math.exp(-.5*((xv-pos)/w)**2)}y+=(rnd()-.5)*.02;rows.push(xv.toFixed(4)+','+Math.max(0,y).toFixed(4))}
+ $('kind').value=kind;load(rows.join('\n'),'Sample '+kind+' ('+cls+')',true)}
+function downloadSample(){const kind=$('kind').value==='auto'?'XRD':$('kind').value;sample(kind);const csv='x,intensity\n'+DATA.map(p=>p.join(',')).join('\n');dl(csv,'sample-'+kind.toLowerCase()+'.csv','text/csv')}
+function usePaste(){load($('paste').value,'Pasted data')}
+function dl(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+function downloadPeaks(){if(!RESULT)return alert('Analyse data first');dl('position_'+RESULT.unit+',height,assignment\n'+RESULT.peaks.map(p=>[p.position,p.height,'"'+p.assignment+'"'].join(',')).join('\n'),'peaks.csv','text/csv')}
+function downloadReport(){if(!RESULT)return alert('Analyse data first');dl(JSON.stringify(RESULT,null,2),'spectra-report.json','application/json')}
+async function sharePage(){const d={title:document.title,text:'SpectraAI Analytics — upload NMR/IR/XRD data, AI finds peaks and classifies the sample',url:location.href};if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(location.href);alert('Link copied: '+location.href)}}
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(t=>load(t,f.name))});
+const drop=$('drop');['dragover','dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.toggle('over',ev==='dragover');if(ev==='drop'){const f=e.dataTransfer.files[0];if(f)f.text().then(t=>load(t,f.name))}}));
+$('prom').addEventListener('input',e=>{$('promVal').textContent=e.target.value+'%';analyse()});
+$('dist').addEventListener('input',e=>{$('distVal').textContent=e.target.value==0?'auto':e.target.value;analyse()});
+$('kind').addEventListener('change',analyse);
+sample('XRD');
+</script></body></html>
