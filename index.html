@@ -202,6 +202,7 @@ body{overflow-x:hidden;background:linear-gradient(180deg,var(--bg),var(--panel2)
 .founder-section{padding:70px 18px;background:radial-gradient(620px 320px at 50% 0%,rgba(1,97,205,.20),transparent 65%)}
 .founder-card{width:min(760px,100%);margin:auto;text-align:center;padding:clamp(30px,6vw,52px);border:1px solid rgba(1,97,205,.35);border-radius:32px;background:linear-gradient(155deg,var(--panel),var(--panel2));box-shadow:var(--shadow);position:relative;overflow:hidden}
 .founder-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#030609,#0161cd,#5db2ff,#fff,#0161cd);background-size:220% 100%;animation:shine 5s linear infinite}
+.founder-photo{width:150px;height:150px;object-fit:cover;border-radius:50%;border:3px solid #0161cd;margin:0 auto 18px;display:block;box-shadow:0 12px 32px rgba(1,97,205,.35)}
 .founder-kicker{font-family:"JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-size:.75rem;font-weight:700}
 .founder-card h2{font-size:clamp(2rem,6vw,3.2rem);margin:12px 0 8px}
 .founder-card p{color:var(--muted);font-size:1.08rem}
@@ -606,7 +607,7 @@ body{overflow-x:hidden;background:linear-gradient(180deg,var(--bg),var(--panel2)
 
 })();
 </script>
-<section class="founder-section" aria-labelledby="founder-heading"><div class="founder-card"><div class="founder-kicker">Founder</div><h2 id="founder-heading">Shahab Ullah Khattak</h2><p>Founder of Nexora AI</p><div class="founder-links"><a href="https://shahabk10.github.io/shahabkhattak-profile/">Founder Profile Card</a><a href="https://github.com/shahabk10">GitHub</a></div></div></section>
+<section class="founder-section" aria-labelledby="founder-heading"><div class="founder-card"><img class="founder-photo" src="assets/shahab-profile.svg" alt="Shahab Ullah Khattak, Founder of Nexora AI"><div class="founder-kicker">Founder</div><h2 id="founder-heading">Shahab Ullah Khattak</h2><p>Founder of Nexora AI</p><div class="founder-links"><a href="https://shahabk10.github.io/shahabkhattak-profile/">Founder Profile Card</a><a href="https://github.com/shahabk10">GitHub</a></div></div></section>
 <script id="nexora-reveal-script">
 (() => {
   const items = document.querySelectorAll('.sec-head,.card,.step,.arch-step,.deliver,.final,.founder-card,.industries span');
