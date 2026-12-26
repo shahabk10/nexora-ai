@@ -286,4 +286,8 @@ else if(l.includes('game'))a="Try our Township game from the Contact page — bu
 else if(l.includes('document')||l.includes('rag'))a="Document AI lets you ask your PDFs and manuals anything and get accurate, sourced answers. 📄";
 else if(l.includes('contact')||l.includes('email'))a="You can email us or message us on Instagram @nexoraaiteam — links are on the Contact page. 📩";
 setTimeout(()=>{c.innerHTML+=`<div class="msg bot">${a}</div>`;c.scrollTop=c.scrollHeight},450);c.scrollTop=c.scrollHeight}
-</script></body></html>
+</script><style>nav a{padding:7px 13px;border-radius:999px;transition:all .35s cubic-bezier(.34,1.56,.64,1)}nav a:hover{background:#ffffff22;transform:translateY(-1px)}nav a.active{background:linear-gradient(90deg,#2563eb,#9333ea);color:#fff;transform:translateY(-2px) scale(1.07);box-shadow:0 6px 18px #2563eb66}html{scroll-behavior:smooth}section{scroll-margin-top:90px}</style>
+<script>(function(){var links=[...document.querySelectorAll('nav a[href^="#"]')];var map={};links.forEach(a=>map[a.getAttribute('href').slice(1)]=a);
+var secs=Object.keys(map).map(id=>document.getElementById(id)).filter(Boolean);
+function spy(){var cur=secs[0];secs.forEach(s=>{if(s.getBoundingClientRect().top<160)cur=s});links.forEach(a=>a.classList.remove('active'));if(cur&&map[cur.id])map[cur.id].classList.add('active')}
+addEventListener('scroll',spy,{passive:true});spy()})()</script></body></html>
