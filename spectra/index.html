@@ -289,7 +289,7 @@ footer.site-footer{margin-top:40px;background:linear-gradient(180deg,#0a1638,#07
     <div class="asklist">
      <div class="ask"><b>🔍 “Only find the peaks”</b>Peak positions &amp; heights, nothing else.</div>
      <div class="ask"><b>🧪 “Which functional groups?”</b>Groups present, with the evidence band for each.</div>
-     <div class="ask"><b>🏷️ “Identify the compound”</b>Trained-model ID with confidence for each candidate.</div>
+     <div class="ask"><b>🏷️ “Identify the compound”</b>Trained-model ID for measured peaks; for written document peaks (PDF/PPTX), ID by reference database search-match.</div>
      <div class="ask"><b>✨ “Estimate the purity”</b>Screening purity estimate from assigned peak intensity.</div>
     </div>
    </div>
@@ -765,7 +765,7 @@ function groupCards(grp,mod){const cols=["#0d9488","#9333ea","#f43f5e","#0b5fff"
  return "<div class='gcards'>"+grp.map((g,i)=>
   "<div class='gcard' style='border-left-color:"+cols[i%cols.length]+"'><b>"+esc(g[0])+"</b><span>Evidence: "+esc(g[1])+"</span></div>").join("")+"</div>";}
 
-function answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo){
+function answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo,docMethod){
  if(it==="match"){const rows=databaseMatch(mod,peaks);
   let h="<h3>Reference database match — "+META[mod].label+"</h3>"+
    "<p class='sub' style='margin-bottom:10px'>Search-match of your measured peaks against the embedded reference library (tolerance ±"+TOL[mod]+" "+META[mod].unit+"). Score combines matched reference peaks and unexplained measured peaks.</p>"+
@@ -789,10 +789,15 @@ function answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo){
    "<h3 style='margin-top:16px'>Written peak data (text)</h3><pre class='peaktext'>"+esc(writtenPeaks(mod,peaks,asg))+"</pre>"+
    "<p class='sub' style='margin-top:10px'>Copy or download this text below. Ask “assign every peak” or “which functional groups?” for interpretation.</p>";
  if(it==="groups")return "<h3>Functional groups present</h3>"+groupCards(grp,mod);
- if(it==="compound")return "<p class='big'>"+esc(pred[0][0])+"<span class='conf'>"+pred[0][1]+"% model confidence</span></p>"+
-   "<p class='sub' style='margin-bottom:12px'>Trained-model identification from your measured "+meta.label+" peak pattern. Other candidates:</p>"+confBars(pred)+
-   "<div class='note'>Confirm with a second technique (e.g. another modality above) before reporting identification as final.</div>";
- if(it==="structure")return "<h3>Structure / fragments</h3><p class='big' style='font-size:24px'>"+esc(pred[0][0])+"<span class='conf'>"+pred[0][1]+"%</span></p>"+
+ if(it==="compound"){const top=docMethod?databaseMatch(mod,peaks)[0]:null;
+  return "<p class='big'>"+esc(pred[0][0])+"<span class='conf'>"+pred[0][1]+(docMethod?"% database match score":"% model confidence")+"</span></p>"+
+   "<p class='sub' style='margin-bottom:12px'>"+(docMethod?
+    "Compound identification by <b>reference database search-match</b> of the written "+meta.label+" peaks in your document"+
+    (top?" ("+top.matched.length+" of "+(top.matched.length+top.missing.length)+" reference peaks matched)":"")+
+    ". Written document peaks have unknown/equal heights, so the height-trained ML model is not used for this identification. Other candidates (database match score):":
+    "Trained-model identification from your measured "+meta.label+" peak pattern. Other candidates:")+"</p>"+confBars(pred)+
+   "<div class='note'>Confirm with a second technique (e.g. another modality above) before reporting identification as final.</div>";}
+ if(it==="structure")return "<h3>Structure / fragments</h3><p class='big' style='font-size:24px'>"+esc(pred[0][0])+"<span class='conf'>"+pred[0][1]+"%"+(docMethod?" database match":"")+"</span></p>"+
    "<p class='sub' style='margin:4px 0 12px'>Fragments the measured peaks support:</p>"+groupCards(grp,mod)+
    "<h3 style='margin-top:18px'>Peak-by-peak basis</h3>"+peakTable(mod,asg,true);
  if(it==="purity"){const un=asg.filter(a=>a[2]==="unassigned").length;
@@ -804,14 +809,14 @@ function answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo){
  return "<h3>Peak assignments</h3>"+peakTable(mod,asg,true);}
 
 function summaryText(){if(!last)return"";
- const{mod,peaks,it,pred,grp,pur,q}=last;
+ const{mod,peaks,it,pred,grp,pur,q,docMethod}=last;
  let s="SpectraAI Analytics ("+META[mod].label+") — Q: "+q+"\n";
  if(it==="peaks")s+="Peaks ("+META[mod].unit+"): "+peaks.map(p=>fmt(mod,p[0])).join(", ");
  else if(it==="groups")s+="Functional groups: "+grp.map(g=>g[0]+" ("+g[1]+")").join("; ");
  else if(it==="match"){const r=databaseMatch(mod,peaks)[0];
   s+="Best reference match: "+r.name+" ("+r.score+"% score, "+r.matched.length+" peaks matched)";}
  else if(it==="purity")s+="Estimated purity ≈ "+pur+"% (screening estimate, main component: "+pred[0][0]+")";
- else s+="Identification: "+pred[0][0]+" ("+pred[0][1]+"% model confidence)";
+ else s+="Identification: "+pred[0][0]+" ("+pred[0][1]+(docMethod?"% database match score, from written document peaks":"% model confidence")+")";
  return s;}
 
 /* ---------- main analysis ---------- */
@@ -831,8 +836,9 @@ async function analyse(){const st=$("status");
   const q=$("q").value.trim()||"Identify the compound";
   let mod=selectedMod;
   let peaks=text.trim()?parseNumbers(text,mod==="auto"?"IR":mod):[];
+  let usedDocPeaks=false;
   if(doc){if(mod==="auto")mod=detectMod([[1000,1]],(f?f.name+" ":"")+doc+" "+q);
-   const dp=docPeaks(doc,mod);if(dp.length>=2)peaks=dp;}
+   const dp=docPeaks(doc,mod);if(dp.length>=2){peaks=dp;usedDocPeaks=true;}}
   if(cifInfo){mod="XRD";if(!peaks.length)peaks=cifInfo.sim.peaks;}
   if(mod==="auto")mod=detectMod(peaks.length?peaks:[[1000,1]],q);
   peaks=peaks.filter(p=>p[0]>=MODEL[mod].range[0]-1&&p[0]<=MODEL[mod].range[1]+1)
@@ -840,8 +846,15 @@ async function analyse(){const st=$("status");
   if(!peaks.length){st.className="status err";
    st.textContent="No written peak values found in that document"+(docMethod?" ("+docMethod+")":"")+
     ". Paste the peak values, upload a CSV/XY, or try a sample.";return;}
-  const it=cifInfo&&!/peak/.test(q.toLowerCase())?"match":intent(q),pred=predict(mod,peaks),asg=assignments(mod,peaks),grp=groups(mod,peaks),pur=purity(mod,peaks);
-  last={mod,peaks,it,pred,asg,grp,pur,q,cifInfo};
+  const it=cifInfo&&!/peak/.test(q.toLowerCase())?"match":intent(q);
+  /* Document peaks are written values with unknown/equal heights: the height-trained
+     ML model misidentifies them (e.g. amide teaching ranges -> aromatic), so compound
+     identification for document peaks uses the reference database search-match instead.
+     Measured peak lists (CSV/XY/sample/pasted) keep the trained ML model. */
+  const mlPred=predict(mod,peaks);
+  const pred=usedDocPeaks?databaseMatch(mod,peaks).map(r=>[r.name,r.score]):mlPred;
+  const asg=assignments(mod,peaks),grp=groups(mod,peaks),pur=purity(mod,peaks);
+  last={mod,peaks,it,pred,mlPred,asg,grp,pur,q,cifInfo,docMethod:usedDocPeaks?docMethod:""};
   const meta=META[mod],when=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
   $("printMeta").textContent="Nexora AI · "+meta.label+" · "+when+" · Question: "+q;
   $("out").innerHTML=
@@ -852,10 +865,11 @@ async function analyse(){const st=$("status");
    "<p class='qline'>Question: <b>"+esc(q)+"</b></p>"+
    "<canvas id='cv' role='img' aria-label='"+meta.label+" spectrum graph with "+peaks.length+" labelled peaks'></canvas>"+
    "<div class='legend'><span><i style='background:"+meta.grad+"'></i>spectrum (from measured peaks)</span><span>○ measured peak</span><span>labels = strongest peaks ("+meta.unit+")</span></div>"+
-   (docMethod?"<div class='note'>Peaks were read from written values in the document ("+esc(docMethod)+
-    "), so heights are unknown/equal — treat identification as screening and check the Database match answer. "+
+   (usedDocPeaks?"<div class='note'>Peaks were read from written values in the document ("+esc(docMethod)+
+    "), so heights are unknown/equal — compound identification therefore uses the reference <b>database search-match</b> "+
+    "(not the height-trained ML model) and remains screening. "+
     "A measured peak list (CSV/XY) gives the trained model its proper input.</div>":"")+
-   "<div class='answer'>"+answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo)+"</div>"+
+   "<div class='answer'>"+answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo,usedDocPeaks?docMethod:"")+"</div>"+
    "<div class='actions noprint'>"+
     "<button type='button' class='btn' id='copyBtn'>⧉ Copy summary</button>"+
     "<button type='button' class='btn' id='csvBtn'>⬇ Download peaks CSV</button>"+
