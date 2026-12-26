@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nexoraailabs.netlify.app/sitemap.xml
