@@ -135,8 +135,8 @@ footer a{color:#93c5fd;text-decoration:none;font-weight:700}
 <div class="stat"><b id="stMotion">0%</b><span>Motion</span></div></div>
 <label for="sens">Sensitivity: <span id="sensVal">28</span></label>
 <input type="range" id="sens" min="10" max="80" value="28">
-<label for="minSize">Min object size: <span id="minVal">220</span> px</label>
-<input type="range" id="minSize" min="60" max="1500" step="20" value="220">
+<label for="minSize">Min object size: <span id="minVal">120</span> px</label>
+<input type="range" id="minSize" min="60" max="1500" step="20" value="120">
 <button class="btn ghost mt" id="stopBtn">■ Stop</button>
 </div></div></section>
 
@@ -145,7 +145,7 @@ footer a{color:#93c5fd;text-decoration:none;font-weight:700}
 <p>Nexora AI builds production versions of this — connected to your data, your brand and your customers. Tell us what you need and we will reply with a plan and price.</p>
 <a class="btn" href="../../#contact">Talk to Nexora AI →</a> <a class="btn ghost" href="../../#try">Try another demo</a></section>
 </main>
-<footer>© Nexora AI · Camera frames never leave your device.<br><a href="../../">nexoraailabs</a> · <a href="https://github.com/shahabk10/Object_Tracker_Project" target="_blank" rel="noopener">Full project on GitHub</a></footer>
+<footer>© Nexora AI · Camera frames never leave your device.<br><a href="../../">nexoraailabs</a> · <a href="https://github.com/shahabk10/Object_Tracker_Project" target="_blank" rel="noopener">Full project on GitHub</a><span style="display:block;margin-top:10px;padding-top:12px;border-top:1px solid rgba(148,163,184,.35);font-size:13px;font-weight:700;color:#e2e8f0">Built by Shahab Ullah Khattak · Founder of Nexora AI · © 2026 Nexora AI. All rights reserved.</span></footer>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -165,7 +165,7 @@ function segWire(id,cb){const el=$(id);if(!el)return;el.addEventListener('click'
 const W=320,H=200; // analysis resolution
 const work=document.createElement('canvas');work.width=W;work.height=H;
 const wctx=work.getContext&&work.getContext('2d');
-let prev=null,running=false,mode=null,raf=0,lastT=0,trails={},nextId=1,tracks=[];
+let bg=null,running=false,mode=null,raf=0,lastT=0,trails={},nextId=1,tracks=[];
 const COLORS=['#22d3ee','#f472b6','#a3e635','#facc15','#fb923c','#c084fc','#34d399','#f87171'];
 function findBlobs(mask,minSize){const seen=new Uint8Array(W*H);const blobs=[];
  for(let i=0;i<W*H;i++){if(!mask[i]||seen[i])continue;
@@ -182,15 +182,22 @@ function analyseFrame(src){if(!wctx)return{blobs:[],motion:0};
  try{img=wctx.getImageData(0,0,W,H)}catch(e){return{blobs:[],motion:0}}
  const d=img.data;const gray=new Float32Array(W*H);
  for(let i=0;i<W*H;i++)gray[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
- if(!prev){prev=gray;return{blobs:[],motion:0}}
+ if(!bg){bg=gray;return{blobs:[],motion:0}}
  const thresh=+$('sens').value;const mask=new Uint8Array(W*H);let changed=0;
- for(let i=0;i<W*H;i++){if(Math.abs(gray[i]-prev[i])>thresh){mask[i]=1;changed++}}
- prev=gray;
- // light denoise: drop isolated pixels
+ for(let i=0;i<W*H;i++){const diff=Math.abs(gray[i]-bg[i]);
+  if(diff>thresh){mask[i]=1;changed++}
+  // slowly adapt background only where nothing is moving (lighting changes)
+  else bg[i]+= (gray[i]-bg[i])*0.02;}
+ // denoise then dilate so an object becomes one solid blob, not an outline
  const clean=new Uint8Array(W*H);
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;
   if(mask[i]&&(mask[i-1]+mask[i+1]+mask[i-W]+mask[i+W])>=2)clean[i]=1}
- return{blobs:findBlobs(clean,+$('minSize').value/8),motion:changed/(W*H)*100}}
+ let dil=clean;
+ for(let pass=0;pass<2;pass++){const nd=new Uint8Array(dil);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;
+   if(dil[i-1]||dil[i+1]||dil[i-W]||dil[i+W])nd[i]=1}
+  dil=nd}
+ return{blobs:findBlobs(dil,Math.max(18,+$('minSize').value/8)),motion:changed/(W*H)*100}}
 function matchTracks(blobs){const used=new Set();const next=[];
  for(const b of blobs){let best=null,bd=1e9;
   for(const t of tracks){if(used.has(t.id))continue;
@@ -230,7 +237,7 @@ function loop(t){if(!running)return;raf=requestAnimationFrame(loop);
   ctx.beginPath();ctx.arc(o.cx*sx,o.cy*sy,4,0,7);ctx.fillStyle=col;ctx.fill()}
  $('stCount').textContent=objs.length;$('stFps').textContent=fps;
  $('stMotion').textContent=motion.toFixed(1)+'%'}
-function start(m){stop();mode=m;running=true;prev=null;trails={};tracks=[];lastT=0;
+function start(m){running=false;cancelAnimationFrame(raf);mode=m;running=true;bg=null;trails={};tracks=[];lastT=0;
  $('scene').style.display=m==='scene'?'block':'none';
  $('video').style.display=m==='scene'?'none':'block';
  raf=requestAnimationFrame(loop)}
@@ -238,16 +245,32 @@ function stop(){running=false;cancelAnimationFrame(raf);
  const v=$('video');if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}
  v.pause&&v.pause()}
 $('camBtn').addEventListener('click',async()=>{
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  $('status').innerHTML='<div class="alert warn">Webcam needs HTTPS and a supported browser. Try the test scene or upload a video instead.</div>';return}
- try{const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:400},audio:false});
-  $('video').srcObject=stream;await $('video').play();start('cam');
-  $('status').innerHTML='<div class="alert ok">Camera live — wave your hand or move an object and watch it get tracked.</div>'}
- catch(e){$('status').innerHTML='<div class="alert bad">Camera access was blocked ('+esc(e.name||e.message)+'). Allow camera permission, or use the test scene / video upload.</div>'}});
+ const btn=$('camBtn');btn.disabled=true;btn.textContent='📷 Opening camera…';
+ const fail=msg=>{$('status').innerHTML='<div class="alert bad">'+msg+'</div>';btn.disabled=false;btn.textContent='📷 Start webcam'};
+ if(!window.isSecureContext){fail('Camera only works on a secure (HTTPS) page. Open this demo via the Nexora website link, or use the test scene / video upload.');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail('This browser does not support webcam access. Try Chrome, or use the test scene / video upload.');return}
+ stop(); // release any previous stream/file first
+ let stream=null;
+ const tries=[{video:{width:{ideal:640},height:{ideal:400},facingMode:'user'},audio:false},
+              {video:{facingMode:'user'},audio:false},{video:true,audio:false}];
+ let lastErr=null;
+ for(const c of tries){try{stream=await navigator.mediaDevices.getUserMedia(c);break}catch(e){lastErr=e;
+   if(e.name==='NotAllowedError'||e.name==='SecurityError')break}}
+ if(!stream){const n=lastErr?lastErr.name:'';
+  fail(n==='NotAllowedError'||n==='SecurityError'
+   ?'Camera permission was denied. Tap the 🔒/camera icon in the address bar → allow Camera for this site, then press Start webcam again.'
+   :n==='NotFoundError'?'No camera was found on this device. Use the test scene or upload a video.'
+   :n==='NotReadableError'?'Camera is busy in another app. Close it there, then try again.'
+   :'Camera could not start ('+esc(n||'unknown')+'). Try the test scene or upload a video.');return}
+ const v=$('video');v.srcObject=stream;v.muted=true;v.playsInline=true;
+ try{await v.play()}catch(e){}
+ start('cam');
+ btn.disabled=false;btn.textContent='📷 Restart webcam';
+ $('status').innerHTML='<div class="alert ok">Camera live — hold still 1 second so it learns the background, then wave your hand or move an object and watch it get a box.</div>'});
 $('demoBtn').addEventListener('click',()=>{start('scene');
  $('status').innerHTML='<div class="alert ok">Test scene running — three moving balls should each get a tracked box and trail.</div>'});
 $('vidFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
- $('video').src=URL.createObjectURL(f);$('video').loop=true;$('video').play();start('file');
+ stop();const v=$('video');v.srcObject=null;v.src=URL.createObjectURL(f);v.loop=true;v.muted=true;start('file');v.play().catch(()=>{});
  $('status').innerHTML='<div class="alert ok">Tracking movement in <b>'+esc(f.name)+'</b>.</div>'});
 $('stopBtn').addEventListener('click',()=>{stop();$('status').innerHTML='<div class="alert warn">Stopped.</div>'});
 $('sens').addEventListener('input',e=>$('sensVal').textContent=e.target.value);

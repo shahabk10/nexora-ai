@@ -137,7 +137,7 @@ footer a{color:#93c5fd;text-decoration:none;font-weight:700}
 <p>Nexora AI builds production versions of this — connected to your data, your brand and your customers. Tell us what you need and we will reply with a plan and price.</p>
 <a class="btn" href="../../#contact">Talk to Nexora AI →</a> <a class="btn ghost" href="../../#try">Try another demo</a></section>
 </main>
-<footer>© Nexora AI · Simulation of the adaptive controller concept from the GitHub project.<br><a href="../../">nexoraailabs</a> · <a href="https://github.com/shahabk10/ai-traffic-signal-controller" target="_blank" rel="noopener">Full project on GitHub</a></footer>
+<footer>© Nexora AI · Simulation of the adaptive controller concept from the GitHub project.<br><a href="../../">nexoraailabs</a> · <a href="https://github.com/shahabk10/ai-traffic-signal-controller" target="_blank" rel="noopener">Full project on GitHub</a><span style="display:block;margin-top:10px;padding-top:12px;border-top:1px solid rgba(148,163,184,.35);font-size:13px;font-weight:700;color:#e2e8f0">Built by Shahab Ullah Khattak · Founder of Nexora AI · © 2026 Nexora AI. All rights reserved.</span></footer>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -154,98 +154,175 @@ function segWire(id,cb){const el=$(id);if(!el)return;el.addEventListener('click'
  el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v,b)})}
 
 
+
 const DIRS=['N','E','S','W'];
 let mode='adaptive',paused=false,rushUntil=0;
 let cars=[],cleared=0,totalWait=0,spawnAcc=0,simT=0;
-let phase=0,phaseT=0; // 0 = NS green, 1 = EW green; phaseT seconds in phase
+// Signal state machine: NS green -> NS yellow -> all red -> EW green -> EW yellow -> all red
+let sigPhase='NS_GREEN',phaseT=0;
+const YELLOW=2.2,ALLRED=1.2;
 const CAR_COLS=['#f87171','#60a5fa','#34d399','#facc15','#c084fc','#fb923c','#22d3ee','#f472b6'];
-function greenFor(dir){return phase===0?(dir==='N'||dir==='S'):(dir==='E'||dir==='W')}
+// Geometry: canvas 900x560, road width 150, centre (450,280). pos 0=entry edge, 1=exit edge.
+// Stop line = just before crosswalk/intersection entry, per direction (front bumper).
+// N: y from -30 to 590; intersection top y=205, stop y=185 -> pos=(185+30)/620=0.347
+// S: y from 590 to -30; intersection bottom y=355, stop y=375 -> pos=(590-375)/620=0.347
+// W: x from -30 to 930; intersection left x=375, stop x=355 -> pos=(355+30)/960=0.401
+// E: x from 930 to -30; intersection right x=525, stop x=545 -> pos=(930-545)/960=0.401
+const STOP_POS={N:0.347,S:0.347,E:0.401,W:0.401};
+const CAR_LEN={N:34/620,S:34/620,E:34/960,W:34/960}; // car length in pos units
+const GAP={N:14/620,S:14/620,E:14/960,W:14/960};
+function lightFor(dir){
+  const ns=(dir==='N'||dir==='S');
+  if(sigPhase==='NS_GREEN')return ns?'green':'red';
+  if(sigPhase==='NS_YELLOW')return ns?'yellow':'red';
+  if(sigPhase==='EW_GREEN')return ns?'red':'green';
+  if(sigPhase==='EW_YELLOW')return ns?'red':'yellow';
+  return 'red'; // ALL_RED
+}
+function greenFor(dir){return lightFor(dir)==='green'}
 function queueLen(dir){return cars.filter(c=>c.dir===dir&&!c.crossed).length}
 function controllerStep(dt){phaseT+=dt;
- const nsQ=queueLen('N')+queueLen('S'),ewQ=queueLen('E')+queueLen('W');
- if(mode==='fixed'){if(phaseT>=9){phase=1-phase;phaseT=0}}
- else{const curQ=phase===0?nsQ:ewQ,otherQ=phase===0?ewQ:nsQ;
-  const minGreen=4,maxGreen=16;
-  if(phaseT>=maxGreen||(phaseT>=minGreen&&otherQ>curQ+2)||(phaseT>=minGreen&&curQ===0&&otherQ>0)){
-   phase=1-phase;phaseT=0}}
- return{nsQ,ewQ}}
-function spawn(dt){const base=+$('rate').value/100*1.5;
- const rate=base*(Date.now()<rushUntil?2.3:1);
- spawnAcc+=dt*rate;
- while(spawnAcc>=1){spawnAcc-=1;
-  const dir=DIRS[Math.floor(Math.random()*4)];
-  if(queueLen(dir)<14)cars.push({dir,pos:0,speed:0,col:CAR_COLS[Math.floor(Math.random()*CAR_COLS.length)],
-   wait:0,crossed:false,born:simT})}}
+  const nsQ=queueLen('N')+queueLen('S'),ewQ=queueLen('E')+queueLen('W');
+  if(sigPhase==='NS_GREEN'||sigPhase==='EW_GREEN'){
+    const curQ=sigPhase==='NS_GREEN'?nsQ:ewQ, otherQ=sigPhase==='NS_GREEN'?ewQ:nsQ;
+    let goYellow=false;
+    if(mode==='fixed'){ if(phaseT>=9)goYellow=true; }
+    else{ const minGreen=5,maxGreen=16;
+      if(phaseT>=maxGreen)goYellow=true;
+      else if(phaseT>=minGreen&&otherQ>curQ+2)goYellow=true;
+      else if(phaseT>=minGreen&&curQ===0&&otherQ>0)goYellow=true; }
+    if(goYellow){sigPhase=sigPhase==='NS_GREEN'?'NS_YELLOW':'EW_YELLOW';phaseT=0;}
+  } else if(sigPhase==='NS_YELLOW'||sigPhase==='EW_YELLOW'){
+    if(phaseT>=YELLOW){sigPhase=sigPhase==='NS_YELLOW'?'ALL_RED_TO_EW':'ALL_RED_TO_NS';phaseT=0;}
+  } else { // all-red clearance so intersection empties before other side moves
+    if(phaseT>=ALLRED){sigPhase=sigPhase==='ALL_RED_TO_EW'?'EW_GREEN':'NS_GREEN';phaseT=0;}
+  }
+  return{nsQ,ewQ};
+}
+function spawn(dt){const base=+$('rate').value/100*1.4;
+  const rate=base*(Date.now()<rushUntil?2.2:1);
+  spawnAcc+=dt*rate;
+  while(spawnAcc>=1){spawnAcc-=1;
+    const dir=DIRS[Math.floor(Math.random()*4)];
+    // never spawn on top of a queued car at the entry
+    const entryClear=!cars.some(c=>c.dir===dir&&c.pos<CAR_LEN[dir]+GAP[dir]+0.01);
+    if(entryClear&&queueLen(dir)<12)
+      cars.push({dir,pos:0,speed:0,col:CAR_COLS[Math.floor(Math.random()*CAR_COLS.length)],wait:0,crossed:false,born:simT});
+  }}
 function step(dt){simT+=dt;spawn(dt);const q=controllerStep(dt);
- for(const dir of DIRS){const lane=cars.filter(c=>c.dir===dir).sort((a,b)=>b.pos-a.pos);
-  lane.forEach((car,i)=>{const stopLine=0.62;
-   let target=0.30; // cruise speed (fraction/sec)
-   const ahead=lane[i-1];
-   if(ahead&&ahead.pos-car.pos<0.075)target=Math.min(target,Math.max(0,(ahead.pos-car.pos-0.06)*2));
-   if(!car.crossed&&!greenFor(dir)&&car.pos<stopLine&&stopLine-car.pos<0.09)
-    target=Math.min(target,Math.max(0,(stopLine-car.pos-0.015)*1.6));
-   car.speed+=clamp(target-car.speed,-dt*0.9,dt*0.55);
-   car.pos+=car.speed*dt;
-   if(car.speed<0.02&&!car.crossed)car.wait+=dt;
-   if(car.pos>=stopLine)car.crossed=true})}
- const done=cars.filter(c=>c.pos>1.05);
- for(const c of done){cleared++;totalWait+=c.wait}
- cars=cars.filter(c=>c.pos<=1.05);
- return q}
-function carXY(car,W,H){const cx=W/2,cy=H/2,road=150,laneOff=36;
- const t=car.pos; // 0 entry -> 1 exit
- switch(car.dir){
-  case 'N':return{x:cx+laneOff,y:-30+t*(H+60),rot:Math.PI/2};
-  case 'S':return{x:cx-laneOff,y:H+30-t*(H+60),rot:-Math.PI/2};
-  case 'W':return{x:-30+t*(W+60),y:cy-laneOff,rot:0};
-  case 'E':return{x:W+30-t*(W+60),y:cy+laneOff,rot:Math.PI}}}
+  for(const dir of DIRS){
+    const lane=cars.filter(c=>c.dir===dir).sort((a,b)=>b.pos-a.pos); // leader first
+    const stop=STOP_POS[dir], half=CAR_LEN[dir]/2;
+    lane.forEach((car,i)=>{
+      let limit=Infinity; // max allowed centre pos this step (hard clamp = no overlap, no red-light run)
+      const ahead=lane[i-1];
+      if(ahead)limit=Math.min(limit,ahead.pos-CAR_LEN[dir]-GAP[dir]);
+      const light=lightFor(dir);
+      const front=car.pos+half;
+      if(!car.crossed&&light!=='green'){
+        // yellow: stop if still comfortably before line; if too close, proceed (real driving)
+        const canStop=front<stop-0.012;
+        if(light==='red'||canStop)limit=Math.min(limit,stop-half);
+      }
+      let target=0.26;
+      if(limit<Infinity){
+        const dist=limit-car.pos;
+        if(dist<=0.0005)target=0;
+        else target=Math.min(target,Math.max(0,dist*1.8)); // smooth braking to the limit
+      }
+      car.speed+=clamp(target-car.speed,-dt*0.85,dt*0.45);
+      if(car.speed<0)car.speed=0;
+      car.pos+=car.speed*dt;
+      if(limit<Infinity&&car.pos>limit){car.pos=limit;car.speed=0;} // hard guarantee
+      if(car.speed<0.015&&!car.crossed)car.wait+=dt;
+      if(car.pos-half>stop)car.crossed=true;
+    });
+  }
+  const done=cars.filter(c=>c.pos>1.04);
+  for(const c of done){cleared++;totalWait+=c.wait;}
+  cars=cars.filter(c=>c.pos<=1.04);
+  return q;
+}
+function carXY(car,W,H){const cx=W/2,cy=H/2,laneOff=38;const t=car.pos;
+  // right-hand traffic lanes
+  switch(car.dir){
+    case 'N':return{x:cx-laneOff,y:-30+t*(H+60),rot:Math.PI/2};   // southbound, west lane
+    case 'S':return{x:cx+laneOff,y:H+30-t*(H+60),rot:-Math.PI/2}; // northbound, east lane
+    case 'W':return{x:-30+t*(W+60),y:cy+laneOff,rot:0};           // eastbound, south lane
+    case 'E':return{x:W+30-t*(W+60),y:cy-laneOff,rot:Math.PI};    // westbound, north lane
+  }}
 function draw(q){const c=$('sim');const ctx=c.getContext&&c.getContext('2d');if(!ctx)return;
- const W=c.width,H=c.height,cx=W/2,cy=H/2,road=150;
- ctx.fillStyle='#14532d';ctx.fillRect(0,0,W,H);
- ctx.fillStyle='#1f2937';ctx.fillRect(cx-road/2,0,road,H);ctx.fillRect(0,cy-road/2,W,road);
- ctx.strokeStyle='rgba(250,204,21,.85)';ctx.lineWidth=3;ctx.setLineDash([16,14]);
- ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();ctx.setLineDash([]);
- ctx.fillStyle='#f8fafc';
- [[cx+8,cy-road/2-14],[cx-road/2-8,cy+8]].forEach(()=>{});
- ctx.fillRect(cx+6,cy-road/2-12,road/2-12,7);ctx.fillRect(cx-road/2+6,cy+road/2+5,road/2-12,7);
- ctx.fillRect(cx-road/2-12,cy-road/2+6,7,road/2-12);ctx.fillRect(cx+road/2+5,cy+6,7,road/2-12);
- for(const car of cars){const{x,y,rot}=carXY(car,W,H);
-  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
-  ctx.fillStyle=car.col;ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(-17,-9,34,18,5);else ctx.rect(-17,-9,34,18);
-  ctx.fill();ctx.fillStyle='rgba(15,23,42,.75)';ctx.fillRect(-4,-7,11,14);
-  ctx.fillStyle='#fef9c3';ctx.fillRect(14,-7,3,4);ctx.fillRect(14,3,3,4);ctx.restore()}
- const lights=[['N',cx+road/2+26,cy-road/2-26],['S',cx-road/2-26,cy+road/2+26],
-               ['W',cx-road/2-26,cy-road/2-26],['E',cx+road/2+26,cy+road/2+26]];
- for(const[dir,x,y]of lights){const green=greenFor(dir);
-  ctx.fillStyle='#0f172a';ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(x-13,y-30,26,60,8);else ctx.rect(x-13,y-30,26,60);
-  ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.stroke();
-  const bulb=(yy,on,col)=>{ctx.beginPath();ctx.arc(x,yy,8,0,7);
-   ctx.fillStyle=on?col:'rgba(255,255,255,.14)';ctx.fill();
-   if(on){ctx.shadowColor=col;ctx.shadowBlur=16;ctx.fill();ctx.shadowBlur=0}};
-  bulb(y-18,!green,'#ef4444');bulb(y,phaseT> (mode==='fixed'?8:15),'#f59e0b');bulb(y+18,green,'#22c55e');
-  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
-  ctx.fillText(dir+' · '+queueLen(dir),x,y-40)}
- ctx.textAlign='left';ctx.fillStyle='rgba(2,6,23,.72)';
- ctx.fillRect(14,14,300,58);ctx.fillStyle='#f1f5f9';ctx.font='bold 15px system-ui';
- ctx.fillText((mode==='adaptive'?'🤖 Adaptive AI':'⏱ Fixed timing')+(Date.now()<rushUntil?' · RUSH HOUR':''),26,38);
- ctx.font='13px system-ui';ctx.fillStyle='#cbd5e1';
- ctx.fillText((phase===0?'North–South':'East–West')+' green · '+phaseT.toFixed(0)+'s · queues NS '+q.nsQ+' / EW '+q.ewQ,26,60)}
+  const W=c.width,H=c.height,cx=W/2,cy=H/2,road=150;
+  ctx.fillStyle='#14532d';ctx.fillRect(0,0,W,H);
+  // corner blocks / sidewalks
+  ctx.fillStyle='#166534';
+  [[0,0],[cx+road/2,0],[0,cy+road/2],[cx+road/2,cy+road/2]].forEach(([x,y])=>ctx.fillRect(x,y,cx-road/2,cy-road/2));
+  ctx.fillStyle='#1f2937';ctx.fillRect(cx-road/2,0,road,H);ctx.fillRect(0,cy-road/2,W,road);
+  // lane dividers (dashed white) each direction + solid yellow centre lines outside junction
+  ctx.strokeStyle='rgba(250,204,21,.9)';ctx.lineWidth=3;ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,cy-road/2);ctx.moveTo(cx,cy+road/2);ctx.lineTo(cx,H);
+  ctx.moveTo(0,cy);ctx.lineTo(cx-road/2,cy);ctx.moveTo(cx+road/2,cy);ctx.lineTo(W,cy);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.setLineDash([14,12]);
+  ctx.beginPath();
+  ctx.moveTo(cx-38,0);ctx.lineTo(cx-38,cy-road/2);ctx.moveTo(cx+38,cy+road/2);ctx.lineTo(cx+38,H);
+  ctx.moveTo(0,cy+38);ctx.lineTo(cx-road/2,cy+38);ctx.moveTo(cx+road/2,cy-38);ctx.lineTo(W,cy-38);
+  ctx.stroke();ctx.setLineDash([]);
+  // crosswalks (zebra) on all four entries
+  ctx.fillStyle='rgba(248,250,252,.85)';
+  for(let i=0;i<6;i++){const o=-62+i*22;
+    ctx.fillRect(cx+o,cy-road/2-22,13,16);ctx.fillRect(cx+o,cy+road/2+6,13,16);
+    ctx.fillRect(cx-road/2-22,cy+o,16,13);ctx.fillRect(cx+road/2+6,cy+o,16,13);}
+  // stop lines (thick white, entry lanes only)
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(cx-road/2+4,185-3,road/2-8,6);        // N entry (southbound)
+  ctx.fillRect(cx+4,375-3,road/2-8,6);               // S entry (northbound)
+  ctx.fillRect(355-3,cy+4,6,road/2-8);               // W entry (eastbound)
+  ctx.fillRect(545-3,cy-road/2+4,6,road/2-8);        // E entry (westbound)
+  for(const car of cars){const{x,y,rot}=carXY(car,W,H);
+    ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+    ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;
+    ctx.fillStyle=car.col;ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(-17,-9,34,18,5);else ctx.rect(-17,-9,34,18);
+    ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    ctx.fillStyle='rgba(15,23,42,.8)';ctx.fillRect(-4,-7,11,14);
+    ctx.fillStyle='#fef9c3';ctx.fillRect(14,-7,3,4);ctx.fillRect(14,3,3,4);
+    ctx.fillStyle='#ef4444';ctx.fillRect(-17,-7,3,4);ctx.fillRect(-17,3,3,4);
+    ctx.restore();}
+  // signal heads: one per approach, on the far-right corner facing drivers, with pole
+  const lights=[['N',cx-road/2-24,cy-road/2-34],['S',cx+road/2+24,cy+road/2+34],
+                ['W',cx-road/2-24,cy+road/2+24],['E',cx+road/2+24,cy-road/2-24]];
+  for(const[dir,x,y]of lights){const light=lightFor(dir);
+    ctx.strokeStyle='#334155';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y+34);ctx.lineTo(x,y+52);ctx.stroke();
+    ctx.fillStyle='#0f172a';ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x-13,y-32,26,64,8);else ctx.rect(x-13,y-32,26,64);
+    ctx.fill();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1.5;ctx.stroke();
+    const bulb=(yy,on,col)=>{ctx.beginPath();ctx.arc(x,yy,8,0,7);
+      ctx.fillStyle=on?col:'rgba(255,255,255,.13)';ctx.fill();
+      if(on){ctx.shadowColor=col;ctx.shadowBlur=16;ctx.fill();ctx.shadowBlur=0;}};
+    bulb(y-20,light==='red','#ef4444');bulb(y,light==='yellow','#f59e0b');bulb(y+20,light==='green','#22c55e');
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+    ctx.fillText(dir+' · '+queueLen(dir),x,y-42);}
+  ctx.textAlign='left';ctx.fillStyle='rgba(2,6,23,.78)';
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect(14,14,330,58,12);ctx.fill();}else ctx.fillRect(14,14,330,58);
+  ctx.fillStyle='#f1f5f9';ctx.font='bold 15px system-ui';
+  ctx.fillText((mode==='adaptive'?'🤖 Adaptive AI':'⏱ Fixed timing')+(Date.now()<rushUntil?' · RUSH HOUR':''),26,38);
+  ctx.font='13px system-ui';ctx.fillStyle='#cbd5e1';
+  const phaseLabel={NS_GREEN:'North–South GREEN',NS_YELLOW:'North–South YELLOW',EW_GREEN:'East–West GREEN',EW_YELLOW:'East–West YELLOW'}[sigPhase]||'ALL RED — clearing';
+  ctx.fillText(phaseLabel+' · '+phaseT.toFixed(0)+'s · queues NS '+q.nsQ+' / EW '+q.ewQ,26,60);}
 let last=0;
 function loop(t){requestAnimationFrame(loop);if(paused){last=t;return}
- const dt=clamp((t-last)/1000,0,0.05)||0.016;last=t;
- const q=step(dt);draw(q);
- $('stWait').textContent=cleared?(totalWait/cleared).toFixed(1)+'s':'—';
- $('stCleared').textContent=cleared;
- $('stQueue').textContent=Math.max(queueLen('N'),queueLen('E'),queueLen('S'),queueLen('W'));
- if(cleared>=25&&!$('verdict').dataset.done){$('verdict').dataset.done='1';
-  $('verdict').innerHTML='<div class="alert ok">Average wait so far: <b>'+(totalWait/cleared).toFixed(1)+'s</b> in '+esc(mode)+' mode. Switch modes, hit Rush hour, and compare — adaptive timing should keep waits and queues lower when traffic is uneven.</div>'}}
-segWire('modeSeg',v=>{mode=v;phaseT=0;$('verdict').innerHTML='';delete $('verdict').dataset.done});
+  const dt=clamp((t-last)/1000,0,0.05)||0.016;last=t;
+  const q=step(dt);draw(q);
+  $('stWait').textContent=cleared?(totalWait/cleared).toFixed(1)+'s':'—';
+  $('stCleared').textContent=cleared;
+  $('stQueue').textContent=Math.max(queueLen('N'),queueLen('E'),queueLen('S'),queueLen('W'));
+  if(cleared>=25&&!$('verdict').dataset.done){$('verdict').dataset.done='1';
+    $('verdict').innerHTML='<div class="alert ok">Average wait so far: <b>'+(totalWait/cleared).toFixed(1)+'s</b> in '+esc(mode)+' mode. Switch modes, hit Rush hour, and compare — adaptive timing should keep waits and queues lower when traffic is uneven.</div>'}}
+segWire('modeSeg',v=>{mode=v;sigPhase='NS_GREEN';phaseT=0;$('verdict').innerHTML='';delete $('verdict').dataset.done});
 $('rate').addEventListener('input',e=>$('rateVal').textContent=e.target.value);
 $('rush').addEventListener('click',()=>{rushUntil=Date.now()+25000});
 $('pauseBtn').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause'});
 requestAnimationFrame(loop);
-if(typeof module!=='undefined')module.exports={queueLen,greenFor};
+if(typeof module!=='undefined')module.exports={queueLen,greenFor,lightFor,step,STOP_POS,getCars:()=>cars,getPhase:()=>sigPhase};
 
 </script></body></html>
