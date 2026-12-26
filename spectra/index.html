@@ -289,7 +289,7 @@ footer.site-footer{margin-top:40px;background:linear-gradient(180deg,#0a1638,#07
     <div class="asklist">
      <div class="ask"><b>🔍 “Only find the peaks”</b>Peak positions &amp; heights, nothing else.</div>
      <div class="ask"><b>🧪 “Which functional groups?”</b>Groups present, with the evidence band for each.</div>
-     <div class="ask"><b>🏷️ “Identify the compound”</b>Trained-model ID for measured peaks; for written document peaks (PDF/PPTX), ID by reference database search-match.</div>
+     <div class="ask"><b>🏷️ “Identify the compound”</b>ID by reference database search-match when it matches strongly (always for written document peaks); trained ML model otherwise.</div>
      <div class="ask"><b>✨ “Estimate the purity”</b>Screening purity estimate from assigned peak intensity.</div>
     </div>
    </div>
@@ -368,7 +368,7 @@ function intent(q){q=String(q||"").toLowerCase();
  return"compound";}
 
 function detectMod(peaks,text){if(selectedMod!=="auto")return selectedMod;
- const t=" "+String(text||"").toLowerCase().replace(/[\u2212\u2013\u2014]/g,"-")+" ";
+ const t=" "+String(text||"").toLowerCase().replace(/[\u2212\u2013\u2014]/g,"-").replace(/[_/]+/g," ")+" ";
  const count=re=>(t.match(re)||[]).length;
  const score={
   IR: 3*count(/\bft-?ir\b|\binfrared\b/g)+2*count(/\bir\b/g)+3*count(/cm\s*(?:-1|\u207b\u00b9|\^-1)/g)+2*count(/\bwavenumber/g),
@@ -384,7 +384,8 @@ function detectMod(peaks,text){if(selectedMod!=="auto")return selectedMod;
 /* ---------- parsing ---------- */
 function parseNumbers(text,mod){
  const rows=[];let xy=[];
- for(const line of String(text).split(/\n/)){if(/^\s*(##|#|\/\/|_)/.test(line))continue;const n=(line.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+ text=String(text).replace(/cm\s*(?:-1|⁻¹|\^-1)/gi," ").replace(/\bppm\b/gi," ").replace(/°\s*2\s*(?:θ|theta)/gi," ");
+ for(const line of text.split(/\n/)){if(/^\s*(##|#|\/\/|_)/.test(line))continue;const n=(line.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
   if(n.length>=2)xy.push([n[0],n[1]]);else if(n.length===1)rows.push([n[0],1]);}
  if(xy.length>60){ /* full spectrum -> peak picking */
    xy.sort((a,b)=>a[0]-b[0]);const ys=xy.map(p=>p[1]),mx=Math.max(...ys),mn=Math.min(...ys);
@@ -518,13 +519,15 @@ function docPeaks(text,mod){ /* written peak values from document text.
   const n=parseFloat(m[0]),after=t.slice(m.index+m[0].length,m.index+m[0].length+14);
   if(/^\s*°\s*(vs|amide|primary|secondary|tertiary)/i.test(after))continue; /* 1°/2° amide */
   if(/^\s*%/.test(after))continue;
+  if(/^\s*[HC]\b/.test(after)&&(n===1||n===13))continue; /* 1H / 13C isotope label, not a peak */
+  if(/^\s*(mg|g|kg|ml|l|mm|cm(?!\s*-1)|pages?|samples?|years?|min|sec|s\b)/i.test(after))continue; /* mass/volume/page, not a peak */
   const ctx=t.slice(Math.max(0,m.index-50),m.index+m[0].length+30);
   let sc=(unit.test(ctx)?3:0)+(kw.test(ctx)?2:0);
   if(unit.test(after))sc+=3; /* number directly followed by its unit */
   if(/~\s*$/.test(t.slice(Math.max(0,m.index-3),m.index)))sc+=1;
   if(sc>=2)add(n,sc);}
  let cand=[...scored.entries()];
- if(cand.length<2){ /* sparse context: fall back to in-range numbers, still no years */
+ if(cand.length===0){ /* no context peaks at all: fall back to in-range numbers, still no years */
   const seen=new Set();
   cand=[...t.matchAll(/\d+(?:\.\d+)?/g)].map(m=>parseFloat(m[0]))
    .filter(n=>inRange(n)&&!(mod==="IR"&&n>=1900&&n<=2099))
@@ -544,20 +547,23 @@ function predict(mod,peaks){const m=MODEL[mod],f=featurize(mod,peaks);
  const mx=Math.max(...z),e=z.map(v=>Math.exp(v-mx)),sum=e.reduce((a,b)=>a+b,0);
  return m.classes.map((c,j)=>[c,Math.round(e[j]/sum*1000)/10]).sort((a,b)=>b[1]-a[1]);}
 
-function assignments(mod,peaks){const tol={IR:45,"1H":.35,"13C":4,XRD:1.2}[mod];const lib=[];
- for(const[c,bands]of Object.entries(MODEL[mod].templates))for(const[p,a]of bands)lib.push([p,a,c]);
+function assignments(mod,peaks){const tol={IR:45,"1H":.35,"13C":4,XRD:.35}[mod];const lib=[];
+ if(mod==="XRD"){for(const[c,bands]of Object.entries(REF_XRD))for(const[p]of bands)lib.push([p,c+" reflection",c]);}
+ else for(const[c,bands]of Object.entries(MODEL[mod].templates))for(const[p,a]of bands)lib.push([p,a,c]);
  return peaks.map(([pos,h])=>{let best=null,bd=1e9;
   for(const[p,a,c]of lib){const d=Math.abs(p-pos);if(d<bd){bd=d;best=[p,a,c];}}
   return[pos,h,bd<=tol?best[1]:"unassigned",bd<=tol?best[2]:"—",bd<=tol?bd:null];});}
 
 function groups(mod,peaks){const has=(a,b)=>peaks.some(p=>p[0]>=a&&p[0]<=b);const g=[];
- if(mod==="IR"){if(has(3300,3450)&&has(3100,3250))g.push(["Primary amide –CONH₂","N–H doublet ~3369 / 3177 cm⁻¹"]);
-  if(has(1630,1690))g.push(["Amide carbonyl","C=O ~1661 cm⁻¹ (Amide I)"]);
+ if(mod==="IR"){const nhDoublet=has(3300,3450)&&has(3100,3250),amideCO=has(1630,1690);
+  if(nhDoublet&&amideCO)g.push(["Primary amide –CONH₂","N–H doublet ~3369 / 3177 cm⁻¹ + amide C=O"]);
+  else if(nhDoublet)g.push(["N–H doublet (primary amide / amine)","bands ~3350 and ~3180 cm⁻¹; confirm with amide C=O 1630–1690 cm⁻¹"]);
+  if(amideCO)g.push([nhDoublet?"Amide carbonyl":"Carbonyl / C=C (1630–1690)","C=O ~1661 cm⁻¹ (Amide I) region"]);
   if(has(1700,1760))g.push(["Ester / ketone / acid carbonyl","C=O 1700–1760 cm⁻¹"]);
   if(has(2200,2280))g.push(["Nitrile","C≡N ~2240 cm⁻¹"]);
   if(has(3200,3600)&&!has(3100,3250))g.push(["O–H / N–H","broad stretch 3200–3600 cm⁻¹"]);
-  if(has(3000,3120))g.push(["Aromatic C–H","stretch above 3000 cm⁻¹"]);
-  if(has(1450,1620))g.push(["Aromatic C=C","ring bands 1450–1620 cm⁻¹"]);
+  if(has(3000,3120))g.push(["Aromatic / alkene C–H","stretch above 3000 cm⁻¹"]);
+  if(has(1560,1620)||has(1480,1520))g.push(["Aromatic C=C","ring bands ~1600 / ~1500 cm⁻¹"]);
   if(has(1000,1300))g.push(["C–O / C–N","stretch 1000–1300 cm⁻¹"]);
   if(has(650,900))g.push(["Substituted benzene","C–H out-of-plane 650–900 cm⁻¹"]);}
  else if(mod==="1H"){if(has(7,9))g.push(["Aromatic protons","7–9 ppm"]);
@@ -574,9 +580,14 @@ function groups(mod,peaks){const has=(a,b)=>peaks.some(p=>p[0]>=a&&p[0]<=b);cons
   if(peaks.length<=3)g.push(["Possibly amorphous / low crystallinity","only a few peaks detected"]);}
  return g.length?g:[["No diagnostic group matched","check spectrum type / peak quality"]];}
 
-function purity(mod,peaks){const a=assignments(mod,peaks);
- const tot=peaks.reduce((s,p)=>s+p[1],0)||1;
- const un=a.filter(x=>x[2]==="unassigned").reduce((s,x)=>s+x[1],0);
+function purity(mod,peaks,topName){
+ const tot=peaks.reduce((s,p)=>s+Math.abs(p[1]),0)||1;
+ const ref=refLibrary(mod).find(r=>r.name===topName);
+ if(ref){const m=matchScore(mod,peaks,ref.peaks),obs=new Set(m.matched.map(x=>x.obs));
+  const share=peaks.filter(p=>obs.has(p[0])).reduce((s,p)=>s+Math.abs(p[1]),0)/tot;
+  return Math.max(5,Math.min(99,Math.round(100*share)));}
+ const a=assignments(mod,peaks);
+ const un=a.filter(x=>x[2]==="unassigned"||(topName&&x[3]!==topName)).reduce((s,x)=>s+Math.abs(x[1]),0);
  return Math.max(5,Math.min(99,Math.round(100*(1-un/tot))));}
 
 /* ---------- spectrum graph (canvas) ---------- */
@@ -642,7 +653,11 @@ const REF_XRD={
  "Silicon (Si)":[[28.44,1],[47.30,.55],[56.12,.30],[69.13,.06],[76.38,.11]],
  "Halite (NaCl)":[[27.37,.13],[31.70,1],[45.45,.55],[53.87,.15],[56.48,.15],[66.23,.06]],
  "Hematite (Fe2O3)":[[24.14,.30],[33.15,1],[35.61,.70],[40.85,.20],[49.48,.40],[54.09,.45],[62.45,.30],[64.00,.30]],
- "Periclase (MgO)":[[36.94,.52],[42.92,1],[62.30,.52],[74.69,.12],[78.63,.12]]};
+ "Periclase (MgO)":[[36.94,.52],[42.92,1],[62.30,.52],[74.69,.12],[78.63,.12]],
+ "Magnetite (Fe3O4)":[[30.10,.30],[35.42,1],[43.05,.20],[53.39,.10],[56.94,.30],[62.52,.40]],
+ "Rutile (TiO2)":[[27.45,1],[36.09,.50],[41.23,.25],[44.05,.10],[54.32,.60],[56.64,.20],[62.74,.20],[69.01,.20]],
+ "Corundum (Al2O3)":[[25.58,.75],[35.15,.90],[37.78,.45],[43.36,1],[52.55,.45],[57.50,.80],[66.52,.30],[68.21,.50]],
+ "Fluorite (CaF2)":[[28.28,1],[47.01,.55],[55.76,.35],[68.68,.12],[75.87,.15]]};
 const TOL={IR:25,"1H":0.15,"13C":2,XRD:0.30};
 function refLibrary(mod){
  if(mod==="XRD")return Object.entries(REF_XRD).map(([n,pk])=>({name:n,peaks:pk,src:"embedded XRD phase reference (Cu Kα)"}));
@@ -662,6 +677,15 @@ function matchScore(mod,peaks,ref){
 function databaseMatch(mod,peaks){
  return refLibrary(mod).map(r=>({name:r.name,src:r.src,...matchScore(mod,peaks,r.peaks)}))
    .sort((a,b)=>b.score-a.score);}
+function identify(mod,peaks,usedDocPeaks){
+ /* Compound identification: reference database search-match is primary whenever it
+    matches strongly (document peaks always; measured peaks at >=50% match score),
+    because the height-trained ML model alone misidentifies e.g. benzamide-like
+    1H/13C patterns and written document ranges. ML remains the fallback screening
+    answer when no reference matches strongly, and is always reported for honesty. */
+ const db=databaseMatch(mod,peaks),ml=predict(mod,peaks);
+ const useDb=usedDocPeaks||(db[0]&&db[0].score>=50);
+ return{pred:useDb?db.map(r=>[r.name,r.score]):ml,mlPred:ml,dbRows:db,source:useDb?"database":"model"};}
 function writtenPeaks(mod,peaks,asg){
  const meta=META[mod];
  let s="SpectraAI Analytics — written peak data ("+meta.label+")\n";
@@ -765,7 +789,7 @@ function groupCards(grp,mod){const cols=["#0d9488","#9333ea","#f43f5e","#0b5fff"
  return "<div class='gcards'>"+grp.map((g,i)=>
   "<div class='gcard' style='border-left-color:"+cols[i%cols.length]+"'><b>"+esc(g[0])+"</b><span>Evidence: "+esc(g[1])+"</span></div>").join("")+"</div>";}
 
-function answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo,docMethod){
+function answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo,idInfo){const docMethod=(idInfo&&idInfo.docMethod)||"",idSource=(idInfo&&idInfo.source)||(docMethod?"database":"model"),mlPred=idInfo&&idInfo.mlPred;
  if(it==="match"){const rows=databaseMatch(mod,peaks);
   let h="<h3>Reference database match — "+META[mod].label+"</h3>"+
    "<p class='sub' style='margin-bottom:10px'>Search-match of your measured peaks against the embedded reference library (tolerance ±"+TOL[mod]+" "+META[mod].unit+"). Score combines matched reference peaks and unexplained measured peaks.</p>"+
@@ -789,18 +813,21 @@ function answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo,docMethod){
    "<h3 style='margin-top:16px'>Written peak data (text)</h3><pre class='peaktext'>"+esc(writtenPeaks(mod,peaks,asg))+"</pre>"+
    "<p class='sub' style='margin-top:10px'>Copy or download this text below. Ask “assign every peak” or “which functional groups?” for interpretation.</p>";
  if(it==="groups")return "<h3>Functional groups present</h3>"+groupCards(grp,mod);
- if(it==="compound"){const top=docMethod?databaseMatch(mod,peaks)[0]:null;
-  return "<p class='big'>"+esc(pred[0][0])+"<span class='conf'>"+pred[0][1]+(docMethod?"% database match score":"% model confidence")+"</span></p>"+
-   "<p class='sub' style='margin-bottom:12px'>"+(docMethod?
-    "Compound identification by <b>reference database search-match</b> of the written "+meta.label+" peaks in your document"+
+ if(it==="compound"){const top=idSource==="database"?databaseMatch(mod,peaks)[0]:null;
+  return "<p class='big'>"+esc(pred[0][0])+"<span class='conf'>"+pred[0][1]+(idSource==="database"?"% database match score":"% model confidence")+"</span></p>"+
+   "<p class='sub' style='margin-bottom:12px'>"+(idSource==="database"?
+    "Compound identification by <b>reference database search-match</b> of your "+(docMethod?"written ":"measured ")+meta.label+" peaks"+
     (top?" ("+top.matched.length+" of "+(top.matched.length+top.missing.length)+" reference peaks matched)":"")+
-    ". Written document peaks have unknown/equal heights, so the height-trained ML model is not used for this identification. Other candidates (database match score):":
-    "Trained-model identification from your measured "+meta.label+" peak pattern. Other candidates:")+"</p>"+confBars(pred)+
+    (docMethod?". Written document peaks have unknown/equal heights, so the height-trained ML model is not used for this identification":
+     ". The reference match is strong, so it is used for identification"+(mlPred&&mlPred[0][0]!==pred[0][0]?" (ML model alone suggested "+esc(mlPred[0][0])+" "+mlPred[0][1]+"%)":""))+
+    ". Other candidates (database match score):":
+    "Trained-model identification from your measured "+meta.label+" peak pattern (no reference matched strongly). Other candidates:")+"</p>"+confBars(pred)+
    "<div class='note'>Confirm with a second technique (e.g. another modality above) before reporting identification as final.</div>";}
- if(it==="structure")return "<h3>Structure / fragments</h3><p class='big' style='font-size:24px'>"+esc(pred[0][0])+"<span class='conf'>"+pred[0][1]+"%"+(docMethod?" database match":"")+"</span></p>"+
+ if(it==="structure")return "<h3>Structure / fragments</h3><p class='big' style='font-size:24px'>"+esc(pred[0][0])+"<span class='conf'>"+pred[0][1]+"%"+(idSource==="database"?" database match":"")+"</span></p>"+
    "<p class='sub' style='margin:4px 0 12px'>Fragments the measured peaks support:</p>"+groupCards(grp,mod)+
    "<h3 style='margin-top:18px'>Peak-by-peak basis</h3>"+peakTable(mod,asg,true);
- if(it==="purity"){const un=asg.filter(a=>a[2]==="unassigned").length;
+ if(it==="purity"){if(docMethod)return "<h3>Estimated purity</h3><div class='note'>Purity cannot be estimated from written document peaks — heights are unknown/equal and the values may be diagnostic ranges, not one measured spectrum. Upload a measured peak list (CSV/XY) for a purity screening estimate. Identification from these peaks: <b>"+esc(pred[0][0])+"</b>.</div>";
+  const un=asg.filter(a=>a[2]==="unassigned").length;
   return "<h3>Estimated purity</h3><div class='purity-wrap'>"+
    "<div class='gauge' style='background:conic-gradient(#059669 0 "+pur+"%,#e8edf9 "+pur+"% 100%)'><div><b>"+pur+"%</b><span>estimated purity</span></div></div>"+
    "<div style='flex:1;min-width:230px'><p class='sub' style='font-size:14.5px'>From the share of "+meta.label+" peak intensity the model can assign to <b>"+esc(pred[0][0])+"</b> ("+(peaks.length-un)+" of "+peaks.length+" peaks assigned"+(un?", "+un+" unassigned — possible impurity / solvent":"")+").</p>"+
@@ -809,14 +836,14 @@ function answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo,docMethod){
  return "<h3>Peak assignments</h3>"+peakTable(mod,asg,true);}
 
 function summaryText(){if(!last)return"";
- const{mod,peaks,it,pred,grp,pur,q,docMethod}=last;
+ const{mod,peaks,it,pred,grp,pur,q,docMethod,idSource}=last;
  let s="SpectraAI Analytics ("+META[mod].label+") — Q: "+q+"\n";
  if(it==="peaks")s+="Peaks ("+META[mod].unit+"): "+peaks.map(p=>fmt(mod,p[0])).join(", ");
  else if(it==="groups")s+="Functional groups: "+grp.map(g=>g[0]+" ("+g[1]+")").join("; ");
  else if(it==="match"){const r=databaseMatch(mod,peaks)[0];
   s+="Best reference match: "+r.name+" ("+r.score+"% score, "+r.matched.length+" peaks matched)";}
- else if(it==="purity")s+="Estimated purity ≈ "+pur+"% (screening estimate, main component: "+pred[0][0]+")";
- else s+="Identification: "+pred[0][0]+" ("+pred[0][1]+(docMethod?"% database match score, from written document peaks":"% model confidence")+")";
+ else if(it==="purity")s+=docMethod?"Purity: cannot estimate from written document peaks (heights unknown)":"Estimated purity ≈ "+pur+"% (screening estimate, main component: "+pred[0][0]+")";
+ else s+="Identification: "+pred[0][0]+" ("+pred[0][1]+(idSource==="database"?"% database match score"+(docMethod?", from written document peaks":""):"% model confidence")+")";
  return s;}
 
 /* ---------- main analysis ---------- */
@@ -843,6 +870,8 @@ async function analyse(){const st=$("status");
   if(mod==="auto")mod=detectMod(peaks.length?peaks:[[1000,1]],q);
   peaks=peaks.filter(p=>p[0]>=MODEL[mod].range[0]-1&&p[0]<=MODEL[mod].range[1]+1)
              .sort((a,b)=>a[0]-b[0]).slice(0,60);
+  const maxH=Math.max(...peaks.map(p=>Math.abs(p[1])),0);
+  if(maxH>1.5)peaks=peaks.map(p=>[p[0],Math.abs(p[1])/maxH]); /* heights on any scale -> relative */
   if(!peaks.length){st.className="status err";
    st.textContent="No written peak values found in that document"+(docMethod?" ("+docMethod+")":"")+
     ". Paste the peak values, upload a CSV/XY, or try a sample.";return;}
@@ -851,10 +880,9 @@ async function analyse(){const st=$("status");
      ML model misidentifies them (e.g. amide teaching ranges -> aromatic), so compound
      identification for document peaks uses the reference database search-match instead.
      Measured peak lists (CSV/XY/sample/pasted) keep the trained ML model. */
-  const mlPred=predict(mod,peaks);
-  const pred=usedDocPeaks?databaseMatch(mod,peaks).map(r=>[r.name,r.score]):mlPred;
-  const asg=assignments(mod,peaks),grp=groups(mod,peaks),pur=purity(mod,peaks);
-  last={mod,peaks,it,pred,mlPred,asg,grp,pur,q,cifInfo,docMethod:usedDocPeaks?docMethod:""};
+  const idr=identify(mod,peaks,usedDocPeaks),pred=idr.pred,mlPred=idr.mlPred;
+  const asg=assignments(mod,peaks),grp=groups(mod,peaks),pur=purity(mod,peaks,pred[0][0]);
+  last={mod,peaks,it,pred,mlPred,idSource:idr.source,asg,grp,pur,q,cifInfo,docMethod:usedDocPeaks?docMethod:""};
   const meta=META[mod],when=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
   $("printMeta").textContent="Nexora AI · "+meta.label+" · "+when+" · Question: "+q;
   $("out").innerHTML=
@@ -869,7 +897,7 @@ async function analyse(){const st=$("status");
     "), so heights are unknown/equal — compound identification therefore uses the reference <b>database search-match</b> "+
     "(not the height-trained ML model) and remains screening. "+
     "A measured peak list (CSV/XY) gives the trained model its proper input.</div>":"")+
-   "<div class='answer'>"+answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo,usedDocPeaks?docMethod:"")+"</div>"+
+   "<div class='answer'>"+answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo,{docMethod:usedDocPeaks?docMethod:"",source:idr.source,mlPred})+"</div>"+
    "<div class='actions noprint'>"+
     "<button type='button' class='btn' id='copyBtn'>⧉ Copy summary</button>"+
     "<button type='button' class='btn' id='csvBtn'>⬇ Download peaks CSV</button>"+
