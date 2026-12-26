@@ -167,6 +167,18 @@ details p{color:var(--mut);font-size:14px;line-height:1.65;margin:9px 0 2px}
 footer{margin-top:34px;background:#07112e;color:#a9bde8}
 .foot-in{max-width:1220px;margin:auto;padding:26px 18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13.5px;line-height:1.6}
 .foot-in b{color:#fff}.foot-in .sp{flex:1}
+/* elegant footer v21 */
+footer.site-footer{margin-top:40px;background:linear-gradient(180deg,#0a1638,#07112e);color:#a9bde8;border-top:1px solid rgba(147,197,253,.18)}
+.site-footer .foot-wrap{max-width:1220px;margin:auto;padding:26px 20px 20px}
+.site-footer .foot-top{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:flex-start;justify-content:space-between}
+.site-footer .foot-brand{font-size:13.5px;line-height:1.55;color:#93a9d6;max-width:520px}
+.site-footer .foot-brand b{color:#fff;font-size:14.5px;font-weight:700;letter-spacing:.01em}
+.site-footer .foot-brand .sep{color:#5f7bb3;margin:0 2px}
+.site-footer .foot-note{font-size:11.5px;line-height:1.65;color:#7f96c4;max-width:360px;text-align:right}
+.site-footer .foot-bottom{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;margin-top:20px;padding-top:14px;border-top:1px solid rgba(148,163,184,.20);font-size:11.5px;line-height:1.6;letter-spacing:.02em;color:#8fa3c4}
+.site-footer .foot-bottom .who{color:#e8eefc;font-weight:600}
+@media(max-width:640px){.site-footer .foot-note{text-align:left}.site-footer .foot-bottom{justify-content:center;text-align:center}.site-footer .foot-top{justify-content:center;text-align:center}.site-footer .foot-brand{margin:auto}}
+
 .print-only{display:none}
 /* ---------- print: optional 1–2 page PDF report ---------- */
 @media print{
@@ -312,11 +324,16 @@ footer{margin-top:34px;background:#07112e;color:#a9bde8}
  </section>
 </main>
 
-<footer class="noprint"><div class="foot-in">
- <div><b>SpectraAI Analytics</b> · Nexora AI<br>Trained ML for IR, ¹H NMR, ¹³C NMR &amp; XRD — private, on-device analysis.</div>
- <div class="sp"></div>
- <div>Identification is evidence to confirm;<br>purity is a screening estimate, not an assay.</div>
-</div><span style="display:block;margin-top:10px;padding-top:12px;border-top:1px solid rgba(148,163,184,.35);font-size:13px;font-weight:700;color:#e2e8f0">Built by Shahab Ullah Khattak · Founder of Nexora AI · © 2026 Nexora AI. All rights reserved.</span></footer>
+<footer class="noprint site-footer"><div class="foot-wrap">
+ <div class="foot-top">
+  <div class="foot-brand"><b>SpectraAI Analytics</b> <span class="sep">&middot;</span> Nexora AI<br>Trained ML for IR, &#185;H NMR, &#185;&#179;C NMR &amp; XRD &mdash; private, on-device analysis.</div>
+  <div class="foot-note">Results support interpretation &mdash; please confirm identification with a second technique. Purity values are screening estimates.</div>
+ </div>
+ <div class="foot-bottom">
+  <span>Built by <span class="who">Shahab Ullah Khattak</span> &middot; Founder, Nexora AI</span>
+  <span>&copy; 2026 Nexora AI &middot; All rights reserved</span>
+ </div>
+</div></footer>
 
 <script>
 "use strict";
