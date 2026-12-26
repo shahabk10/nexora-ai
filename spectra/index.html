@@ -246,13 +246,13 @@ footer.site-footer{margin-top:40px;background:linear-gradient(180deg,#0a1638,#07
   </div>
 
   <div class="step"><i>2</i>Upload or paste your spectrum</div>
-  <div class="drop" id="drop" role="button" tabindex="0" aria-label="Upload PDF, PPTX, CSV, TXT, XY or CIF file">
+  <div class="drop" id="drop" role="button" tabindex="0" aria-label="Upload PDF, PPTX, CSV, TXT, XY, CIF or spectrum image file">
    <div class="ic" aria-hidden="true">📂</div>
    <b>Drop your file here, or tap to browse</b>
-   <span>PDF · PPTX · CSV · TXT · XY · <b>CIF (XRD)</b> — read locally, never uploaded</span><br><span>XRD phase ID: upload a CIF reference + paste your measured 2θ peaks to match them</span><br>
+   <span>PDF · PPTX · CSV · TXT · XY · <b>CIF (XRD)</b> · spectrum image — read locally, never uploaded</span><br><span>XRD phase ID: upload a CIF reference + paste your measured 2θ peaks to match them</span><br>
    <span class="fname" id="fname"></span>
   </div>
-  <input type="file" id="file" accept=".pdf,.pptx,.csv,.txt,.tsv,.xy,.xye,.dat,.cif,.jdx,.dx" hidden>
+  <input type="file" id="file" accept=".pdf,.pptx,.csv,.txt,.tsv,.xy,.xye,.dat,.cif,.jdx,.dx,.png,.jpg,.jpeg,.webp" hidden>
   <div class="or">OR PASTE PEAK / SPECTRUM DATA</div>
   <textarea id="data" rows="5" placeholder="Written peak data — one peak per line:  position, height&#10;3369, 0.90&#10;1661, 1.00&#10;…or paste a two-column spectrum (CSV / XY). For XRD: 2θ, intensity per line."></textarea>
   <div class="samples">
@@ -322,7 +322,7 @@ footer.site-footer{margin-top:40px;background:linear-gradient(180deg,#0a1638,#07
   <h2>Honest notes</h2>
   <details><summary>Why is this different from ChatGPT / Gemini?</summary><p>General chatbots describe spectra from text and can invent peaks. SpectraAI measures your actual peak positions and heights with a model trained for this task, then assigns bands against a chemistry library. It answers the specific question you asked instead of writing a generic essay.</p></details>
   <details><summary>How accurate is it on real lab data?</summary><p>Trained and tested on real public measured spectra: IR 81.8% (101 NIST spectra, 22 held out), ¹H NMR 36.4% (2,298 NMRShiftDB2 spectra, 572 held out), ¹³C NMR 68.7% (2,156 spectra, 536 held out), XRD crystal-system 37.4% (796 opXRD patterns, 198 held out). Functional-group and crystal-system screening from peaks alone is genuinely hard on complex real samples — treat the top result as evidence to confirm with a second technique, and purity as a screening estimate, not an assay.</p></details>
-  <details><summary>My PDF gave no peaks — why?</summary><p>Scanned-image PDFs contain pictures, not readable text, so there are no numbers to measure. Export the spectrum as CSV from your instrument software, or paste the peak values (position, height — one per line) and analyse again.</p></details>
+  <details><summary>My PDF gave no peaks — why?</summary><p>SpectraAI reads the PDF text layer first; scanned/image PDFs are OCR-read automatically (the PDF/OCR engines download once, so the first scanned file needs a connection). If a spectrum is only a picture with no written peak values, OCR can read axis labels but not invent peaks — export CSV from your instrument software, or paste the written peak values and analyse again.</p></details>
   <details><summary>How should this be tested properly (blind test)?</summary><p>A sample whose answer is already known — for example a presentation that names the compound and shows its analysis — does <b>not</b> test identification. Proper test: send only the raw spectrum / peak list of an <b>unknown</b> compound (no name, no answer in the file), record SpectraAI's answer, then compare with the known identity. Repeat on several unknowns per technique and report top-1 / top-3 accuracy.</p></details>
   <details><summary>Database matching &amp; CIF (XRD)</summary><p>“Database match” search-matches your peaks against the embedded reference library (IR/NMR functional-group references; common XRD phases) and shows matched / missing peaks with a score. For XRD phase confirmation, upload a <b>CIF</b> (e.g. from the open Crystallography Open Database, COD): SpectraAI reads the unit cell, simulates the powder pattern (Cu Kα unless the CIF states another wavelength) and matches it against your measured 2θ peaks. The licensed ICDD PDF database is not embedded, so this is screening + CIF confirmation, not a full ICDD search-match. Peak <i>positions</i> from a CIF cell are reliable; simulated <i>intensities</i> are approximate.</p></details>
   <details><summary>Is my file uploaded anywhere?</summary><p>No. The model weights are embedded in this page and all reading, peak-picking and classification happen in your browser. You can even save this page and use it offline.</p></details>
@@ -368,13 +368,19 @@ function intent(q){q=String(q||"").toLowerCase();
  return"compound";}
 
 function detectMod(peaks,text){if(selectedMod!=="auto")return selectedMod;
- const t=String(text||"").toLowerCase();
- if(/xrd|2θ|2theta|diffraction/.test(t))return"XRD";
- if(/13c|carbon-13|carbon 13/.test(t))return"13C";
- if(/1h|proton|hnmr/.test(t))return"1H";
- const mx=Math.max(...peaks.map(p=>p[0]));
+ const t=" "+String(text||"").toLowerCase().replace(/[\u2212\u2013\u2014]/g,"-")+" ";
+ const count=re=>(t.match(re)||[]).length;
+ const score={
+  IR: 3*count(/\bft-?ir\b|\binfrared\b/g)+2*count(/\bir\b/g)+3*count(/cm\s*(?:-1|\u207b\u00b9|\^-1)/g)+2*count(/\bwavenumber/g),
+  XRD:3*count(/\bxrd\b|\bx-ray diffraction\b|\bpowder diffraction\b/g)+2*count(/2\s*(?:\u03b8|theta)/g)+count(/\bdiffraction\b|\bcrystallograph/g),
+  "13C":3*count(/13\s*c\b|carbon-13|\u00b9\u00b3c/g)+count(/\b13c nmr\b/g),
+  "1H":3*count(/1\s*h\s*nmr\b|proton nmr|\u00b9h nmr/g)};
+ let best=null,bs=0;
+ for(const[k,v]of Object.entries(score))if(v>bs){bs=v;best=k;}
+ if(best&&bs>=2)return best;
+ const vals=(peaks||[]).map(p=>p[0]).filter(Number.isFinite);
+ const mx=vals.length?Math.max(...vals):0;
  if(mx>400)return"IR";if(mx>90)return"13C";if(mx>15)return"XRD";return"1H";}
-
 /* ---------- parsing ---------- */
 function parseNumbers(text,mod){
  const rows=[];let xy=[];
@@ -405,36 +411,126 @@ async function unzipText(buf){ /* PPTX: read slide XML text */
   i=start+csize-1;}
  return out;}
 
-async function pdfText(buf){ /* byte-accurate: find stream..endstream, inflate, pull text */
- const u8=new Uint8Array(buf);
- const latin=bytes=>{let t="";for(let i=0;i<bytes.length;i+=8192)t+=String.fromCharCode(...bytes.subarray(i,i+8192));return t;};
- const find=(needle,from)=>{outer:for(let i=from;i<=u8.length-needle.length;i++){
-   for(let j=0;j<needle.length;j++)if(u8[i+j]!==needle.charCodeAt(j))continue outer;return i;}return -1;};
- let out=latin(u8); /* uncompressed text, if any */
- let pos=0;
- while(true){const si=find("stream",pos);if(si<0)break;
-  let start=si+6;if(u8[start]===13)start++;if(u8[start]===10)start++;
-  const ei=find("endstream",start);if(ei<0)break;
-  let end=ei;while(end>start&&(u8[end-1]===10||u8[end-1]===13))end--;
-  const raw=u8.slice(start,end);pos=ei+9;
-  let txt="";
-  try{const ds=new DecompressionStream("deflate");
-   txt=await new Response(new Blob([raw]).stream().pipeThrough(ds)).text();}
-  catch(e){txt=latin(raw);}
-  const strs=[...txt.matchAll(/\((?:\\.|[^()\\])*\)/g)].map(m=>m[0].slice(1,-1)
-    .replace(/\\([()\\])/g,"$1").replace(/\\n/g," ").replace(/\\r/g," "));
-  out+=" "+strs.join(" ");}
- return out;}
+const _scriptCache={};
+function loadScript(src){if(_scriptCache[src])return _scriptCache[src];
+ _scriptCache[src]=new Promise((res,rej)=>{const el=document.createElement("script");
+  el.src=src;el.onload=()=>res();el.onerror=()=>rej(new Error("Could not load "+src));
+  document.head.appendChild(el);});
+ return _scriptCache[src];}
 
-function docPeaks(text,mod){ /* peak-like numbers from document text */
- const nums=[...String(text).matchAll(/\d+(?:\.\d+)?/g)].map(m=>parseFloat(m[0]));
- let cand;
- if(mod==="IR")cand=nums.filter(n=>n>=450&&n<=3800&&Number.isInteger(n));
- else if(mod==="13C")cand=nums.filter(n=>n>=10&&n<=220&&String(n).includes("."));
- else if(mod==="1H")cand=nums.filter(n=>n>=0.5&&n<=12&&String(n).includes("."));
- else cand=nums.filter(n=>n>=8&&n<=80&&String(n).includes("."));
- const seen=new Set();
- return cand.filter(n=>{if(seen.has(n))return false;seen.add(n);return true;}).slice(0,40).map(n=>[n,0.8]);}
+async function ocrCanvas(canvas,onStatus,label){
+ await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+ if(onStatus)onStatus("OCR reading "+label+"… (first run downloads the OCR engine)");
+ const r=await Tesseract.recognize(canvas,"eng");
+ return (r&&r.data&&r.data.text)||"";}
+
+async function cleanPdfFallback(buf){ /* last resort: ONLY literal text strings inside
+   inflated BT..ET content streams. Raw file bytes are NEVER used as text. */
+ const u8=new Uint8Array(buf);
+ let hay="";for(let i=0;i<u8.length;i+=8192)hay+=String.fromCharCode(...u8.subarray(i,i+8192));
+ const find=(needle,from)=>hay.indexOf(needle,from); /* byte search only; hay is never used as text */
+ const decodeLit=str=>{ /* PDF literal string body -> readable text or "" */
+  let bytes=[];for(let i=0;i<str.length;i++){const c=str[i];
+   if(c==="\\"&&i+1<str.length){const n=str[++i];
+    bytes.push(n==="n"?10:n==="r"?13:n==="t"?9:n.charCodeAt(0));}
+   else bytes.push(c.charCodeAt(0)&255);}
+  let t="";
+  if(bytes.length>3&&bytes.filter((b,i)=>i%2===0&&b===0).length>bytes.length/4)
+   t=bytes.filter((_,i)=>i%2===1).map(b=>String.fromCharCode(b)).join(""); /* UTF-16BE-ish */
+  else t=bytes.map(b=>String.fromCharCode(b)).join("");
+  const printable=[...t].filter(c=>c>=" "&&c<="~").length;
+  return t.length&&printable/t.length>0.95?t.replace(/[^ -~]/g," "):"";};
+ let out="",pos=0;
+ while(true){const si=find("stream",pos);if(si<0)break;
+  let st=si+6;if(u8[st]===13)st++;if(u8[st]===10)st++;
+  const ei=find("endstream",st);if(ei<0)break;
+  let en=ei;while(en>st&&(u8[en-1]===10||u8[en-1]===13))en--;
+  const raw=u8.slice(st,en);pos=ei+9;
+  const dict=hay.slice(Math.max(0,si-700),si);
+  if(!/FlateDecode/.test(dict)||/DCTDecode|JPXDecode|CCITTFaxDecode|\/Image|FontFile|ObjStm|XRef/.test(dict))continue;
+  if(raw.length>2000000)continue; /* content streams are small; images/fonts are not text */
+  let txt="";try{const ds=new DecompressionStream("deflate");
+   txt=await new Response(new Blob([raw]).stream().pipeThrough(ds)).text();}
+  catch(e){continue;} /* not a flate stream (image/font/binary): skip entirely */
+  if(txt.length>2000000||!/\bBT\b/.test(txt.slice(0,5000))||!/\bT[jJ]\b/.test(txt))continue;
+  for(const m of txt.matchAll(/\((?:\\.|[^()\\])*\)\s*Tj/g))out+=" "+decodeLit(m[0].slice(1,m[0].lastIndexOf(")")));
+  for(const m of txt.matchAll(/\[((?:\\.|[^\]])*)\]\s*TJ/g))
+   for(const q of m[1].matchAll(/\((?:\\.|[^()\\])*\)/g))out+=" "+decodeLit(q[0].slice(1,-1));}
+ return out.replace(/\s+/g," ").trim();}
+
+async function pdfExtract(buf,onStatus){ /* returns {text, method} — real text layer via
+   PDF.js (handles ToUnicode/Canva glyph fonts); OCR only if the text layer is sparse. */
+ try{
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+  pdfjsLib.GlobalWorkerOptions.workerSrc=
+   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
+  let text="",perPage=[];
+  for(let i=1;i<=pdf.numPages;i++){
+   if(onStatus)onStatus("Reading PDF text — page "+i+" of "+pdf.numPages+"…");
+   const page=await pdf.getPage(i),tc=await page.getTextContent();
+   const pt=tc.items.map(it=>it.str+(it.hasEOL?"\n":" ")).join("");
+   perPage.push(pt);text+="\n"+pt;}
+  text=text.trim();
+  const letters=(text.match(/[A-Za-z]/g)||[]).length;
+  if(letters>=300)return{text,method:"PDF text layer ("+pdf.numPages+" pages)"};
+  /* scanned / image-heavy: OCR the pages with the least text (max 8) */
+  const order=perPage.map((t,i)=>[t.replace(/\s/g,"").length,i]).sort((a,b)=>a[0]-b[0])
+                     .slice(0,Math.min(8,pdf.numPages)).map(x=>x[1]).sort((a,b)=>a-b);
+  let ocr="";
+  for(const idx of order){
+   const page=await pdf.getPage(idx+1),vp=page.getViewport({scale:1.7});
+   const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+   await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+   ocr+="\n"+await ocrCanvas(cv,onStatus,"PDF page "+(idx+1)+" of "+pdf.numPages);}
+  return{text:(text+"\n"+ocr).trim(),method:"OCR of scanned PDF pages"};
+ }catch(e){
+  const t=await cleanPdfFallback(buf);
+  if(t)return{text:t,method:"PDF text strings (offline fallback)"};
+  throw new Error("could not extract readable text from this PDF — it may be scanned images; "+
+   "check your connection (PDF/OCR engines load once) or paste the written peak values");}}
+
+async function imageOCR(file,onStatus){
+ const bmp=await createImageBitmap(file);
+ const scale=Math.min(1,2000/Math.max(bmp.width,bmp.height))||1;
+ const cv=document.createElement("canvas");
+ cv.width=Math.round(bmp.width*scale);cv.height=Math.round(bmp.height*scale);
+ cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
+ return{text:await ocrCanvas(cv,onStatus,"the spectrum image"),method:"OCR of spectrum image"};}
+
+function docPeaks(text,mod){ /* written peak values from document text.
+   A number counts only with spectral context (unit, range, peak/band words nearby),
+   so years, page numbers, dimensions and ordinals (1°, 2°) never become peaks. */
+ const t=String(text||"").replace(/[−–—]/g,"-").replace(/⁻¹/g,"-1").replace(/,/g,"");
+ const unit={IR:/cm\s*-1|wavenumber/i,"1H":/ppm/i,"13C":/ppm/i,XRD:/2\s*(?:θ|theta)|°|degrees|d-spacing/i}[mod];
+ const kw=/peak|band|stretch|bend|shift|frequency|approx|around|near|signal|resonance|reflection|position/i;
+ const inRange=n=>mod==="IR"?(n>=450&&n<=4000&&Number.isInteger(n))
+  :mod==="13C"?(n>=5&&n<=230):mod==="1H"?(n>=0.3&&n<=14):(n>=5&&n<=90);
+ const scored=new Map();
+ const add=(n,score)=>{if(!inRange(n))return;
+   if(mod==="IR"&&n>=1900&&n<=2099&&score<6)return; /* year, not a band (direct cm-1 only) */
+   scored.set(n,Math.max(scored.get(n)||0,score));};
+ for(const m of t.matchAll(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/g)){ /* ranges: 1680-1630 cm-1 */
+  const ctx=t.slice(Math.max(0,m.index-50),m.index+m[0].length+30);
+  const sc=(unit.test(ctx)?3:0)+(kw.test(ctx)?2:0);
+  if(sc>=2){add(parseFloat(m[1]),sc);add(parseFloat(m[2]),sc);}}
+ for(const m of t.matchAll(/\d+(?:\.\d+)?/g)){
+  const n=parseFloat(m[0]),after=t.slice(m.index+m[0].length,m.index+m[0].length+14);
+  if(/^\s*°\s*(vs|amide|primary|secondary|tertiary)/i.test(after))continue; /* 1°/2° amide */
+  if(/^\s*%/.test(after))continue;
+  const ctx=t.slice(Math.max(0,m.index-50),m.index+m[0].length+30);
+  let sc=(unit.test(ctx)?3:0)+(kw.test(ctx)?2:0);
+  if(unit.test(after))sc+=3; /* number directly followed by its unit */
+  if(/~\s*$/.test(t.slice(Math.max(0,m.index-3),m.index)))sc+=1;
+  if(sc>=2)add(n,sc);}
+ let cand=[...scored.entries()];
+ if(cand.length<2){ /* sparse context: fall back to in-range numbers, still no years */
+  const seen=new Set();
+  cand=[...t.matchAll(/\d+(?:\.\d+)?/g)].map(m=>parseFloat(m[0]))
+   .filter(n=>inRange(n)&&!(mod==="IR"&&n>=1900&&n<=2099))
+   .filter(n=>!seen.has(n)&&seen.add(n)).map(n=>[n,0]);}
+ return cand.sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,40)
+            .map(([n])=>[n,0.8]).sort((a,b)=>a[0]-b[0]);}
 
 /* ---------- trained model (weights embedded above) ---------- */
 function featurize(mod,peaks){const[lo,hi,bins]=MODEL[mod].range,f=new Array(bins).fill(0);
@@ -722,25 +818,28 @@ function summaryText(){if(!last)return"";
 async function analyse(){const st=$("status");
  st.className="status";st.textContent="Analysing on your device…";
  try{
-  let text=$("data").value,doc="",cifInfo=null;
+  let text=$("data").value,doc="",docMethod="",cifInfo=null;
   const f=$("file").files[0];
   if(f){const buf=await f.arrayBuffer(),name=f.name.toLowerCase();
-   if(name.endsWith(".pptx"))doc=await unzipText(buf);
-   else if(name.endsWith(".pdf"))doc=await pdfText(buf);
+   const onStatus=m=>{st.textContent=m;};
+   if(name.endsWith(".pptx")){doc=await unzipText(buf);docMethod="PPTX slide text";}
+   else if(name.endsWith(".pdf")){const r=await pdfExtract(buf,onStatus);doc=r.text;docMethod=r.method;}
+   else if(/\.(png|jpe?g|webp|bmp)$/.test(name)){const r=await imageOCR(f,onStatus);doc=r.text;docMethod=r.method;}
    else if(name.endsWith(".cif")){const cif=parseCIF(new TextDecoder().decode(buf));
     cifInfo={...cif,sim:simulateCIF(cif)};}
    else text=new TextDecoder().decode(buf);}
   const q=$("q").value.trim()||"Identify the compound";
   let mod=selectedMod;
   let peaks=text.trim()?parseNumbers(text,mod==="auto"?"IR":mod):[];
-  if(doc){if(mod==="auto")mod=detectMod([[1000,1]],doc+" "+q);
+  if(doc){if(mod==="auto")mod=detectMod([[1000,1]],(f?f.name+" ":"")+doc+" "+q);
    const dp=docPeaks(doc,mod);if(dp.length>=2)peaks=dp;}
   if(cifInfo){mod="XRD";if(!peaks.length)peaks=cifInfo.sim.peaks;}
   if(mod==="auto")mod=detectMod(peaks.length?peaks:[[1000,1]],q);
   peaks=peaks.filter(p=>p[0]>=MODEL[mod].range[0]-1&&p[0]<=MODEL[mod].range[1]+1)
              .sort((a,b)=>a[0]-b[0]).slice(0,60);
   if(!peaks.length){st.className="status err";
-   st.textContent="No peaks found. Paste peak data, upload a CSV, or try a sample. (Scanned-image PDFs have no readable text — paste the peak values instead.)";return;}
+   st.textContent="No written peak values found in that document"+(docMethod?" ("+docMethod+")":"")+
+    ". Paste the peak values, upload a CSV/XY, or try a sample.";return;}
   const it=cifInfo&&!/peak/.test(q.toLowerCase())?"match":intent(q),pred=predict(mod,peaks),asg=assignments(mod,peaks),grp=groups(mod,peaks),pur=purity(mod,peaks);
   last={mod,peaks,it,pred,asg,grp,pur,q,cifInfo};
   const meta=META[mod],when=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
@@ -748,10 +847,14 @@ async function analyse(){const st=$("status");
   $("out").innerHTML=
    "<div class='rep-head'><span class='badge' style='background:"+meta.grad+"'>"+meta.label+"</span>"+
    "<span class='badge soft'>"+peaks.length+" peaks measured</span>"+
+   (docMethod?"<span class='badge soft'>source: "+esc(docMethod)+"</span>":"")+
    "<span class='badge green'>✓ answered only your question</span></div>"+
    "<p class='qline'>Question: <b>"+esc(q)+"</b></p>"+
    "<canvas id='cv' role='img' aria-label='"+meta.label+" spectrum graph with "+peaks.length+" labelled peaks'></canvas>"+
    "<div class='legend'><span><i style='background:"+meta.grad+"'></i>spectrum (from measured peaks)</span><span>○ measured peak</span><span>labels = strongest peaks ("+meta.unit+")</span></div>"+
+   (docMethod?"<div class='note'>Peaks were read from written values in the document ("+esc(docMethod)+
+    "), so heights are unknown/equal — treat identification as screening and check the Database match answer. "+
+    "A measured peak list (CSV/XY) gives the trained model its proper input.</div>":"")+
    "<div class='answer'>"+answerHTML(it,mod,peaks,pred,asg,grp,pur,cifInfo)+"</div>"+
    "<div class='actions noprint'>"+
     "<button type='button' class='btn' id='copyBtn'>⧉ Copy summary</button>"+
