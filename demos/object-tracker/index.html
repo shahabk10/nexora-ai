@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Object Tracker — Try it live | Nexora AI</title><link rel="canonical" href="https://nexoraailabs.netlify.app/demos/object-tracker/"><meta property="og:type" content="website"><meta property="og:site_name" content="Nexora AI"><meta property="og:title" content="Object Tracker — Try it live | Nexora AI"><meta property="og:description" content="Real-time motion and colour tracking in your browser using webcam or an uploaded video — frame differencing with bounding boxes and trails."><meta property="og:url" content="https://nexoraailabs.netlify.app/demos/object-tracker/"><meta property="og:image" content="https://nexoraailabs.netlify.app/assets/logo.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Object Tracker — Try it live | Nexora AI"><meta name="twitter:description" content="Real-time motion and colour tracking in your browser using webcam or an uploaded video — frame differencing with bounding boxes and trails."><meta name="twitter:image" content="https://nexoraailabs.netlify.app/assets/logo.png">
-<meta name="description" content="Real-time motion and colour tracking in your browser using webcam or an uploaded video — frame differencing with bounding boxes and trails.">
+<title>Object Tracker — YOLO26 live names | Nexora AI</title><link rel="canonical" href="https://nexoraailabs.netlify.app/demos/object-tracker/"><meta property="og:type" content="website"><meta property="og:site_name" content="Nexora AI"><meta property="og:title" content="Object Tracker — Try it live | Nexora AI"><meta property="og:description" content="YOLO26 object recognition in your browser: front/back camera, live object names with confidence, motion tracking, bounding boxes and trails — no server upload."><meta property="og:url" content="https://nexoraailabs.netlify.app/demos/object-tracker/"><meta property="og:image" content="https://nexoraailabs.netlify.app/assets/logo.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Object Tracker — Try it live | Nexora AI"><meta name="twitter:description" content="YOLO26 object recognition in your browser: front/back camera, live object names with confidence, motion tracking, bounding boxes and trails — no server upload."><meta name="twitter:image" content="https://nexoraailabs.netlify.app/assets/logo.png">
+<meta name="description" content="YOLO26 object recognition in your browser: front/back camera, live object names with confidence, motion tracking, bounding boxes and trails — no server upload.">
 <style>:root{--a1:#dc2626;--a2:#9333ea;--a3:#fb923c}
 *{box-sizing:border-box;margin:0;font-family:Inter,system-ui,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 :root{--bg:#070816;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.13);--txt:#f1f5f9;--mut:#a5b4c9;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
@@ -111,13 +111,14 @@ footer a{color:#93c5fd;text-decoration:none;font-weight:700}
 <section class="hero">
 <span class="badge"><span class="dot"></span> LIVE DEMO · RUNS IN YOUR BROWSER</span>
 <h1>🎯 Object <span class="grad">Tracker</span></h1>
-<p>Real computer vision in the browser: frame-differencing motion detection finds moving objects, draws bounding boxes and trails, and counts them — from your webcam or an uploaded video. No upload to any server.</p>
-<div class="chips"><span class="chip">Webcam or video file</span><span class="chip">Motion detection</span><span class="chip">Bounding boxes + trails</span><span class="chip">Runs 100% locally</span></div>
+<p>Latest <b>YOLO26</b> AI running in your browser recognises objects by name — person, car, chair, bottle, phone and 80 everyday things — with live confidence, bounding boxes and motion trails. Front or back camera, nothing uploaded to any server.</p>
+<div class="chips"><span class="chip">🧠 YOLO26 · 80 object names</span><span class="chip">🔄 Front / back camera</span><span class="chip">Motion tracking + trails</span><span class="chip">Runs 100% locally</span></div>
 </section>
 
 <section class="panel">
 <div class="row">
-<button class="btn fix" id="camBtn">📷 Start webcam</button>
+<button class="btn fix" id="camBtn">📷 Start camera</button>
+<button class="btn ghost fix" id="flipBtn" disabled>🔄 Flip camera</button>
 <button class="btn ghost fix" id="demoBtn">▶ Test scene</button>
 <div><label for="vidFile" style="margin-top:0">Or upload a video</label><input type="file" id="vidFile" accept="video/*"></div>
 </div>
@@ -133,14 +134,17 @@ footer a{color:#93c5fd;text-decoration:none;font-weight:700}
 <div class="stat"><b id="stCount">0</b><span>Objects</span></div>
 <div class="stat"><b id="stFps">0</b><span>FPS</span></div>
 <div class="stat"><b id="stMotion">0%</b><span>Motion</span></div></div>
-<label for="sens">Sensitivity: <span id="sensVal">28</span></label>
+<div id="detList" class="mt"></div>
+<label for="conf">YOLO confidence: <span id="confVal">35%</span></label>
+<input type="range" id="conf" min="15" max="85" value="35">
+<label for="sens">Motion sensitivity: <span id="sensVal">28</span></label>
 <input type="range" id="sens" min="10" max="80" value="28">
 <label for="minSize">Min object size: <span id="minVal">120</span> px</label>
 <input type="range" id="minSize" min="60" max="1500" step="20" value="120">
 <button class="btn ghost mt" id="stopBtn">■ Stop</button>
 </div></div></section>
 
-<section class="steps"><div class="step"><div class="n">1</div><h3>Start the camera</h3><p>Allow webcam access, upload a video, or run the built-in moving-shapes test scene.</p></div><div class="step"><div class="n">2</div><h3>Vision pipeline</h3><p>Each frame is compared with the previous one; changed regions are clustered into tracked objects.</p></div><div class="step"><div class="n">3</div><h3>Boxes, trails, counts</h3><p>Objects get IDs, bounding boxes, centre trails and live size/position readouts.</p></div></section>
+<section class="steps"><div class="step"><div class="n">1</div><h3>Start the camera</h3><p>Allow webcam access, upload a video, or run the built-in moving-shapes test scene.</p></div><div class="step"><div class="n">2</div><h3>YOLO26 recognises</h3><p>The latest YOLO26 model (80 COCO classes) names each object with a confidence score, on-device.</p></div><div class="step"><div class="n">3</div><h3>Names, boxes, trails</h3><p>Named boxes with confidence, motion trails and a live list of everything recognised.</p></div></section>
 <section class="cta-panel"><h2>Want this for your business?</h2>
 <p>Nexora AI builds production versions of this — connected to your data, your brand and your customers. Tell us what you need and we will reply with a plan and price.</p>
 <a class="btn" href="../../#contact">Talk to Nexora AI →</a> <a class="btn ghost" href="../../#try">Try another demo</a></section>
@@ -166,6 +170,7 @@ const W=320,H=200; // analysis resolution
 const work=document.createElement('canvas');work.width=W;work.height=H;
 const wctx=work.getContext&&work.getContext('2d');
 let bg=null,running=false,mode=null,raf=0,lastT=0,trails={},nextId=1,tracks=[];
+let facing='environment',yolo=null,yoloLoading=false,yoloBusy=false,detections=[],detAt=0;
 const COLORS=['#22d3ee','#f472b6','#a3e635','#facc15','#fb923c','#c084fc','#34d399','#f87171'];
 function findBlobs(mask,minSize){const seen=new Uint8Array(W*H);const blobs=[];
  for(let i=0;i<W*H;i++){if(!mask[i]||seen[i])continue;
@@ -235,24 +240,78 @@ function loop(t){if(!running)return;raf=requestAnimationFrame(loop);
   const tr=trails[o.id]||[];ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2;
   tr.forEach((p,i)=>i?ctx.lineTo(p[0]*sx,p[1]*sy):ctx.moveTo(p[0]*sx,p[1]*sy));ctx.stroke();
   ctx.beginPath();ctx.arc(o.cx*sx,o.cy*sy,4,0,7);ctx.fillStyle=col;ctx.fill()}
- $('stCount').textContent=objs.length;$('stFps').textContent=fps;
+ // YOLO26 named detections (coords normalised 0..1 of source frame)
+ for(const d of detections){const x=d.box.xmin*640,y=d.box.ymin*400,w=(d.box.xmax-d.box.xmin)*640,h=(d.box.ymax-d.box.ymin)*400;
+  ctx.strokeStyle='#22c55e';ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);
+  const label=d.label+' '+Math.round(d.score*100)+'%';ctx.font='bold 15px system-ui';
+  const tw=ctx.measureText(label).width+14;ctx.fillStyle='#16a34a';
+  ctx.fillRect(x,Math.max(0,y-24),tw,24);ctx.fillStyle='#fff';
+  ctx.fillText(label,x+7,Math.max(16,y-7))}
+ $('stCount').textContent=detections.length||objs.length;$('stFps').textContent=fps;
  $('stMotion').textContent=motion.toFixed(1)+'%'}
 function start(m){running=false;cancelAnimationFrame(raf);mode=m;running=true;bg=null;trails={};tracks=[];lastT=0;
  $('scene').style.display=m==='scene'?'block':'none';
  $('video').style.display=m==='scene'?'none':'block';
  raf=requestAnimationFrame(loop)}
-function stop(){running=false;cancelAnimationFrame(raf);
+function stop(){running=false;cancelAnimationFrame(raf);detections=[];$('detList').innerHTML='';
  const v=$('video');if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}
  v.pause&&v.pause()}
-$('camBtn').addEventListener('click',async()=>{
- const btn=$('camBtn');btn.disabled=true;btn.textContent='📷 Opening camera…';
- const fail=msg=>{$('status').innerHTML='<div class="alert bad">'+msg+'</div>';btn.disabled=false;btn.textContent='📷 Start webcam'};
+
+const yoloCanvas=document.createElement('canvas');yoloCanvas.width=640;yoloCanvas.height=640;
+async function loadYolo(){if(yolo||yoloLoading)return;yoloLoading=true;
+ const st=$('status');
+ try{st.innerHTML='<div class="alert warn">🧠 Loading YOLO26 AI model (one-time ~10 MB download, then cached)…</div>';
+  const tf=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5');
+  const opts={dtype:'q8',progress_callback:p=>{if(p&&p.status==='progress'&&p.total)
+    st.innerHTML='<div class="alert warn">🧠 Downloading YOLO26… '+Math.round(p.loaded/p.total*100)+'%</div>'}};
+  try{yolo=await tf.pipeline('object-detection','onnx-community/yolo26s-ONNX',{...opts,device:'webgpu'})}
+  catch(e){yolo=await tf.pipeline('object-detection','onnx-community/yolo26s-ONNX',{...opts,device:'wasm'})}
+  window.__RawImage=tf.RawImage;
+  st.innerHTML='<div class="alert ok">🧠 YOLO26 ready — point the camera at a person, chair, bottle, car… names appear live.</div>';
+ }catch(e){st.innerHTML='<div class="alert bad">YOLO26 model could not load (check internet) — motion tracking still works. '+esc(e&&e.message||'')+'</div>'}
+ yoloLoading=false}
+async function yoloLoop(){if(!yolo||yoloBusy||!running)return;yoloBusy=true;
+ try{let src=mode==='scene'?$('scene'):$('video');
+  if(src&&((mode==='scene')||src.readyState>=2)){
+   const c=yoloCanvas.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,640,640);
+   const sw=src.videoWidth||src.width,sh=src.videoHeight||src.height;
+   const sc=Math.min(640/sw,640/sh),dw=sw*sc,dh=sh*sc,dx=(640-dw)/2,dy=(640-dh)/2;
+   c.drawImage(src,dx,dy,dw,dh);
+   const img=c.getImageData(0,0,640,640);
+   const raw=new window.__RawImage(img.data,640,640,4);
+   const out=await yolo(raw,{threshold:+$('conf').value/100,percentage:true});
+   // map letterboxed coords back to source frame, clamp, dedupe same-label overlaps
+   let dets=(out||[]).map(d=>({label:d.label,score:d.score,box:{
+     xmin:clamp((d.box.xmin*640-dx)/dw,0,1),ymin:clamp((d.box.ymin*640-dy)/dh,0,1),
+     xmax:clamp((d.box.xmax*640-dx)/dw,0,1),ymax:clamp((d.box.ymax*640-dy)/dh,0,1)}}))
+     .filter(d=>d.box.xmax>d.box.xmin&&d.box.ymax>d.box.ymin)
+     .sort((a,b)=>b.score-a.score);
+   const keep=[];
+   for(const d of dets){const dup=keep.some(k=>k.label===d.label&&iou(k.box,d.box)>0.6);if(!dup)keep.push(d)}
+   detections=keep.slice(0,20);detAt=Date.now();
+   $('detList').innerHTML=detections.length
+     ?'<label style="margin-top:0">Recognised now</label>'+detections.map(d=>
+       '<span class="tag ok">'+esc(d.label)+' · '+Math.round(d.score*100)+'%</span>').join('')
+     :'<p class="mut small">No known object in view yet — try a person, chair, bottle, cup, phone, laptop or car.</p>';
+  }}catch(e){/* keep last detections */}
+ yoloBusy=false;
+ if(running)setTimeout(yoloLoop,60)}
+function iou(a,b){const x1=Math.max(a.xmin,b.xmin),y1=Math.max(a.ymin,b.ymin),
+ x2=Math.min(a.xmax,b.xmax),y2=Math.min(a.ymax,b.ymax);
+ const inter=Math.max(0,x2-x1)*Math.max(0,y2-y1);
+ const ua=(a.xmax-a.xmin)*(a.ymax-a.ymin)+(b.xmax-b.xmin)*(b.ymax-b.ymin)-inter;
+ return ua>0?inter/ua:0}
+
+async function openCamera(){
+ const btn=$('camBtn');btn.disabled=true;btn.textContent='📷 Opening camera…';loadYolo();
+ const fail=msg=>{$('status').innerHTML='<div class="alert bad">'+msg+'</div>';btn.disabled=false;btn.textContent='📷 Start camera'};
  if(!window.isSecureContext){fail('Camera only works on a secure (HTTPS) page. Open this demo via the Nexora website link, or use the test scene / video upload.');return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail('This browser does not support webcam access. Try Chrome, or use the test scene / video upload.');return}
  stop(); // release any previous stream/file first
  let stream=null;
- const tries=[{video:{width:{ideal:640},height:{ideal:400},facingMode:'user'},audio:false},
-              {video:{facingMode:'user'},audio:false},{video:true,audio:false}];
+ const tries=[{video:{width:{ideal:1280},height:{ideal:720},facingMode:{exact:facing}},audio:false},
+              {video:{width:{ideal:1280},height:{ideal:720},facingMode:{ideal:facing}},audio:false},
+              {video:{facingMode:facing},audio:false},{video:true,audio:false}];
  let lastErr=null;
  for(const c of tries){try{stream=await navigator.mediaDevices.getUserMedia(c);break}catch(e){lastErr=e;
    if(e.name==='NotAllowedError'||e.name==='SecurityError')break}}
@@ -264,16 +323,21 @@ $('camBtn').addEventListener('click',async()=>{
    :'Camera could not start ('+esc(n||'unknown')+'). Try the test scene or upload a video.');return}
  const v=$('video');v.srcObject=stream;v.muted=true;v.playsInline=true;
  try{await v.play()}catch(e){}
- start('cam');
- btn.disabled=false;btn.textContent='📷 Restart webcam';
- $('status').innerHTML='<div class="alert ok">Camera live — hold still 1 second so it learns the background, then wave your hand or move an object and watch it get a box.</div>'});
-$('demoBtn').addEventListener('click',()=>{start('scene');
+ start('cam');yoloLoop();
+ btn.disabled=false;btn.textContent='📷 Restart camera';
+ $('flipBtn').disabled=false;
+ $('flipBtn').textContent=facing==='user'?'🔄 Back camera':'🔄 Front camera';
+ if(!yolo)$('status').innerHTML='<div class="alert ok">'+(facing==='user'?'Front':'Back')+' camera live — YOLO26 loading, names will appear on objects.</div>'}
+$('camBtn').addEventListener('click',openCamera);
+$('flipBtn').addEventListener('click',async()=>{facing=facing==='user'?'environment':'user';await openCamera()});
+$('demoBtn').addEventListener('click',()=>{loadYolo().then(yoloLoop);start('scene');yoloLoop();
  $('status').innerHTML='<div class="alert ok">Test scene running — three moving balls should each get a tracked box and trail.</div>'});
 $('vidFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
- stop();const v=$('video');v.srcObject=null;v.src=URL.createObjectURL(f);v.loop=true;v.muted=true;start('file');v.play().catch(()=>{});
+ stop();loadYolo().then(yoloLoop);const v=$('video');v.srcObject=null;v.src=URL.createObjectURL(f);v.loop=true;v.muted=true;start('file');yoloLoop();v.play().catch(()=>{});
  $('status').innerHTML='<div class="alert ok">Tracking movement in <b>'+esc(f.name)+'</b>.</div>'});
 $('stopBtn').addEventListener('click',()=>{stop();$('status').innerHTML='<div class="alert warn">Stopped.</div>'});
 $('sens').addEventListener('input',e=>$('sensVal').textContent=e.target.value);
+$('conf').addEventListener('input',e=>$('confVal').textContent=e.target.value+'%');
 $('minSize').addEventListener('input',e=>$('minVal').textContent=e.target.value);
 if(typeof module!=='undefined')module.exports={findBlobs};
 
