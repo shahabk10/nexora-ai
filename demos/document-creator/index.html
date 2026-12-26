@@ -1,5 +1,218 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Document Creator — Try it | Nexora AI</title><style>body{font-family:system-ui,sans-serif;background:#f4f7ff;color:#111827;margin:0;padding:20px}main{max-width:760px;margin:auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 30px #0002}h1{margin:0 0 6px}.sub{color:#475569}input,textarea,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;margin:8px 0;box-sizing:border-box;font-size:16px}button{background:linear-gradient(90deg,#2563eb,#9333ea);color:#fff;border:0;padding:12px 20px;border-radius:999px;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}.out{background:#eef2ff;border-radius:14px;padding:16px;margin-top:14px;white-space:pre-wrap;line-height:1.55}a{color:#2563eb;font-weight:700}canvas{width:100%;background:#0f172a;border-radius:14px}</style></head><body><main>
-<p><a href='../../'>← Nexora AI</a> · <a href='https://github.com/shahabk10/Document-creater' target=_blank>View on GitHub ↗</a></p>
-<h1>Document Creator</h1><p class=sub>Fill details — generate and download a professional document.</p><input id=t placeholder='Document title'><textarea id=q rows=5 placeholder='Write content...'></textarea><button onclick=run()>Create & download</button><div class=out id=out>Result will appear here.</div>
-<p class=sub>Live browser demo by Nexora AI — runs on your device. Full Python project on GitHub.</p></main><script>function run(){let txt=document.getElementById('t').value+'\n'+'='.repeat(30)+'\n\n'+document.getElementById('q').value+'\n\n— Created with Nexora AI Document Creator';
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='document.txt';a.click();out.textContent=txt}</script></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Creator — Try it live | Nexora AI</title>
+<meta name="description" content="Generate professional invoices, proposals, cover letters, resumes and contracts from templates — download as HTML, text or print to PDF.">
+<style>:root{--a1:#2563eb;--a2:#06b6d4;--a3:#818cf8}
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+:root{--bg:#070816;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.13);--txt:#f1f5f9;--mut:#a5b4c9;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);overflow-x:hidden;min-height:100vh}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:.55;z-index:0;pointer-events:none;animation:float 10s ease-in-out infinite}
+.o1{width:380px;height:380px;background:var(--a1);top:-110px;left:-90px}
+.o2{width:320px;height:320px;background:var(--a2);top:38%;right:-120px;animation-delay:2.5s}
+.o3{width:260px;height:260px;background:var(--a3);bottom:-80px;left:32%;animation-delay:5s}
+@keyframes float{50%{transform:translateY(-36px) scale(1.08)}}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes grad{to{background-position:200% center}}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 22px;background:rgba(7,8,22,.78);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.logo{font-size:26px;font-weight:900;color:#3b82f6;letter-spacing:-1px;text-decoration:none}.logo span{color:#fff}
+nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav a{color:#dbeafe;text-decoration:none;font-weight:600;font-size:14px;padding:8px 13px;border-radius:99px;border:1px solid transparent;transition:.25s}
+nav a:hover{border-color:var(--line);background:rgba(255,255,255,.07)}
+nav a.cta{background:linear-gradient(90deg,var(--a1),var(--a2));color:#fff;font-weight:800}
+main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:0 20px 30px}
+.hero{text-align:center;padding:52px 10px 30px;animation:up .8s both}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid var(--a1);border-radius:99px;color:#e0e7ff;background:rgba(255,255,255,.06);font-size:12.5px;font-weight:800;letter-spacing:.6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+h1{font-size:clamp(34px,6.5vw,60px);line-height:1.06;margin:20px 0 14px;font-weight:900;letter-spacing:-.5px}
+.grad{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3),var(--a1));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:grad 5s linear infinite}
+.hero p{color:var(--mut);font-size:17.5px;max-width:680px;margin:auto;line-height:1.6}
+.chips{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.chip{padding:8px 15px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:13px;font-weight:700;color:#e2e8f0}
+button.chip{cursor:pointer;transition:.2s}button.chip:hover{transform:translateY(-2px);border-color:var(--a1);background:rgba(255,255,255,.13)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;backdrop-filter:blur(12px);box-shadow:0 24px 60px rgba(0,0,0,.35);animation:up .8s .1s both}
+.panel h2{font-size:20px;margin-bottom:6px}.panel h3{font-size:16px;margin:18px 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}.panel{padding:20px}}
+label{display:block;font-size:13px;font-weight:800;letter-spacing:.4px;color:#cbd5e1;margin:16px 0 7px;text-transform:uppercase}
+label:first-child{margin-top:0}
+input[type=text],input[type=number],input[type=email],textarea,select{width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:14px;background:rgba(2,6,23,.55);color:var(--txt);font-size:15.5px;line-height:1.5;transition:.2s;outline:none}
+textarea{resize:vertical;min-height:90px}
+input:focus,textarea:focus,select:focus{border-color:var(--a1);box-shadow:0 0 0 4px color-mix(in srgb,var(--a1) 25%,transparent)}
+select option{background:#0f172a}
+input[type=range]{width:100%;accent-color:var(--a1);height:28px}
+input[type=file]{width:100%;padding:12px;border:1.5px dashed var(--line);border-radius:14px;background:rgba(2,6,23,.4);color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row>.fix{flex:0 0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:99px;border:0;background:linear-gradient(90deg,var(--a1),var(--a2));color:#fff;font-weight:800;font-size:15.5px;cursor:pointer;transition:.25s;box-shadow:0 10px 26px color-mix(in srgb,var(--a1) 45%,transparent);text-decoration:none}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}.btn:active{transform:none}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn.ghost{background:rgba(255,255,255,.08);border:1px solid var(--line);box-shadow:none;color:var(--txt)}
+.btn.small{padding:9px 17px;font-size:13.5px}
+.mt{margin-top:18px}.mb{margin-bottom:14px}.mut{color:var(--mut);font-size:14px;line-height:1.6}.small{font-size:13px}
+.out{background:rgba(2,6,23,.55);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px;line-height:1.65;font-size:15px;animation:pop .4s both;overflow-wrap:anywhere}
+.out:empty{display:none}
+.stat{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.stat b{font-size:25px;display:block;background:linear-gradient(90deg,var(--a1),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.bar{height:11px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:7px 0}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar.good i{background:linear-gradient(90deg,#059669,#34d399)}.bar.mid i{background:linear-gradient(90deg,#d97706,#fbbf24)}.bar.low i{background:linear-gradient(90deg,#dc2626,#f87171)}
+.tag{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--a1) 22%,transparent);border:1px solid color-mix(in srgb,var(--a1) 55%,transparent);color:#e0e7ff;margin:2px 3px 2px 0}
+.tag.ok{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.5)}.tag.bad{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.5)}
+.tag.warn{background:rgba(251,191,36,.13);border-color:rgba(251,191,36,.5)}
+.alert{border-radius:16px;padding:15px 18px;line-height:1.6;font-size:14.5px;margin-top:16px;border:1px solid}
+.alert.warn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.45);color:#fde68a}
+.alert.bad{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.5);color:#fecaca}
+.alert.ok{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.45);color:#a7f3d0}
+.chat{display:flex;flex-direction:column;gap:12px;max-height:460px;overflow-y:auto;padding:6px 2px;scrollbar-width:thin}
+.msg{max-width:84%;padding:13px 17px;border-radius:20px;line-height:1.6;font-size:15px;animation:pop .35s both;overflow-wrap:anywhere}
+.msg.bot{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-bottom-right-radius:6px}
+.msg .who{font-size:11px;font-weight:900;letter-spacing:.6px;opacity:.75;text-transform:uppercase;margin-bottom:4px}
+.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#cbd5e1;margin-right:4px;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+canvas.stage{width:100%;border-radius:18px;background:#0a0f24;border:1px solid var(--line);display:block}
+video.stage{width:100%;border-radius:18px;background:#000;border:1px solid var(--line);display:block}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+mark{background:color-mix(in srgb,var(--a3) 45%,transparent);color:#fff;border-radius:4px;padding:0 3px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.1);font-size:14.5px}
+.kv b{text-align:right}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.step .n{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));margin-bottom:12px}
+.step h3{font-size:15.5px;margin-bottom:6px}.step p{color:var(--mut);font-size:14px;line-height:1.6}
+.cta-panel{margin-top:22px;border-radius:26px;padding:34px 26px;text-align:center;background:linear-gradient(120deg,color-mix(in srgb,var(--a1) 32%,#0b1026),color-mix(in srgb,var(--a2) 32%,#0b1026));border:1px solid var(--line)}
+.cta-panel h2{font-size:clamp(22px,4vw,32px);margin-bottom:10px}
+.cta-panel p{color:#dbeafe;max-width:560px;margin:0 auto 20px;line-height:1.6}
+footer{position:relative;z-index:1;text-align:center;color:var(--mut);font-size:13.5px;padding:26px 20px 38px;line-height:1.7}
+footer a{color:#93c5fd;text-decoration:none;font-weight:700}
+.spinner{width:17px;height:17px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+.seg{display:flex;background:rgba(2,6,23,.55);border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;padding:9px 14px;border:0;border-radius:99px;background:transparent;color:var(--mut);font-weight:800;font-size:13.5px;cursor:pointer;transition:.2s;white-space:nowrap}
+.seg button.on{background:linear-gradient(90deg,var(--a1),var(--a2));color:#fff}
+.check{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);cursor:pointer;font-size:14.5px;line-height:1.45;transition:.2s}
+.check:hover{border-color:var(--a1)}.check input{width:18px;height:18px;accent-color:var(--a1);margin-top:1px;flex:0 0 auto}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.checks{grid-template-columns:1fr}}
+:focus-visible{outline:2.5px solid var(--a3);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<header><a class="logo" href="../../">nexora<span> ai</span></a>
+<nav><a href="../../#try">← All demos</a><a href="https://github.com/shahabk10/Document-creater" target="_blank" rel="noopener">GitHub ↗</a><a class="cta" href="../../#contact">Get this built</a></nav></header>
+<main>
+<section class="hero">
+<span class="badge"><span class="dot"></span> LIVE DEMO · RUNS IN YOUR BROWSER</span>
+<h1>📄 Document <span class="grad">Creator</span></h1>
+<p>Pick a template, fill the fields, and watch a polished document build itself live. Download it as a styled HTML file, plain text, or print straight to PDF.</p>
+<div class="chips"><span class="chip">5 pro templates</span><span class="chip">Live preview</span><span class="chip">Invoice maths</span><span class="chip">Download / PDF</span></div>
+</section>
+
+<section class="panel">
+<label>Template</label>
+<div class="seg" id="tplSeg">
+<button data-v="invoice" class="on">🧾 Invoice</button><button data-v="proposal">📊 Proposal</button>
+<button data-v="cover">✉️ Cover letter</button><button data-v="resume">👤 Resume</button><button data-v="agreement">🤝 Agreement</button></div>
+<div class="grid2 mt"><div id="fields"></div>
+<div>
+<label>Live preview</label>
+<div id="preview" style="background:#fff;color:#111827;border-radius:16px;padding:28px;line-height:1.65;font-size:14.5px;min-height:420px;box-shadow:0 18px 44px rgba(0,0,0,.4)"></div>
+<div class="row mt">
+<button class="btn fix" id="dlHtml">⬇ HTML</button>
+<button class="btn ghost fix" id="dlTxt">⬇ Text</button>
+<button class="btn ghost fix" id="printBtn">🖨 Print / PDF</button>
+<button class="btn ghost fix" id="copyBtn">Copy</button></div>
+</div></div></section>
+
+<section class="steps"><div class="step"><div class="n">1</div><h3>Choose a template</h3><p>Invoice, business proposal, cover letter, resume or service agreement — each with sensible fields.</p></div><div class="step"><div class="n">2</div><h3>Fill and preview</h3><p>Every keystroke updates the document. Invoice totals, tax and balance calculate automatically.</p></div><div class="step"><div class="n">3</div><h3>Download or print</h3><p>Save as HTML or text, copy the content, or use Print → Save as PDF for a client-ready file.</p></div></section>
+<section class="cta-panel"><h2>Want this for your business?</h2>
+<p>Nexora AI builds production versions of this — connected to your data, your brand and your customers. Tell us what you need and we will reply with a plan and price.</p>
+<a class="btn" href="../../#contact">Talk to Nexora AI →</a> <a class="btn ghost" href="../../#try">Try another demo</a></section>
+</main>
+<footer>© Nexora AI · Documents are generated locally in your browser.<br><a href="../../">nexoraailabs</a> · <a href="https://github.com/shahabk10/Document-creater" target="_blank" rel="noopener">Full project on GitHub</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const STOP=new Set('the a an and or of to in is are was were be been it its this that these those i you he she we they my your his her our their me him them us for on with as at by from not no do does did have has had will would can could should may might what when where which who whom how why all any some more most other than then there here into about over under again once'.split(' '));
+const tokenize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));
+function copyText(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1600)}};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>fallback())}else fallback();
+ function fallback(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}}
+function download(name,content,type){const blob=content instanceof Blob?content:new Blob([content],{type:type||'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400)}
+function segWire(id,cb){const el=$(id);if(!el)return;el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v,b)})}
+
+
+const TEMPLATES={
+invoice:{fields:[['from','Your business','Nexora AI'],['client','Client name','Bright Dental Clinic'],['number','Invoice number','INV-2026-001'],['item','Service','AI WhatsApp chatbot setup'],['qty','Quantity','1'],['price','Unit price ($)','199'],['tax','Tax %','0'],['due','Due date','7 days from issue']],
+ build:v=>{const qty=+v.qty||0,price=+v.price||0,tax=+v.tax||0;const sub=qty*price,taxAmt=sub*tax/100,total=sub+taxAmt;
+  return{title:'Invoice '+v.number,html:'<div style="display:flex;justify-content:space-between;border-bottom:3px solid #2563eb;padding-bottom:14px"><div><h2 style="color:#1d4ed8;font-size:26px">'+esc(v.from)+'</h2><p style="color:#64748b">Invoice '+esc(v.number)+'</p></div><div style="text-align:right"><p><b>Billed to</b><br>'+esc(v.client)+'</p><p style="color:#64748b">Due: '+esc(v.due)+'</p></div></div>'+
+  '<table style="width:100%;border-collapse:collapse;margin-top:20px"><tr style="background:#eff6ff"><th style="text-align:left;padding:10px">Description</th><th style="padding:10px">Qty</th><th style="padding:10px">Unit</th><th style="padding:10px;text-align:right">Amount</th></tr>'+
+  '<tr><td style="padding:10px;border-bottom:1px solid #e5e7eb">'+esc(v.item)+'</td><td style="padding:10px;text-align:center;border-bottom:1px solid #e5e7eb">'+qty+'</td><td style="padding:10px;text-align:center;border-bottom:1px solid #e5e7eb">$'+price.toFixed(2)+'</td><td style="padding:10px;text-align:right;border-bottom:1px solid #e5e7eb">$'+sub.toFixed(2)+'</td></tr></table>'+
+  '<div style="text-align:right;margin-top:16px;line-height:1.9"><p>Subtotal: <b>$'+sub.toFixed(2)+'</b></p><p>Tax ('+tax+'%): <b>$'+taxAmt.toFixed(2)+'</b></p><p style="font-size:20px;color:#1d4ed8">Total due: <b>$'+total.toFixed(2)+'</b></p></div>'+
+  '<p style="color:#64748b;margin-top:22px">Thank you for your business. Please reference '+esc(v.number)+' with your payment.</p>'}}},
+proposal:{fields:[['from','Your business','Nexora AI'],['client','Client name','Bright Dental Clinic'],['project','Project','AI appointment-booking chatbot'],['problem','The problem','Patients call during busy hours and many bookings are missed.'],['solution','Our solution','A WhatsApp + website chatbot that answers questions and books appointments 24/7.'],['price','Investment ($)','199'],['timeline','Timeline','5 working days']],
+ build:v=>({title:'Proposal — '+v.project,html:'<h2 style="color:#1d4ed8;font-size:26px">'+esc(v.project)+'</h2><p style="color:#64748b">Prepared by '+esc(v.from)+' for '+esc(v.client)+'</p>'+
+  '<h3 style="margin-top:20px;color:#1e3a8a">The problem</h3><p>'+esc(v.problem)+'</p>'+
+  '<h3 style="margin-top:16px;color:#1e3a8a">Our solution</h3><p>'+esc(v.solution)+'</p>'+
+  '<div style="display:flex;gap:14px;margin-top:22px"><div style="flex:1;background:#eff6ff;border-radius:12px;padding:16px;text-align:center"><p style="color:#64748b;font-size:12px;font-weight:700">INVESTMENT</p><p style="font-size:24px;font-weight:800;color:#1d4ed8">$'+esc(v.price)+'</p></div>'+
+  '<div style="flex:1;background:#eff6ff;border-radius:12px;padding:16px;text-align:center"><p style="color:#64748b;font-size:12px;font-weight:700">TIMELINE</p><p style="font-size:24px;font-weight:800;color:#1d4ed8">'+esc(v.timeline)+'</p></div></div>'+
+  '<p style="margin-top:22px">Includes setup, training on your business information, two revision rounds and post-launch support.</p>'})},
+cover:{fields:[['name','Your name','Shahab Ullah Khattak'],['role','Role applying for','AI Engineer'],['company','Company','Bright Tech Ltd'],['skill1','Key strength 1','building production RAG chatbots'],['skill2','Key strength 2','Python automation that saves teams hours weekly'],['closing','Closing line','I would welcome the chance to discuss how I can help your team ship AI features faster.']],
+ build:v=>({title:'Cover letter — '+v.role,html:'<p>Dear Hiring Team at '+esc(v.company)+',</p>'+
+  '<p style="margin-top:14px">I am excited to apply for the <b>'+esc(v.role)+'</b> position. My experience '+esc(v.skill1)+' and '+esc(v.skill2)+' maps directly onto what your team is building.</p>'+
+  '<p style="margin-top:14px">In recent projects I have delivered end-to-end AI systems — from data pipelines and model integration to polished user interfaces — always with measurable results and clear communication.</p>'+
+  '<p style="margin-top:14px">'+esc(v.closing)+'</p><p style="margin-top:22px">Kind regards,<br><b>'+esc(v.name)+'</b></p>'})},
+resume:{fields:[['name','Full name','Shahab Ullah Khattak'],['title','Job title','AI Engineer'],['email','Email','you@example.com'],['summary','Professional summary','AI engineer building chatbots, RAG systems and automation for businesses.'],['skills','Skills (comma separated)','Python, LLMs, RAG, Computer Vision, Automation, APIs'],['experience','Experience highlight','Founder, Nexora AI — shipped AI chatbots, document Q&A and games for clients.'],['education','Education','BS Computer Science (Artificial Intelligence)']],
+ build:v=>({title:'Resume — '+v.name,html:'<h2 style="font-size:28px;color:#111827">'+esc(v.name)+'</h2><p style="color:#2563eb;font-weight:700">'+esc(v.title)+'</p><p style="color:#64748b">'+esc(v.email)+'</p>'+
+  '<h3 style="margin-top:20px;border-bottom:2px solid #2563eb;padding-bottom:5px">Summary</h3><p style="margin-top:9px">'+esc(v.summary)+'</p>'+
+  '<h3 style="margin-top:18px;border-bottom:2px solid #2563eb;padding-bottom:5px">Skills</h3><p style="margin-top:9px">'+v.skills.split(',').map(s=>'<span style="display:inline-block;background:#eff6ff;color:#1d4ed8;border-radius:99px;padding:4px 12px;margin:2px;font-weight:700;font-size:13px">'+esc(s.trim())+'</span>').join('')+'</p>'+
+  '<h3 style="margin-top:18px;border-bottom:2px solid #2563eb;padding-bottom:5px">Experience</h3><p style="margin-top:9px">'+esc(v.experience)+'</p>'+
+  '<h3 style="margin-top:18px;border-bottom:2px solid #2563eb;padding-bottom:5px">Education</h3><p style="margin-top:9px">'+esc(v.education)+'</p>'})},
+agreement:{fields:[['provider','Service provider','Nexora AI'],['client','Client','Bright Dental Clinic'],['service','Service','AI chatbot setup and support'],['price','Fee ($)','199'],['days','Delivery (working days)','5']],
+ build:v=>({title:'Service agreement',html:'<h2 style="color:#1d4ed8;font-size:24px">Service Agreement</h2>'+
+  '<p style="margin-top:14px">This agreement is between <b>'+esc(v.provider)+'</b> (“Provider”) and <b>'+esc(v.client)+'</b> (“Client”).</p>'+
+  '<ol style="margin:16px 0 0 20px;line-height:2"><li><b>Service:</b> '+esc(v.service)+'.</li>'+
+  '<li><b>Fee:</b> $'+esc(v.price)+', payable as agreed before work begins.</li>'+
+  '<li><b>Delivery:</b> within '+esc(v.days)+' working days of receiving all required materials.</li>'+
+  '<li><b>Revisions:</b> two revision rounds are included.</li>'+
+  '<li><b>Support:</b> reasonable post-launch support by email.</li>'+
+  '<li><b>Confidentiality:</b> both parties keep shared business information private.</li></ol>'+
+  '<div style="display:flex;gap:40px;margin-top:36px"><div style="flex:1;border-top:1.5px solid #94a3b8;padding-top:8px">'+esc(v.provider)+'<br><span style="color:#64748b">Signature & date</span></div>'+
+  '<div style="flex:1;border-top:1.5px solid #94a3b8;padding-top:8px">'+esc(v.client)+'<br><span style="color:#64748b">Signature & date</span></div></div>'})}};
+let CURRENT='invoice';
+function values(){const v={};document.querySelectorAll('#fields input,#fields textarea').forEach(el=>v[el.dataset.k]=el.value);return v}
+function render(){const t=TEMPLATES[CURRENT];const doc=t.build(values());
+ $('preview').innerHTML=doc.html;return doc}
+function loadTemplate(key){CURRENT=key;const t=TEMPLATES[key];
+ $('fields').innerHTML=t.fields.map(([k,label,def])=>'<label for="f_'+k+'">'+esc(label)+'</label>'+
+  (def.length>55?'<textarea id="f_'+k+'" data-k="'+k+'" rows="3">'+esc(def)+'</textarea>'
+                :'<input type="text" id="f_'+k+'" data-k="'+k+'" value="'+esc(def)+'">')).join('');
+ document.querySelectorAll('#fields input,#fields textarea').forEach(el=>el.addEventListener('input',render));
+ render()}
+segWire('tplSeg',v=>loadTemplate(v));
+$('dlHtml').addEventListener('click',()=>{const d=render();
+ download(d.title.replace(/[^\w-]+/g,'-')+'.html',
+  '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(d.title)+'</title></head><body style="font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.65;color:#111827">'+d.html+'</body></html>','text/html')});
+$('dlTxt').addEventListener('click',()=>{const d=render();const tmp=document.createElement('div');tmp.innerHTML=d.html;
+ download(d.title.replace(/[^\w-]+/g,'-')+'.txt',tmp.textContent.replace(/\n{3,}/g,'\n\n').trim())});
+$('copyBtn').addEventListener('click',e=>{const tmp=document.createElement('div');tmp.innerHTML=render().html;
+ copyText(tmp.textContent.replace(/\n{3,}/g,'\n\n').trim(),e.target)});
+$('printBtn').addEventListener('click',()=>{const d=render();const w=window.open('','_blank');
+ if(!w){alert('Please allow pop-ups to print, or download the HTML file instead.');return}
+ w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(d.title)+'</title></head><body style="font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.65">'+d.html+'<scr'+'ipt>window.onload=function(){window.print()}<\/scr'+'ipt></body></html>');
+ w.document.close()});
+loadTemplate('invoice');
+if(typeof module!=='undefined')module.exports={TEMPLATES};
+
+</script></body></html>

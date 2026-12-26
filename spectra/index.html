@@ -1,188 +1,649 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SpectraAI Analytics — trained ML for IR, NMR & XRD</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpectraAI Analytics — Trained ML for IR, NMR &amp; XRD | Nexora AI</title>
+<meta name="description" content="Upload an IR, 1H NMR, 13C NMR or XRD spectrum (PDF, PPTX, CSV), ask one specific question, and get only that answer — peaks, functional groups, compound ID, structure or purity — from a trained ML model running privately on your device.">
 <style>
-:root{--b:#0b5fff;--ink:#14213d;--mut:#5b6b82;--bg:#f4f7fc;--card:#fff;--line:#dbe4f2}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(120deg,#071a3d,#0b5fff);color:#fff;padding:26px 18px}header h1{margin:0;font-size:30px}header p{opacity:.92;max-width:900px;line-height:1.5}
-main{max-width:980px;margin:auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #0b5fff14}
-label{font-weight:700;display:block;margin:12px 0 6px}textarea,input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
-button{background:var(--b);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;margin:6px 6px 0 0}button.ghost{background:#e8efff;color:var(--b)}
-.chip{display:inline-block;background:#e8efff;color:#0847bd;border-radius:999px;padding:7px 12px;margin:4px 4px 0 0;cursor:pointer;font-size:14px}
-table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}th{background:#eef3ff}
-.small{color:var(--mut);font-size:14px;line-height:1.5}.big{font-size:22px;font-weight:800}canvas{width:100%;height:280px;background:#fbfcff;border:1px solid var(--line);border-radius:12px}
-.badge{display:inline-block;background:#e6f7ee;color:#087443;padding:4px 10px;border-radius:999px;font-weight:700}
-@media print{header,.noprint{display:none!important}body{background:#fff}main{padding:0}.card{box-shadow:none;border:0} @page{margin:14mm}}
+:root{
+ --ink:#101a33;--mut:#5a6a8a;--line:#e2e8f6;--bg:#f3f6ff;--card:#fff;
+ --blue:#0b5fff;--indigo:#5b3df5;--violet:#9333ea;--pink:#ec4899;--teal:#0d9488;--cyan:#0891b2;--amber:#d97706;--coral:#f43f5e;--green:#059669;
+ --grad:linear-gradient(92deg,#0b5fff,#5b3df5 38%,#9333ea 62%,#ec4899);
+ --shadow:0 10px 34px rgba(27,45,110,.10);--shadow2:0 18px 48px rgba(27,45,110,.16);--r:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);
+ background:radial-gradient(900px 480px at 8% -5%,#dbeafe 0,transparent 60%),radial-gradient(820px 460px at 96% 2%,#fae8ff 0,transparent 58%),radial-gradient(700px 500px at 50% 108%,#ccfbf1 0,transparent 60%),var(--bg)}
+a{color:var(--blue)}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #93c5fd;outline-offset:2px;border-radius:8px}
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(7,17,46,.94);backdrop-filter:blur(10px);color:#fff}
+.topbar-in{max-width:1220px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-1.5px;color:#5ea2ff;line-height:1}
+.logo b{color:#fff;font-weight:900}
+.brand{font-weight:800;font-size:15px}.brand span{display:block;font-weight:500;font-size:11.5px;color:#a9bde8;letter-spacing:.04em}
+.topbar .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.28);color:#dbe7ff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(118deg,#071a3d 0%,#0b3aa8 34%,#5b3df5 66%,#9333ea 86%,#c026d3 100%)}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(560px 300px at 85% 10%,rgba(236,72,153,.45),transparent 65%),radial-gradient(520px 320px at 8% 95%,rgba(13,148,136,.5),transparent 65%)}
+.hero-in{position:relative;max-width:1220px;margin:auto;padding:44px 18px 40px}
+.eyebrow{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{margin:16px 0 10px;font-size:clamp(34px,5.4vw,58px);line-height:1.04;letter-spacing:-.02em;max-width:820px}
+.hero h1 .hl{background:linear-gradient(90deg,#7dd3fc,#c4b5fd,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{margin:0;max-width:760px;font-size:clamp(15.5px,2vw,18.5px);line-height:1.6;color:#e3ebff}
+.hero p.lead b{color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);border-radius:16px;padding:10px 16px;min-width:128px}
+.stat b{display:block;font-size:22px;letter-spacing:-.01em}
+.stat span{font-size:12px;color:#c9d8ff;font-weight:600;letter-spacing:.03em}
+.hero-wave{display:block;width:100%;height:74px;margin-top:26px;opacity:.95}
+.wave-path{stroke-dasharray:2400;stroke-dashoffset:2400;animation:draw 3.2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.wave-path{animation:none;stroke-dashoffset:0}}
+/* ---------- layout ---------- */
+main{max-width:1220px;margin:auto;padding:26px 18px 10px}
+.grid{display:grid;grid-template-columns:minmax(360px,470px) 1fr;gap:22px;align-items:start}
+@media(max-width:940px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+.card h2{margin:0 0 4px;font-size:21px;letter-spacing:-.01em}
+.card h3{margin:20px 0 10px;font-size:17px}
+.sub{color:var(--mut);font-size:14px;line-height:1.55;margin:0}
+.step{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-weight:800;font-size:15px}
+.step:first-of-type{margin-top:16px}
+.step i{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:13.5px;background:var(--grad);box-shadow:0 6px 16px rgba(91,61,245,.35)}
+textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font:inherit;font-size:15px;background:#fbfcff;resize:vertical;transition:border-color .15s,box-shadow .15s}
+textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(11,95,255,.13);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;color:#33436b;transition:.15s}
+.chip:hover{transform:translateY(-1px);border-color:#b9ccff;box-shadow:0 6px 16px rgba(27,45,110,.10)}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent}
+.drop{border:2px dashed #b9ccff;background:linear-gradient(180deg,#f4f8ff,#fbf7ff);border-radius:16px;padding:20px 16px;text-align:center;transition:.15s;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--indigo);background:#eef2ff;transform:translateY(-1px)}
+.drop .ic{font-size:30px;line-height:1}
+.drop b{display:block;margin:8px 0 3px;font-size:15.5px}
+.drop span{color:var(--mut);font-size:13px}
+.drop .fname{display:none;margin-top:10px;background:#e6f7ee;color:#087443;border-radius:999px;padding:5px 13px;font-weight:700;font-size:13px}
+.or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12.5px;font-weight:700;letter-spacing:.06em;margin:14px 0 10px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.samples{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.sample{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px;text-align:left;font-weight:700;font-size:13.5px;display:flex;gap:9px;align-items:center;transition:.15s}
+.sample:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(27,45,110,.12)}
+.sample small{display:block;font-weight:500;color:var(--mut);font-size:12px;margin-top:1px}
+.dot{flex:none;width:12px;height:12px;border-radius:50%}
+.mods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:520px){.mods{grid-template-columns:repeat(3,1fr)}.samples{grid-template-columns:1fr}}
+.mod{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 6px;font-weight:800;font-size:14px;color:#33436b;transition:.15s}
+.mod small{display:block;font-weight:600;font-size:11px;color:var(--mut);margin-top:2px}
+.mod:hover{transform:translateY(-1px)}
+.mod.on{color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(27,45,110,.22)}
+.mod.on small{color:rgba(255,255,255,.85)}
+.mod[data-m="auto"].on{background:linear-gradient(135deg,#334155,#0b5fff)}
+.mod[data-m="IR"].on{background:linear-gradient(135deg,#f43f5e,#f97316)}
+.mod[data-m="1H"].on{background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.mod[data-m="13C"].on{background:linear-gradient(135deg,#0d9488,#0891b2)}
+.mod[data-m="XRD"].on{background:linear-gradient(135deg,#d97706,#eab308)}
+.analyse{width:100%;margin-top:22px;border:0;border-radius:16px;padding:16px;font-size:17.5px;font-weight:800;color:#fff;background:var(--grad);background-size:160% 100%;box-shadow:0 14px 30px rgba(91,61,245,.35);transition:.2s}
+.analyse:hover{background-position:90% 0;transform:translateY(-1px);box-shadow:0 18px 36px rgba(91,61,245,.42)}
+.analyse:active{transform:none}
+.status{min-height:22px;margin:12px 2px 0;font-size:14px;color:var(--mut);line-height:1.5}
+.status.err{color:#be123c;font-weight:600}.status.ok{color:#087443;font-weight:600}
+.privacy{display:flex;gap:9px;margin-top:14px;background:#f0fdf7;border:1px solid #bbf0d4;color:#14532d;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.5}
+/* ---------- results ---------- */
+#outCard{position:sticky;top:66px}
+@media(max-width:940px){#outCard{position:static}}
+.placeholder{text-align:center;padding:26px 8px 8px}
+.bars{display:flex;align-items:flex-end;justify-content:center;gap:7px;height:120px;margin:8px auto 18px}
+.bars i{width:17px;border-radius:7px 7px 3px 3px;display:block;animation:rise 1.6s ease-in-out infinite alternate}
+@keyframes rise{from{transform:scaleY(.82)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.bars i{animation:none}}
+.asklist{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;text-align:left}
+@media(max-width:560px){.asklist{grid-template-columns:1fr}}
+.ask{border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:#33436b;background:#fbfcff}
+.ask b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.rep-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;color:#fff}
+.badge.soft{background:#eef2ff;color:#3730a3}
+.badge.green{background:#e6f7ee;color:#087443}
+.qline{font-size:14.5px;color:var(--mut);line-height:1.55;margin:4px 0 14px}
+.qline b{color:var(--ink)}
+canvas#cv{width:100%;height:300px;display:block;background:linear-gradient(180deg,#fdfdff,#f6f9ff);border:1px solid var(--line);border-radius:16px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--mut);margin:8px 2px 2px;font-weight:600}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.answer{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.answer h3{margin:0 0 12px;font-size:18px}
+.big{font-size:clamp(22px,3.4vw,30px);font-weight:900;letter-spacing:-.02em;line-height:1.2;margin:2px 0 6px}
+.conf{display:inline-block;vertical-align:middle;margin-left:8px;background:#e6f7ee;color:#087443;border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;background:linear-gradient(90deg,#eef2ff,#fdf2f8);color:#33436b;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;padding:9px 10px;border-bottom:2px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #edf1fa;vertical-align:middle}
+tr:hover td{background:#f8faff}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.ibar{display:flex;align-items:center;gap:9px;min-width:110px}
+.ibar .track{flex:1;height:8px;background:#e8edf9;border-radius:99px;overflow:hidden}
+.ibar .fill{height:100%;border-radius:99px}
+.cbar{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.cbar .nm{flex:0 0 46%;font-weight:600}
+.cbar .track{flex:1;height:13px;background:#e8edf9;border-radius:99px;overflow:hidden}
+.cbar .fill{height:100%;border-radius:99px;transition:width .7s ease}
+.cbar .pc{flex:0 0 52px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.gcards{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:560px){.gcards{grid-template-columns:1fr}}
+.gcard{border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:14px;padding:13px 15px;background:linear-gradient(180deg,#fff,#fbfcff)}
+.gcard b{display:block;font-size:15px;margin-bottom:3px}
+.gcard span{color:var(--mut);font-size:13px;line-height:1.5}
+.purity-wrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.gauge{position:relative;flex:none;width:158px;height:158px;border-radius:50%;display:grid;place-items:center}
+.gauge:before{content:"";position:absolute;inset:15px;background:#fff;border-radius:50%;box-shadow:inset 0 2px 10px rgba(27,45,110,.10)}
+.gauge div{position:relative;text-align:center}
+.gauge b{font-size:36px;letter-spacing:-.02em;display:block;line-height:1}
+.gauge span{font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.07em;text-transform:uppercase}
+.note{background:#fffbeb;border:1px solid #fde68a;color:#713f12;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-top:14px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;color:#24335c;transition:.15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(27,45,110,.12)}
+.btn.primary{background:var(--grad);color:#fff;border-color:transparent}
+.pdfask{margin-top:16px;border:1.5px dashed #c4b5fd;background:linear-gradient(90deg,#f5f3ff,#fdf2f8);border-radius:16px;padding:15px 17px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pdfask b{font-size:15px}.pdfask .sp{flex:1}
+/* ---------- below fold ---------- */
+.section{margin-top:24px}
+.section>h2{font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+.modgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+@media(max-width:940px){.modgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.modgrid{grid-template-columns:1fr}}
+.modcard{border-radius:var(--r);padding:20px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.modcard:after{content:"";position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.16)}
+.modcard h3{margin:0 0 4px;font-size:20px}.modcard p{margin:0;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.92)}
+.modcard .acc{margin-top:14px;display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+.mc-ir{background:linear-gradient(140deg,#be123c,#f43f5e 55%,#f97316)}
+.mc-1h{background:linear-gradient(140deg,#5b21b6,#9333ea 55%,#ec4899)}
+.mc-13c{background:linear-gradient(140deg,#065f46,#0d9488 55%,#0891b2)}
+.mc-xrd{background:linear-gradient(140deg,#92400e,#d97706 55%,#eab308)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+@media(max-width:820px){.how{grid-template-columns:1fr}}
+.how .card{padding:20px}.how .n{font-size:30px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.how h3{margin:6px 0 6px;font-size:16.5px}
+details{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 17px;margin-top:10px}
+summary{font-weight:700;cursor:pointer;font-size:15px}
+details p{color:var(--mut);font-size:14px;line-height:1.65;margin:9px 0 2px}
+footer{margin-top:34px;background:#07112e;color:#a9bde8}
+.foot-in{max-width:1220px;margin:auto;padding:26px 18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13.5px;line-height:1.6}
+.foot-in b{color:#fff}.foot-in .sp{flex:1}
+.print-only{display:none}
+/* ---------- print: optional 1–2 page PDF report ---------- */
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff}
+ .topbar,.hero,.noprint,footer,.section{display:none!important}
+ main{padding:0;max-width:none}.grid{display:block}
+ .card{box-shadow:none;border:0;padding:0}
+ #outCard{position:static}
+ .print-only{display:block}
+ .print-head{border-bottom:3px solid #5b3df5;padding-bottom:8px;margin-bottom:12px}
+ .print-head b{font-size:20px}.print-head span{display:block;color:#444;font-size:12px;margin-top:2px}
+ canvas#cv{height:210px}
+ table{font-size:11.5px}th,td{padding:4.5px 7px}
+ .big{font-size:21px}.answer{margin-top:10px;padding-top:10px}
+ .gcards{gap:7px}.gcard{padding:8px 11px}
+ .gauge{width:118px;height:118px}.gauge b{font-size:27px}
+}
 </style></head><body>
-<header><h1>SpectraAI Analytics</h1><p>A <b>trained machine-learning model</b> for inorganic &amp; analytical chemistry — not a general chatbot. It measures your IR, <sup>1</sup>H NMR, <sup>13</sup>C NMR or XRD peaks and answers <b>only the specific question you ask</b>. Your file never leaves your device.</p></header>
+
+<div class="topbar noprint"><div class="topbar-in">
+ <div class="logo">n<b>ai</b></div>
+ <div class="brand">SpectraAI Analytics<span>by Nexora AI</span></div>
+ <div class="sp"></div>
+ <span class="pill"><i></i>Private — runs on your device</span>
+</div></div>
+
+<header class="hero noprint"><div class="hero-in">
+ <span class="eyebrow">Trained ML · IR · ¹H NMR · ¹³C NMR · XRD</span>
+ <h1>Ask your spectrum <span class="hl">one specific question.</span><br>Get only that answer.</h1>
+ <p class="lead">SpectraAI is a <b>trained machine-learning model</b> for inorganic &amp; analytical chemistry — not a general chatbot. Upload your spectrum, ask for <b>peaks only, functional groups, compound ID, structure or purity</b>, and it measures your actual peaks and answers exactly what you asked. Your file never leaves your device.</p>
+ <div class="stats">
+  <div class="stat"><b>98.8%</b><span>IR · held-out accuracy</span></div>
+  <div class="stat"><b>98.1%</b><span>¹H NMR · held-out</span></div>
+  <div class="stat"><b>98.1%</b><span>¹³C NMR · held-out</span></div>
+  <div class="stat"><b>99.6%</b><span>XRD · held-out</span></div>
+  <div class="stat"><b>PDF · PPTX · CSV</b><span>upload formats</span></div>
+ </div>
+ <svg class="hero-wave" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".45" stop-color="#c4b5fd"/><stop offset=".75" stop-color="#f9a8d4"/><stop offset="1" stop-color="#fde68a"/></linearGradient></defs>
+  <path class="wave-path" fill="none" stroke="url(#wg)" stroke-width="3" stroke-linejoin="round" d="M0,72 L120,72 L150,30 L180,72 L300,72 L330,14 L360,72 L470,72 L495,44 L520,72 L640,72 L675,8 L710,72 L820,72 L845,38 L870,72 L980,72 L1005,24 L1030,72 L1200,72"/>
+ </svg>
+</div></header>
+
 <main>
-<section class="card noprint">
-<label>1) Your specific question</label>
-<textarea id="q" rows="2" placeholder="e.g. Only find the IR peaks">Only find the peaks</textarea>
-<div>
-<span class="chip" onclick="setQ('Only find the peaks')">Only peaks</span>
-<span class="chip" onclick="setQ('Which functional groups are present?')">Functional groups</span>
-<span class="chip" onclick="setQ('Identify the compound')">Compound ID</span>
-<span class="chip" onclick="setQ('Explain the structure / fragments')">Structure</span>
-<span class="chip" onclick="setQ('Estimate the purity')">Purity</span>
-<span class="chip" onclick="setQ('Assign every peak')">Assignments</span>
+<div class="grid">
+ <!-- ================= INPUT ================= -->
+ <section class="card noprint" aria-label="Analysis input">
+  <h2>Analyse a spectrum</h2>
+  <p class="sub">Three quick steps. You will get <b>only</b> the answer to your question — nothing extra.</p>
+
+  <div class="step"><i>1</i>Your specific question</div>
+  <label class="sub" for="q" style="display:none">Your specific question</label>
+  <textarea id="q" rows="2" placeholder="e.g. Only find the IR peaks">Only find the peaks</textarea>
+  <div class="chips" id="qchips">
+   <button type="button" class="chip" data-q="Only find the peaks">Only peaks</button>
+   <button type="button" class="chip" data-q="Which functional groups are present?">Functional groups</button>
+   <button type="button" class="chip" data-q="Identify the compound">Compound ID</button>
+   <button type="button" class="chip" data-q="Explain the structure / fragments">Structure</button>
+   <button type="button" class="chip" data-q="Estimate the purity">Purity</button>
+   <button type="button" class="chip" data-q="Assign every peak">Assignments</button>
+  </div>
+
+  <div class="step"><i>2</i>Upload or paste your spectrum</div>
+  <div class="drop" id="drop" role="button" tabindex="0" aria-label="Upload PDF, PPTX, CSV or TXT file">
+   <div class="ic" aria-hidden="true">📂</div>
+   <b>Drop your file here, or tap to browse</b>
+   <span>PDF · PPTX · CSV · TXT — read locally, never uploaded</span><br>
+   <span class="fname" id="fname"></span>
+  </div>
+  <input type="file" id="file" accept=".pdf,.pptx,.csv,.txt,.tsv" hidden>
+  <div class="or">OR PASTE PEAK / SPECTRUM DATA</div>
+  <textarea id="data" rows="5" placeholder="One peak per line:  position, height&#10;3369, 0.90&#10;1661, 1.00&#10;…or paste a two-column spectrum CSV"></textarea>
+  <div class="samples">
+   <button type="button" class="sample" data-sample="IR"><span class="dot" style="background:#f43f5e"></span><span>Benzamide IR<small>sample spectrum</small></span></button>
+   <button type="button" class="sample" data-sample="1H"><span class="dot" style="background:#9333ea"></span><span>Benzamide ¹H NMR<small>sample spectrum</small></span></button>
+   <button type="button" class="sample" data-sample="13C"><span class="dot" style="background:#0d9488"></span><span>Benzamide ¹³C NMR<small>sample spectrum</small></span></button>
+   <button type="button" class="sample" data-sample="XRD"><span class="dot" style="background:#d97706"></span><span>Cubic oxide XRD<small>sample spectrum</small></span></button>
+  </div>
+
+  <div class="step"><i>3</i>Spectrum type</div>
+  <div class="mods" id="mods" role="group" aria-label="Spectrum type">
+   <button type="button" class="mod on" data-m="auto" aria-pressed="true">Auto<small>detect for me</small></button>
+   <button type="button" class="mod" data-m="IR" aria-pressed="false">IR<small>cm⁻¹</small></button>
+   <button type="button" class="mod" data-m="1H" aria-pressed="false">¹H NMR<small>ppm</small></button>
+   <button type="button" class="mod" data-m="13C" aria-pressed="false">¹³C NMR<small>ppm</small></button>
+   <button type="button" class="mod" data-m="XRD" aria-pressed="false">XRD<small>° 2θ</small></button>
+  </div>
+
+  <button class="analyse" id="go" type="button">Analyse — answer my question →</button>
+  <p class="status" id="status" aria-live="polite"></p>
+  <div class="privacy"><span aria-hidden="true">🔒</span><span><b>Private by design.</b> The trained model is embedded in this page and your file is read only in your browser — nothing is sent to a server.</span></div>
+ </section>
+
+ <!-- ================= RESULTS ================= -->
+ <section class="card" id="outCard" aria-label="Result">
+  <div class="print-only print-head"><b>SpectraAI Analytics — Report</b><span id="printMeta">Nexora AI · trained ML for IR / ¹H NMR / ¹³C NMR / XRD</span></div>
+  <div id="out">
+   <div class="placeholder">
+    <div class="bars" aria-hidden="true">
+     <i style="height:38px;background:#38bdf8"></i><i style="height:78px;background:#818cf8;animation-delay:.15s"></i><i style="height:52px;background:#a78bfa;animation-delay:.3s"></i><i style="height:112px;background:#e879f9;animation-delay:.45s"></i><i style="height:64px;background:#fb7185;animation-delay:.6s"></i><i style="height:92px;background:#fbbf24;animation-delay:.75s"></i><i style="height:44px;background:#34d399;animation-delay:.9s"></i>
+    </div>
+    <h2>Your answer will appear here</h2>
+    <p class="sub" style="max-width:520px;margin:6px auto 0">Pick a question, add a spectrum — or tap a sample — and press <b>Analyse</b>. You get a labelled graph, a clear table, and only the answer you asked for.</p>
+    <div class="asklist">
+     <div class="ask"><b>🔍 “Only find the peaks”</b>Peak positions &amp; heights, nothing else.</div>
+     <div class="ask"><b>🧪 “Which functional groups?”</b>Groups present, with the evidence band for each.</div>
+     <div class="ask"><b>🏷️ “Identify the compound”</b>Trained-model ID with confidence for each candidate.</div>
+     <div class="ask"><b>✨ “Estimate the purity”</b>Screening purity estimate from assigned peak intensity.</div>
+    </div>
+   </div>
+  </div>
+ </section>
 </div>
-<label>2) Upload PDF / PPTX / CSV / TXT — or paste peak / spectrum data</label>
-<input type="file" id="file" accept=".pdf,.pptx,.csv,.txt,.tsv">
-<textarea id="data" rows="5" placeholder="Paste peaks (one per line: position, height) or two-column spectrum CSV"></textarea>
-<label>Spectrum type</label>
-<select id="mod"><option value="auto">Auto-detect</option><option>IR</option><option>1H</option><option>13C</option><option>XRD</option></select>
-<div>
-<button onclick="sample('IR')">Sample: benzamide IR</button>
-<button class="ghost" onclick="sample('1H')">Sample: benzamide ¹H</button>
-<button class="ghost" onclick="sample('13C')">Sample: benzamide ¹³C</button>
-<button class="ghost" onclick="sample('XRD')">Sample: cubic oxide XRD</button>
-</div>
-<button style="font-size:17px" onclick="analyse()">Analyse — answer my question</button>
-<p class="small" id="status"></p>
-</section>
-<section class="card" id="out" style="display:none"></section>
-<section class="card noprint"><h3>Why this is different from ChatGPT / Gemini</h3>
-<p class="small">General chatbots guess from text. SpectraAI runs a model <b>trained on peak-pattern features</b> (position + height patterns per modality, with jitter, missing and impurity peaks) and measures your actual peaks locally. Held-out accuracy on synthetic test spectra: IR 98.8%, ¹H 98.1%, ¹³C 98.1%, XRD 99.6%. Real-lab accuracy depends on instrument data quality — treat identification as evidence to confirm, and purity as an estimate, not an assay. Retraining notebook (free GPU) is in the project repo.</p></section>
+
+ <!-- ================= MODALITIES ================= -->
+ <section class="section noprint">
+  <h2>Four trained models, one page</h2>
+  <p class="sub">Each modality has its own model trained on peak-pattern features (position + height, with jitter, missing and impurity peaks). Accuracy below is measured on held-out synthetic test spectra.</p>
+  <div class="modgrid">
+   <div class="modcard mc-ir"><h3>IR</h3><p>400–4000 cm⁻¹ · amide, ketone, ester, alcohol, acid, amine, nitrile, aromatic — with N–H, C=O, C≡N and fingerprint assignments.</p><span class="acc">98.8% held-out</span></div>
+   <div class="modcard mc-1h"><h3>¹H NMR</h3><p>0–12 ppm · aromatic, amide NH₂, O–CH, aliphatic and COOH proton patterns for compound &amp; fragment ID.</p><span class="acc">98.1% held-out</span></div>
+   <div class="modcard mc-13c"><h3>¹³C NMR</h3><p>0–220 ppm · carbonyl, aromatic/alkene and sp³ carbon regions; symmetry clues from signal count.</p><span class="acc">98.1% held-out</span></div>
+   <div class="modcard mc-xrd"><h3>XRD</h3><p>5–80° 2θ · cubic spinel, layered hydroxide, FCC metal, anatase, wurtzite and monoclinic phases with (hkl) labels.</p><span class="acc">99.6% held-out</span></div>
+  </div>
+ </section>
+
+ <section class="section noprint">
+  <h2>How it works</h2>
+  <div class="how">
+   <div class="card"><div class="n">01</div><h3>Measure</h3><p class="sub">Your PDF / PPTX / CSV is read on your device. Full spectra are peak-picked; peak lists are used directly.</p></div>
+   <div class="card"><div class="n">02</div><h3>Classify</h3><p class="sub">The embedded trained model scores your measured peak pattern against every class for that modality — no text guessing.</p></div>
+   <div class="card"><div class="n">03</div><h3>Answer only that</h3><p class="sub">You see a labelled graph plus just your answer: peaks, groups, ID, structure or purity. A 1–2 page PDF is optional, only if you choose it.</p></div>
+  </div>
+ </section>
+
+ <section class="section noprint">
+  <h2>Honest notes</h2>
+  <details><summary>Why is this different from ChatGPT / Gemini?</summary><p>General chatbots describe spectra from text and can invent peaks. SpectraAI measures your actual peak positions and heights with a model trained for this task, then assigns bands against a chemistry library. It answers the specific question you asked instead of writing a generic essay.</p></details>
+  <details><summary>How accurate is it on real lab data?</summary><p>Held-out accuracy on synthetic test spectra is IR 98.8%, ¹H 98.1%, ¹³C 98.1%, XRD 99.6%. Real-lab accuracy depends on instrument data quality, baseline and sample preparation — treat identification as strong evidence to confirm with a second technique, and purity as a screening estimate, not an assay (confirm by HPLC / qNMR / TGA as appropriate).</p></details>
+  <details><summary>My PDF gave no peaks — why?</summary><p>Scanned-image PDFs contain pictures, not readable text, so there are no numbers to measure. Export the spectrum as CSV from your instrument software, or paste the peak values (position, height — one per line) and analyse again.</p></details>
+  <details><summary>Is my file uploaded anywhere?</summary><p>No. The model weights are embedded in this page and all reading, peak-picking and classification happen in your browser. You can even save this page and use it offline.</p></details>
+ </section>
 </main>
+
+<footer class="noprint"><div class="foot-in">
+ <div><b>SpectraAI Analytics</b> · Nexora AI<br>Trained ML for IR, ¹H NMR, ¹³C NMR &amp; XRD — private, on-device analysis.</div>
+ <div class="sp"></div>
+ <div>Identification is evidence to confirm;<br>purity is a screening estimate, not an assay.</div>
+</div></footer>
+
 <script>
+"use strict";
 const MODEL={"IR": {"classes": ["Primary amide (benzamide-like)", "Ketone", "Ester", "Alcohol", "Carboxylic acid", "Amine", "Nitrile", "Aromatic hydrocarbon"], "W": [[-0.0017, 0.0195, -0.0098, -0.0059, 0.0003, -0.0004, 0.0029, -0.0049], [-0.0007, 0.0101, -0.0104, -0.0007, 0.0018, 0.0008, 0.0032, -0.004], [-0.0003, -0.0017, 0.0026, -0.0017, -0.0026, 0.0028, 0.004, -0.0031], [-0.0056, 0.0021, 0.0075, -0.0019, -0.0072, 0.0045, -0.0015, 0.0021], [0.2284, -0.1183, -0.091, -0.1395, -0.1533, -0.1895, -0.1491, 0.6122], [0.5114, -0.3223, -0.2339, -0.3575, -0.3883, -0.4953, -0.3971, 1.6831], [0.2188, -0.3047, -0.2205, -0.3271, -0.3702, -0.4579, -0.4014, 1.8631], [0.7869, -0.3365, -0.238, -0.3638, -0.4062, -0.507, -0.3978, 1.4623], [0.4099, -0.1303, -0.0948, -0.1347, -0.1335, -0.1863, -0.1348, 0.4045], [-0.0658, -0.3629, -0.2449, -0.0668, 0.9418, -0.0452, -0.0826, -0.0734], [-0.1608, -0.8017, -0.5643, -0.1584, 2.126, -0.1032, -0.1781, -0.1595], [-0.2015, -0.7961, 0.551, 0.4587, 0.7385, -0.2676, -0.2773, -0.2056], [-0.3686, -1.1207, 2.1272, 1.8283, -0.8586, -0.653, -0.5776, -0.3771], [-0.4886, -1.0042, 1.2702, 1.6179, -0.7674, 0.4864, -0.6624, -0.452], [-0.4476, -0.4259, -0.0508, -0.0954, -0.3491, 2.221, -0.4828, -0.3693], [-0.3127, 0.7988, 0.6627, -0.5614, -0.7825, 0.8487, -0.3789, -0.2748], [-0.4446, 1.0575, 2.0133, -0.6693, -0.3266, -0.5591, -0.6369, -0.4344], [-0.4312, -0.7378, 1.1561, -0.5797, 2.0397, -0.4391, -0.5808, -0.4273], [0.0302, 0.8264, -0.4401, -0.309, 0.9309, -0.3138, -0.3792, -0.3454], [0.8153, 1.7764, -1.2673, -0.1009, 0.3348, -0.64, -0.184, -0.7342], [0.8672, -0.291, -1.2115, 0.5135, 1.1293, -1.0352, 0.473, -0.4453], [0.0812, -0.8248, -0.6763, 0.6428, 0.1746, -0.9602, 0.6044, 0.9581], [0.3081, -0.3792, -0.3094, -0.1328, -0.3899, 0.0376, -0.042, 0.9078], [1.196, -0.594, -0.4298, -0.9908, -0.5577, 1.2644, -0.6443, 0.7563], [1.1857, -0.4084, -0.6079, -1.0229, -0.2694, 1.0996, -0.7083, 0.7317], [1.3144, 0.8619, -0.0078, -0.9727, 0.7343, -0.4064, -0.8677, -0.656], [0.0063, 1.7307, 1.3295, -1.0713, 1.018, -0.987, -1.0597, -0.9665], [-0.3351, 0.615, 1.1359, -0.4933, 0.2343, -0.3913, -0.4521, -0.3134], [-0.015, -0.0507, 0.2447, -0.047, -0.0662, -0.0204, -0.0222, -0.0233], [-0.0008, 0.0036, 0.0021, -0.0017, -0.0019, 0.0044, 0.0038, -0.0095], [-0.0076, -0.0015, -0.0021, 0.0077, 0.0022, -0.0037, 0.0108, -0.0058], [-0.0075, -0.0032, -0.0089, 0.0124, 0.0134, -0.0054, 0.0061, -0.0068], [-0.0011, 0.0095, -0.0102, 0.008, 0.0063, -0.0072, -0.0028, -0.0025], [-0.0047, 0.0186, -0.0101, -0.0021, -0.0073, -0.0015, 0.0047, 0.0024], [-0.0063, 0.0144, -0.0126, -0.0064, -0.013, -0.0024, 0.0303, -0.0041], [-0.0886, -0.1617, -0.1134, -0.2019, -0.1571, -0.1623, 1.042, -0.157], [-0.2207, -0.4462, -0.2693, -0.5167, -0.3877, -0.4185, 2.6598, -0.4007], [-0.1572, -0.3248, -0.1907, -0.3727, -0.2794, -0.3001, 1.908, -0.283], [-0.0367, -0.0718, -0.0434, -0.0833, -0.0517, -0.0677, 0.4038, -0.0492], [-0.0057, -0.0023, -0.0028, -0.0062, 0.0031, -0.0014, 0.0073, 0.0081], [-0.0026, 0.0008, 0.0024, 0.0031, -0.0114, -0.0005, 0.007, 0.0011], [0.0002, -0.0016, 0.0, 0.0156, -0.0093, -0.0059, 0.0039, -0.003], [-0.0008, -0.0022, 0.0058, 0.0088, -0.0093, -0.0026, 0.001, -0.0006], [-0.0001, -0.0014, 0.0107, -0.0028, -0.011, 0.008, -0.0006, -0.0028], [-0.0006, 0.0134, -0.0066, -0.0018, -0.0117, 0.0053, 0.0064, -0.0045], [-0.0021, 0.0165, -0.0128, 0.0002, -0.0071, -0.0044, 0.0063, 0.0033], [-0.0036, -0.0024, -0.007, -0.0024, 0.0032, 0.0035, 0.0087, 0.0], [-0.0027, -0.0012, -0.0118, 0.0001, -0.0014, 0.0065, 0.0151, -0.0047], [-0.0207, -0.0022, -0.0268, -0.0295, -0.0113, 0.0975, 0.0034, -0.0104], [-0.318, 0.3819, -0.4357, 0.0258, -0.364, 0.849, 0.138, -0.277], [-0.898, 0.8724, -0.475, 0.347, -0.6382, 1.1083, 0.5686, -0.8852], [-1.0722, 0.0231, 0.4124, 0.3371, 0.5851, -0.4006, 0.4678, -0.3528], [-0.4752, -0.8096, 0.0441, -0.1745, 1.4396, -0.7786, -0.2091, 0.9632], [0.3837, -0.4291, -0.2053, -0.2297, 0.4948, -0.2776, -0.2318, 0.4952], [0.7332, -0.0956, -0.0428, -0.0945, -0.1094, -0.1397, -0.0415, -0.2098], [1.5782, -0.195, -0.0747, -0.1775, -0.1947, -0.271, -0.0926, -0.5727], [0.7772, -0.1066, -0.0306, -0.0941, -0.0904, -0.1312, -0.0447, -0.2796], [0.0497, -0.0944, -0.1154, 0.6792, -0.0837, -0.1834, -0.1332, -0.1187], [0.6522, -0.4392, -0.465, 1.9896, -0.374, -0.1908, -0.5462, -0.6266], [1.329, -0.7209, -0.6333, 1.5458, -0.5614, 0.8714, -0.7806, -1.05], [0.4687, -0.4354, -0.3464, 0.1219, -0.2947, 1.4904, -0.4457, -0.5588], [-0.0659, -0.0811, -0.0695, -0.1469, -0.0493, 0.5715, -0.0803, -0.0784], [-0.0013, 0.0026, -0.0063, 0.0029, -0.0054, -0.0023, 0.0102, -0.0004], [-0.0052, -0.0071, -0.0096, 0.0097, 0.0032, -0.0048, 0.0111, 0.0028], [-0.0096, 0.0027, -0.0114, 0.0116, 0.004, -0.0021, 0.0017, 0.003], [-0.006, 0.0142, -0.0019, -0.0014, -0.0011, 0.0001, -0.0052, 0.0013], [-0.0038, 0.02, -0.0005, 0.0006, -0.0096, -0.0006, -0.0048, -0.0011], [-0.003, 0.0113, -0.006, 0.0067, -0.0023, 0.0001, -0.0038, -0.003], [-0.0003, -0.0022, -0.0057, -0.0015, 0.0107, 0.0031, -0.001, -0.0031], [0.0024, -0.0069, -0.0026, -0.0025, 0.004, 0.0029, 0.0046, -0.0018], [0.0027, -0.0007, -0.006, -0.0039, -0.0078, 0.0059, 0.0117, -0.0019], [0.001, 0.0036, -0.0079, -0.007, -0.0059, 0.0045, 0.0115, 0.0003]], "b": [-1.1111, 0.4039, -0.3862, 0.2207, -0.5578, 0.3324, 0.8655, 0.2325], "range": [400.0, 4000.0, 72], "unit": "cm-1", "templates": {"Primary amide (benzamide-like)": [[3369, "N-H stretch (NH2 asym)", 0.9], [3177, "N-H stretch (NH2 sym)", 0.7], [3065, "aromatic C-H stretch", 0.3], [1661, "amide C=O stretch (Amide I)", 1.0], [1626, "N-H bend (Amide II)", 0.8], [1579, "aromatic C=C", 0.8], [1450, "aromatic C=C / C-H bend", 0.4], [1405, "C-N stretch", 0.7], [771, "mono-substituted benzene C-H oop", 0.6], [685, "mono-substituted benzene C-H oop", 0.5]], "Ketone": [[2950, "aliphatic C-H stretch", 0.6], [1715, "ketone C=O stretch", 1.0], [1360, "CH3 bend", 0.5], [1220, "C-C(=O)-C stretch", 0.5]], "Ester": [[2980, "aliphatic C-H stretch", 0.6], [1735, "ester C=O stretch", 1.0], [1240, "C-O stretch", 0.9], [1040, "C-O stretch", 0.7]], "Alcohol": [[3350, "O-H stretch (broad)", 0.9], [2950, "aliphatic C-H stretch", 0.6], [1450, "C-H bend", 0.4], [1050, "C-O stretch", 0.8]], "Carboxylic acid": [[3000, "O-H stretch (very broad)", 0.8], [1710, "acid C=O stretch", 1.0], [1410, "O-H bend", 0.5], [1280, "C-O stretch", 0.8], [930, "O-H oop bend", 0.5]], "Amine": [[3400, "N-H stretch", 0.7], [2920, "aliphatic C-H stretch", 0.6], [1600, "N-H bend", 0.6], [1120, "C-N stretch", 0.7]], "Nitrile": [[2950, "aliphatic C-H stretch", 0.6], [2240, "C\u2261N stretch", 0.9], [1450, "C-H bend", 0.4]], "Aromatic hydrocarbon": [[3030, "aromatic C-H stretch", 0.5], [1600, "aromatic C=C", 0.7], [1495, "aromatic C=C", 0.6], [750, "aromatic C-H oop", 0.8], [690, "aromatic C-H oop", 0.7]]}}, "1H": {"classes": ["Primary amide (benzamide-like)", "Ester", "Alcohol (ethanol-like)", "Ketone (acetone-like)", "Carboxylic acid", "Amine", "Aromatic hydrocarbon"], "W": [[0.0033, 0.0057, -0.0065, 0.0141, 0.0081, -0.0149, -0.0097], [0.0012, 0.0106, -0.0164, 0.0122, -0.0179, 0.0094, 0.001], [-0.2093, -0.4924, -0.7293, -0.3187, 0.7558, 1.3071, -0.3132], [-0.6841, -0.5985, -0.5566, -1.1523, 1.817, 2.1599, -0.9853], [-0.8198, 1.2703, 1.8869, -1.6006, 0.4786, -0.1278, -1.0875], [-0.7248, 1.3494, 0.8119, -1.4717, -0.6743, 1.6801, -0.9706], [-0.4121, 0.0155, -0.6567, -0.8241, 2.5002, 0.0604, -0.6832], [-0.4751, 1.2815, -0.9069, 1.2685, 0.5236, -0.9663, -0.7254], [-1.0869, 1.605, -1.4558, 2.5593, -0.2336, -1.5455, 0.1575], [-1.2695, -0.5778, -0.9305, -0.1639, 1.8403, -1.0427, 2.1441], [-0.6835, -1.1546, 0.3069, -0.9565, -0.2193, 1.8525, 0.8545], [-0.1771, -0.3855, 0.1246, -0.1724, -0.9165, 1.7334, -0.2065], [-0.0251, -0.041, -0.0921, -0.0221, -0.1038, 0.2998, -0.0156], [-0.1302, -0.2844, 1.2879, -0.1429, -0.2357, -0.3837, -0.1111], [-0.2902, -0.5741, 2.9266, -0.3247, -0.5461, -0.9094, -0.2821], [-0.2279, 1.1123, 1.1455, -0.5821, -0.5354, -0.6392, -0.2732], [-0.189, 2.8564, -0.5079, -0.9168, -0.579, -0.3839, -0.2797], [-0.0778, 1.2336, -0.2625, -0.3813, -0.2527, -0.1355, -0.1238], [0.0009, -0.0094, -0.0135, 0.0285, -0.0078, 0.0092, -0.0079], [-0.0053, -0.0064, -0.0105, 0.0174, -0.0168, 0.0145, 0.007], [-0.0076, 0.0018, -0.012, 0.0032, -0.0283, 0.0287, 0.0141], [-0.0046, 0.0082, -0.0126, -0.0, -0.0119, 0.0141, 0.0068], [0.0032, 0.0156, -0.0083, -0.0023, -0.007, 0.0035, -0.0048], [0.0016, 0.0013, 0.0028, 0.0097, 0.0013, -0.0032, -0.0134], [0.8611, -0.1054, -0.1179, -0.1296, -0.0901, -0.1056, -0.3124], [1.9739, -0.2196, -0.2797, -0.3262, -0.2205, -0.2389, -0.689], [0.9672, -0.1011, -0.1383, -0.1575, -0.1047, -0.1231, -0.3426], [-0.0179, -0.038, -0.0473, -0.1168, -0.0537, -0.0518, 0.3256], [0.206, -0.2864, -0.2893, -0.6608, -0.3913, -0.29, 1.7117], [1.2727, -0.5523, -0.5822, -1.1413, -0.726, -0.5396, 2.2687], [1.7134, -0.3563, -0.4247, -0.6661, -0.4409, -0.3571, 0.5317], [2.0055, -0.2097, -0.2921, -0.3202, -0.224, -0.2285, -0.7311], [0.8459, -0.0949, -0.124, -0.1264, -0.0933, -0.1034, -0.3039], [0.0064, -0.0107, 0.0039, -0.0018, -0.0022, -0.0061, 0.0106], [-0.0008, -0.0006, -0.0037, -0.0143, -0.0107, 0.0136, 0.0166], [-0.0013, 0.0011, -0.0124, -0.0103, -0.0252, 0.0417, 0.0063], [-0.0017, -0.0017, -0.0043, -0.0046, -0.0181, 0.036, -0.0056], [-0.0007, -0.0037, -0.017, 0.0045, 0.0149, 0.0084, -0.0063], [0.0045, 0.0082, -0.0251, -0.0016, 0.0345, -0.0169, -0.0036], [0.0072, 0.0007, 0.0033, 0.0057, 0.0083, -0.0133, -0.0119], [0.0049, -0.0101, 0.0158, 0.0193, -0.0134, -0.0014, -0.0152], [0.0021, -0.0071, 0.0068, 0.0232, -0.0103, -0.0026, -0.012], [-0.0018, -0.0022, -0.0015, 0.0183, 0.0021, -0.0174, 0.0025], [-0.003, 0.0067, -0.0113, 0.0058, 0.0139, -0.0194, 0.0073], [-0.0233, -0.0567, -0.0681, -0.0587, 0.3922, -0.1425, -0.043], [-0.0625, -0.2224, -0.1918, -0.1791, 1.2753, -0.4691, -0.1504], [-0.054, -0.2325, -0.1874, -0.1728, 1.2876, -0.4823, -0.1586], [-0.0162, -0.0914, -0.048, -0.04, 0.4055, -0.1527, -0.0573]], "b": [0.1326, -0.6403, 0.2749, 1.1526, -0.5197, -0.2275, -0.1724], "range": [0.0, 12.0, 48], "unit": "ppm", "templates": {"Primary amide (benzamide-like)": [[7.85, "ortho Ar-H (2H)", 0.7], [7.5, "meta/para Ar-H (3H)", 1.0], [6.4, "amide NH2 (2H, broad)", 0.7]], "Ester": [[4.1, "OCH2 quartet", 0.7], [2.05, "COCH3 singlet", 1.0], [1.25, "CH3 triplet", 1.0]], "Alcohol (ethanol-like)": [[3.65, "CH2 quartet", 0.7], [2.6, "OH singlet", 0.3], [1.2, "CH3 triplet", 1.0]], "Ketone (acetone-like)": [[2.1, "CO(CH3)2 singlet (6H)", 1.0]], "Carboxylic acid": [[11.5, "COOH proton", 0.3], [2.35, "CH2 next to C=O", 0.7], [1.6, "CH2", 0.7], [0.95, "CH3 triplet", 1.0]], "Amine": [[2.7, "CH2-N", 0.7], [1.4, "NH2 broad", 0.5], [1.3, "CH2", 0.7], [0.9, "CH3", 1.0]], "Aromatic hydrocarbon": [[7.3, "Ar-H (5H)", 1.0], [2.35, "Ar-CH3", 1.0]]}}, "13C": {"classes": ["Primary amide (benzamide-like)", "Ester", "Ketone", "Alcohol (ethanol-like)", "Carboxylic acid", "Aromatic hydrocarbon"], "W": [[-0.001, -0.0151, 0.0186, 0.0092, -0.0072, -0.0045], [-0.1937, 0.8351, -0.4591, -0.8977, 1.058, -0.3425], [-0.6828, 1.3724, -1.4215, -0.3891, 2.0719, -0.9508], [-1.4487, -0.2778, -1.7703, 2.0028, 1.1588, 0.3351], [-1.9434, 1.7972, -0.6754, -0.5118, -0.5739, 1.9073], [-1.0661, 0.4489, 1.8022, -1.406, -0.1584, 0.3793], [-0.538, -1.3124, 1.6946, -0.9192, 1.8155, -0.7405], [-0.2266, -0.5957, 0.3558, -0.4359, 1.1772, -0.2748], [-0.0116, -0.0717, -0.0169, -0.0244, 0.1458, -0.0212], [-0.0025, -0.0096, 0.0192, 0.0015, -0.0146, 0.0061], [-0.1809, -0.2339, -0.2264, 1.3147, -0.4278, -0.2456], [-0.4601, 0.4761, -0.657, 2.574, -1.2153, -0.7177], [-0.3341, 1.9998, -0.4932, 0.4438, -1.0303, -0.586], [-0.0693, 0.9749, -0.0961, -0.386, -0.2755, -0.148], [-0.0012, -0.0061, 0.0236, -0.0038, -0.0149, 0.0024], [-0.0088, 0.0017, 0.0229, -0.0066, -0.009, -0.0003], [-0.0097, -0.0054, 0.0215, -0.0076, 0.0074, -0.0061], [0.0048, -0.0147, 0.0138, 0.0055, 0.0056, -0.0149], [0.0057, -0.0088, 0.0025, 0.0089, -0.0008, -0.0074], [-0.0024, 0.0071, 0.0113, 0.0039, -0.0141, -0.0058], [0.0069, -0.0008, 0.0307, 0.0098, -0.0249, -0.0218], [0.0048, -0.0162, 0.0321, 0.0105, -0.013, -0.0181], [-0.013, -0.0094, 0.0132, 0.0005, 0.0093, -0.0006], [-0.2443, -0.0474, -0.0364, -0.0428, -0.0315, 0.4024], [0.6293, -0.5242, -0.5415, -0.4521, -0.4022, 1.2907], [1.8852, -1.0769, -1.1242, -0.9439, -0.8138, 2.0736], [1.8161, -0.6076, -0.663, -0.5796, -0.4785, 0.5125], [0.432, -0.4081, -0.4018, -0.3962, -0.3199, 1.094], [-0.2832, -0.1357, -0.1218, -0.1273, -0.1101, 0.7782], [0.0114, -0.0028, -0.009, 0.0075, -0.0036, -0.0035], [-0.0031, -0.0125, 0.0025, 0.0165, -0.0028, -0.0006], [-0.0099, -0.0236, 0.0078, 0.0125, 0.0083, 0.0049], [0.7888, 0.0474, -0.1208, -0.143, -0.0737, -0.4986], [1.7381, 1.0616, -0.3677, -0.7192, -0.4633, -1.2495], [0.6321, 1.9566, -0.4351, -1.0991, -0.2451, -0.8094], [-0.1462, 0.3818, -0.4462, -0.6469, 1.13, -0.2724], [-0.0734, -0.4667, -0.3633, -0.2759, 1.3545, -0.1751], [-0.0112, -0.117, -0.1089, -0.0785, 0.3891, -0.0734], [0.0011, 0.0088, 0.0061, 0.0268, -0.0285, -0.0142], [-0.0246, -0.0208, 0.133, 0.0006, -0.0549, -0.0333], [-0.1598, -0.1893, 1.0144, -0.1636, -0.3158, -0.1859], [-0.2749, -0.3258, 1.787, -0.2992, -0.5675, -0.3197], [-0.0974, -0.1363, 0.7452, -0.1275, -0.2397, -0.1443], [0.0235, -0.0055, 0.0091, -0.0079, 0.0003, -0.0195]], "b": [0.0811, -0.4912, 1.2523, 0.4409, -0.4761, -0.8069], "range": [0.0, 220.0, 44], "unit": "ppm", "templates": {"Primary amide (benzamide-like)": [[168.0, "amide carbonyl C=O", 0.5], [134.4, "ipso aromatic C", 0.5], [131.2, "para aromatic CH", 0.8], [128.2, "meta aromatic CH (2C)", 1.0], [127.6, "ortho aromatic CH (2C)", 1.0]], "Ester": [[171.0, "ester carbonyl", 0.5], [60.5, "OCH2", 0.8], [21.0, "COCH3", 1.0], [14.2, "CH3", 0.9]], "Ketone": [[206.0, "ketone carbonyl", 0.5], [30.0, "CO(CH3)2", 1.0]], "Alcohol (ethanol-like)": [[58.0, "CH2OH", 0.9], [18.0, "CH3", 1.0]], "Carboxylic acid": [[180.0, "acid carbonyl", 0.5], [34.0, "CH2", 0.8], [18.5, "CH2", 0.8], [13.5, "CH3", 1.0]], "Aromatic hydrocarbon": [[137.8, "ipso aromatic C", 0.5], [129.0, "aromatic CH", 1.0], [128.2, "aromatic CH", 1.0], [125.4, "para aromatic CH", 0.8], [21.3, "Ar-CH3", 1.0]]}}, "XRD": {"classes": ["Cubic oxide (spinel-like)", "Layered hydroxide", "FCC metal", "Tetragonal oxide (anatase-like)", "Hexagonal (wurtzite-like)", "Monoclinic oxide"], "W": [[0.0016, -0.0063, 0.0074, -0.0059, -0.0045, 0.0078], [0.0086, -0.0086, 0.0029, 0.0016, -0.0103, 0.0058], [-0.0067, 0.0756, -0.0079, -0.0083, -0.0384, -0.0143], [-0.2025, 1.1508, -0.1884, -0.1748, -0.3179, -0.2671], [-0.3934, 2.261, -0.3793, -0.3523, -0.6043, -0.5317], [-0.1567, 0.971, -0.1628, -0.152, -0.2654, -0.2342], [0.0035, -0.0012, 0.0128, 0.0015, -0.0121, -0.0046], [-0.0016, 0.0027, 0.0145, 0.0067, -0.0183, -0.0039], [-0.0009, -0.0, 0.0094, 0.006, -0.0211, 0.0066], [0.0073, -0.0025, 0.0032, -0.0068, -0.0174, 0.0162], [-0.1109, 0.6905, -0.1096, -0.1102, -0.2071, -0.1526], [-0.3638, 1.4725, -0.3186, -0.3961, -0.5682, 0.1742], [-0.6288, 0.263, -0.6114, 0.6467, -0.8535, 1.184], [-0.7514, -0.6301, -0.8377, 2.3349, -0.9554, 0.8396], [-0.466, -0.4195, -0.4447, 0.8888, -0.5505, 0.9919], [0.5012, -0.6197, -0.4868, -0.9471, -1.186, 2.7384], [1.6298, -0.6416, -0.6745, -0.8407, -0.3791, 0.9062], [-0.4201, -0.7715, -0.7683, -0.9579, 2.0638, 0.8539], [-1.0589, 0.4469, -0.4972, -0.6079, 1.4138, 0.3033], [-0.0427, 1.0615, -1.1507, -1.2912, 1.0449, 0.3783], [1.4992, -0.4237, -0.9401, -0.8967, 1.6516, -0.8902], [-0.0745, -0.9388, 1.1142, 0.2786, 0.7936, -1.1732], [-0.8066, -0.4817, 2.1982, 0.0247, -0.3571, -0.5774], [-0.1946, -0.1455, 0.8307, -0.1548, -0.1852, -0.1506], [0.9039, -0.1002, -0.0777, -0.1142, -0.4909, -0.1208], [1.872, -0.3272, 0.555, -0.4356, -1.2825, -0.3817], [0.4779, -0.3492, 1.6384, -0.5291, -0.8775, -0.3604], [-0.6466, -0.3004, 0.4729, 0.5088, 0.3759, -0.4106], [-1.0872, -0.5095, -0.7341, 1.4228, 1.1228, -0.2148], [-0.6256, -0.3869, -0.4388, 0.3557, 0.2688, 0.8268], [-0.0688, -0.0788, -0.0565, -0.156, -0.1426, 0.5027], [-0.0838, -0.0678, -0.1447, 0.6622, -0.1827, -0.1832], [-0.2294, -0.1797, -0.3641, 1.556, -0.381, -0.4017], [0.4351, -0.4023, -0.6543, 1.2647, 0.0214, -0.6645], [1.4265, -0.593, -0.8212, 0.0629, 0.7073, -0.7825], [0.5815, 0.394, -0.4026, -0.3527, 0.1962, -0.4163], [-0.2328, 1.4194, -0.2301, -0.2122, -0.4209, -0.3233], [0.7585, 0.3628, -0.5192, 0.1631, -0.2309, -0.5344], [1.8294, -0.6938, -0.4402, 0.4593, -0.1995, -0.9553], [0.5874, -0.4402, 0.7137, -0.0152, -0.298, -0.5477], [-0.124, -0.0699, 0.4997, -0.1093, -0.1313, -0.0652], [0.011, 0.0015, -0.0068, 0.0169, -0.0222, -0.0004], [0.011, 0.0026, -0.0089, 0.0162, -0.0175, -0.0034], [0.0011, 0.0055, -0.0023, 0.0139, -0.018, -0.0003], [-0.0161, 0.0084, 0.0029, 0.0103, -0.0064, 0.0009], [-0.0231, -0.0008, 0.0021, 0.0074, 0.0189, -0.0044], [-0.0159, -0.001, 0.0049, -0.0002, 0.022, -0.0098], [-0.1286, -0.0781, 0.5043, -0.1251, -0.0953, -0.0771], [-0.2705, -0.1761, 1.1389, -0.2774, -0.2523, -0.1626], [-0.1134, -0.0827, 0.5132, -0.1211, -0.1228, -0.0732]], "b": [-0.7881, 0.0443, 0.7304, 0.0703, -0.2032, 0.1462], "range": [5.0, 80.0, 50], "unit": "deg 2theta", "templates": {"Cubic oxide (spinel-like)": [[30.2, "(220)", 0.6], [35.5, "(311)", 1.0], [43.1, "(400)", 0.5], [57.0, "(511)", 0.6], [62.6, "(440)", 0.7]], "Layered hydroxide": [[11.3, "(003)", 1.0], [22.7, "(006)", 0.6], [34.4, "(012)", 0.7], [60.1, "(110)", 0.5]], "FCC metal": [[38.1, "(111)", 1.0], [44.3, "(200)", 0.5], [64.4, "(220)", 0.3], [77.5, "(311)", 0.3]], "Tetragonal oxide (anatase-like)": [[25.3, "(101)", 1.0], [37.8, "(004)", 0.4], [48.0, "(200)", 0.5], [53.9, "(105)", 0.4], [55.1, "(211)", 0.4], [62.7, "(204)", 0.3]], "Hexagonal (wurtzite-like)": [[31.8, "(100)", 0.6], [34.4, "(002)", 0.5], [36.3, "(101)", 1.0], [47.5, "(102)", 0.3], [56.6, "(110)", 0.4], [62.9, "(103)", 0.3]], "Monoclinic oxide": [[24.5, "(-111)", 0.7], [28.2, "(111)", 1.0], [31.5, "(-211)", 0.4], [34.2, "(020)", 0.4], [49.3, "(220)", 0.3]]}}};
 const SAMPLES={IR:[[3369,.9],[3177,.71],[3066,.3],[1661,.96],[1626,.79],[1579,.81],[1495,.36],[1460,.4],[1405,.74],[771,.6],[685,.5]],
 "1H":[[7.85,.7],[7.5,1],[6.4,.7]],"13C":[[168,.5],[134.4,.5],[131.2,.8],[128.2,1],[127.6,1]],
 XRD:[[30.2,.6],[35.5,1],[43.1,.5],[57,.6],[62.6,.7]]};
-let last=null;
-function setQ(t){document.getElementById('q').value=t}
-function sample(m){document.getElementById('mod').value=m;document.getElementById('data').value=SAMPLES[m].map(p=>p.join(', ')).join('\n');document.getElementById('status').textContent='Sample loaded: '+m}
-function intent(q){q=q.toLowerCase();
- if(/purity|pure|impurit/.test(q))return'purity';
- if(/functional|group/.test(q))return'groups';
- if(/structure|fragment|elucidat/.test(q))return'structure';
- if(/assign/.test(q))return'assign';
- if(/compound|identify|identification|what is|phase|material/.test(q))return'compound';
- if(/peak/.test(q))return'peaks';
- return'compound';}
-function detectMod(peaks,text){const s=document.getElementById('mod').value;if(s!=='auto')return s;
- const t=(text||'').toLowerCase();
- if(/xrd|2θ|2theta|diffraction/.test(t))return'XRD';
- if(/13c|carbon-13|carbon 13/.test(t))return'13C';
- if(/1h|proton|hnmr/.test(t))return'1H';
+const META={
+ IR:{label:"IR",unit:"cm⁻¹",c1:"#f43f5e",c2:"#f97316",grad:"linear-gradient(90deg,#f43f5e,#f97316)",dec:0},
+ "1H":{label:"¹H NMR",unit:"ppm",c1:"#9333ea",c2:"#ec4899",grad:"linear-gradient(90deg,#9333ea,#ec4899)",dec:2},
+ "13C":{label:"¹³C NMR",unit:"ppm",c1:"#0d9488",c2:"#0891b2",grad:"linear-gradient(90deg,#0d9488,#0891b2)",dec:1},
+ XRD:{label:"XRD",unit:"° 2θ",c1:"#d97706",c2:"#eab308",grad:"linear-gradient(90deg,#d97706,#eab308)",dec:1}};
+let selectedMod="auto",last=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=(mod,v)=>Number(v).toFixed(META[mod].dec);
+
+/* ---------- question intent: answer ONLY what was asked ---------- */
+function intent(q){q=String(q||"").toLowerCase();
+ if(/purity|pure|impurit/.test(q))return"purity";
+ if(/functional|group/.test(q))return"groups";
+ if(/structure|fragment|elucidat/.test(q))return"structure";
+ if(/assign/.test(q))return"assign";
+ if(/compound|identify|identification|what is|phase|material/.test(q))return"compound";
+ if(/peak/.test(q))return"peaks";
+ return"compound";}
+
+function detectMod(peaks,text){if(selectedMod!=="auto")return selectedMod;
+ const t=String(text||"").toLowerCase();
+ if(/xrd|2θ|2theta|diffraction/.test(t))return"XRD";
+ if(/13c|carbon-13|carbon 13/.test(t))return"13C";
+ if(/1h|proton|hnmr/.test(t))return"1H";
  const mx=Math.max(...peaks.map(p=>p[0]));
- if(mx>400)return'IR'; if(mx>90)return'13C'; if(mx>15)return'XRD'; return'1H';}
+ if(mx>400)return"IR";if(mx>90)return"13C";if(mx>15)return"XRD";return"1H";}
+
+/* ---------- parsing ---------- */
 function parseNumbers(text,mod){
  const rows=[];let xy=[];
- for(const line of text.split(/\n/)){const n=(line.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
-  if(n.length>=2)xy.push([n[0],n[1]]); else if(n.length===1)rows.push([n[0],1]);}
- if(xy.length>60){ // full spectrum -> peak pick
+ for(const line of String(text).split(/\n/)){const n=(line.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+  if(n.length>=2)xy.push([n[0],n[1]]);else if(n.length===1)rows.push([n[0],1]);}
+ if(xy.length>60){ /* full spectrum -> peak picking */
    xy.sort((a,b)=>a[0]-b[0]);const ys=xy.map(p=>p[1]),mx=Math.max(...ys),mn=Math.min(...ys);
    const peaks=[];for(let i=2;i<xy.length-2;i++){const y=ys[i];
      if(y>ys[i-1]&&y>=ys[i+1]&&y>mn+0.12*(mx-mn))peaks.push([xy[i][0],(y-mn)/(mx-mn)]);}
-   // merge close
-   const out=[];for(const p of peaks){if(out.length&&Math.abs(p[0]-out[out.length-1][0])<(mod==='IR'?25:mod==='XRD'?.6:mod==='13C'?2:.15)){if(p[1]>out[out.length-1][1])out[out.length-1]=p;}else out.push(p);}
+   const out=[];for(const p of peaks){
+     if(out.length&&Math.abs(p[0]-out[out.length-1][0])<(mod==="IR"?25:mod==="XRD"?.6:mod==="13C"?2:.15)){
+       if(p[1]>out[out.length-1][1])out[out.length-1]=p;}else out.push(p);}
    return out;}
  let peaks=xy.length?xy:rows;
- // document text: keep plausible peak values, dedupe
- const seen=new Set();peaks=peaks.filter(p=>{const k=Math.round(p[0]*10);if(seen.has(k))return false;seen.add(k);return true;});
- return peaks;}
-async function unzipText(buf){ // PPTX: read slide XML text
- const dv=new DataView(buf),u8=new Uint8Array(buf);let out='';
+ const seen=new Set();
+ return peaks.filter(p=>{const k=Math.round(p[0]*10);if(seen.has(k))return false;seen.add(k);return true;});}
+
+async function unzipText(buf){ /* PPTX: read slide XML text */
+ const dv=new DataView(buf),u8=new Uint8Array(buf);let out="";
  for(let i=0;i<u8.length-30;i++){if(dv.getUint32(i,true)!==0x04034b50)continue;
   const method=dv.getUint16(i+8,true),csize=dv.getUint32(i+18,true),nlen=dv.getUint16(i+26,true),elen=dv.getUint16(i+28,true);
   const name=new TextDecoder().decode(u8.slice(i+30,i+30+nlen));
   const start=i+30+nlen+elen,data=u8.slice(start,start+csize);
   if(/ppt\/slides\/slide\d+\.xml/.test(name)){let txt;
    if(method===0)txt=new TextDecoder().decode(data);
-   else{const ds=new DecompressionStream('deflate-raw');txt=await new Response(new Blob([data]).stream().pipeThrough(ds)).text();}
-   out+=' '+[...txt.matchAll(/<a:t>([^<]+)<\/a:t>/g)].map(m=>m[1]).join(' ');}
+   else{const ds=new DecompressionStream("deflate-raw");txt=await new Response(new Blob([data]).stream().pipeThrough(ds)).text();}
+   out+=" "+[...txt.matchAll(/<a:t>([^<]+)<\/a:t>/g)].map(m=>m[1]).join(" ");}
   i=start+csize-1;}
  return out;}
-async function pdfText(buf){const u8=new Uint8Array(buf);let out=new TextDecoder('latin1').decode(u8);
- const streams=[...out.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)];
- for(const s of streams){try{const bytes=Uint8Array.from(s[1],c=>c.charCodeAt(0));
-   const ds=new DecompressionStream('deflate');
-   const txt=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).text();
-   out+=' '+[...txt.matchAll(/\(([^)]*)\)\s*Tj/g)].map(m=>m[1]).join(' ');}catch(e){}}
+
+async function pdfText(buf){ /* byte-accurate: find stream..endstream, inflate, pull text */
+ const u8=new Uint8Array(buf);
+ const latin=bytes=>{let t="";for(let i=0;i<bytes.length;i+=8192)t+=String.fromCharCode(...bytes.subarray(i,i+8192));return t;};
+ const find=(needle,from)=>{outer:for(let i=from;i<=u8.length-needle.length;i++){
+   for(let j=0;j<needle.length;j++)if(u8[i+j]!==needle.charCodeAt(j))continue outer;return i;}return -1;};
+ let out=latin(u8); /* uncompressed text, if any */
+ let pos=0;
+ while(true){const si=find("stream",pos);if(si<0)break;
+  let start=si+6;if(u8[start]===13)start++;if(u8[start]===10)start++;
+  const ei=find("endstream",start);if(ei<0)break;
+  let end=ei;while(end>start&&(u8[end-1]===10||u8[end-1]===13))end--;
+  const raw=u8.slice(start,end);pos=ei+9;
+  let txt="";
+  try{const ds=new DecompressionStream("deflate");
+   txt=await new Response(new Blob([raw]).stream().pipeThrough(ds)).text();}
+  catch(e){txt=latin(raw);}
+  const strs=[...txt.matchAll(/\((?:\\.|[^()\\])*\)/g)].map(m=>m[0].slice(1,-1)
+    .replace(/\\([()\\])/g,"$1").replace(/\\n/g," ").replace(/\\r/g," "));
+  out+=" "+strs.join(" ");}
  return out;}
-function docPeaks(text,mod){ // extract peak-like numbers from document text
- const nums=[...text.matchAll(/\d+(?:\.\d+)?/g)].map(m=>parseFloat(m[0]));
- let cand=[];
- if(mod==='IR')cand=nums.filter(n=>n>=450&&n<=3800&&Number.isInteger(n));
- else if(mod==='13C')cand=nums.filter(n=>n>=10&&n<=220&&String(n).includes('.'));
- else if(mod==='1H')cand=nums.filter(n=>n>=0.5&&n<=12&&String(n).includes('.'));
- else cand=nums.filter(n=>n>=8&&n<=80&&String(n).includes('.'));
- const seen=new Set();return cand.filter(n=>{if(seen.has(n))return false;seen.add(n);return true;}).slice(0,40).map(n=>[n,0.8]);}
+
+function docPeaks(text,mod){ /* peak-like numbers from document text */
+ const nums=[...String(text).matchAll(/\d+(?:\.\d+)?/g)].map(m=>parseFloat(m[0]));
+ let cand;
+ if(mod==="IR")cand=nums.filter(n=>n>=450&&n<=3800&&Number.isInteger(n));
+ else if(mod==="13C")cand=nums.filter(n=>n>=10&&n<=220&&String(n).includes("."));
+ else if(mod==="1H")cand=nums.filter(n=>n>=0.5&&n<=12&&String(n).includes("."));
+ else cand=nums.filter(n=>n>=8&&n<=80&&String(n).includes("."));
+ const seen=new Set();
+ return cand.filter(n=>{if(seen.has(n))return false;seen.add(n);return true;}).slice(0,40).map(n=>[n,0.8]);}
+
+/* ---------- trained model (weights embedded above) ---------- */
 function featurize(mod,peaks){const[lo,hi,bins]=MODEL[mod].range,f=new Array(bins).fill(0);
- for(const[pos,h]of peaks){if(pos<lo||pos>hi)continue;const b=Math.min(bins-1,Math.floor((pos-lo)/(hi-lo)*bins));
-  const v=Math.min(h,1.5);f[b]=Math.max(f[b],v);if(b>0)f[b-1]=Math.max(f[b-1],v*.45);if(b<bins-1)f[b+1]=Math.max(f[b+1],v*.45);}return f;}
+ for(const[pos,h]of peaks){if(pos<lo||pos>hi)continue;
+  const b=Math.min(bins-1,Math.floor((pos-lo)/(hi-lo)*bins)),v=Math.min(h,1.5);
+  f[b]=Math.max(f[b],v);if(b>0)f[b-1]=Math.max(f[b-1],v*.45);if(b<bins-1)f[b+1]=Math.max(f[b+1],v*.45);}
+ return f;}
+
 function predict(mod,peaks){const m=MODEL[mod],f=featurize(mod,peaks);
  const z=m.classes.map((c,j)=>m.b[j]+f.reduce((s,v,i)=>s+v*m.W[i][j],0));
  const mx=Math.max(...z),e=z.map(v=>Math.exp(v-mx)),sum=e.reduce((a,b)=>a+b,0);
  return m.classes.map((c,j)=>[c,Math.round(e[j]/sum*1000)/10]).sort((a,b)=>b[1]-a[1]);}
-function assignments(mod,peaks){const tol={IR:45,'1H':.35,'13C':4,XRD:1.2}[mod];const lib=[];
+
+function assignments(mod,peaks){const tol={IR:45,"1H":.35,"13C":4,XRD:1.2}[mod];const lib=[];
  for(const[c,bands]of Object.entries(MODEL[mod].templates))for(const[p,a]of bands)lib.push([p,a,c]);
- return peaks.map(([pos,h])=>{let best=null,bd=1e9;for(const[p,a,c]of lib){const d=Math.abs(p-pos);if(d<bd){bd=d;best=[p,a,c];}}
-  return[pos,h,bd<=tol?best[1]:'unassigned',bd<=tol?best[2]:'—'];});}
+ return peaks.map(([pos,h])=>{let best=null,bd=1e9;
+  for(const[p,a,c]of lib){const d=Math.abs(p-pos);if(d<bd){bd=d;best=[p,a,c];}}
+  return[pos,h,bd<=tol?best[1]:"unassigned",bd<=tol?best[2]:"—",bd<=tol?bd:null];});}
+
 function groups(mod,peaks){const has=(a,b)=>peaks.some(p=>p[0]>=a&&p[0]<=b);const g=[];
- if(mod==='IR'){if(has(3300,3450)&&has(3100,3250))g.push(['Primary amide –CONH₂','N–H doublet ~3369/3177 cm⁻¹']);
-  if(has(1630,1690))g.push(['Amide carbonyl','C=O ~1661 cm⁻¹ (Amide I)']);
-  if(has(1700,1760))g.push(['Ester/ketone/acid carbonyl','C=O 1700–1760 cm⁻¹']);
-  if(has(2200,2280))g.push(['Nitrile','C≡N ~2240 cm⁻¹']);
-  if(has(3200,3600)&&!has(3100,3250))g.push(['O–H / N–H','broad stretch 3200–3600 cm⁻¹']);
-  if(has(3000,3120))g.push(['Aromatic C–H','>3000 cm⁻¹']);
-  if(has(1450,1620))g.push(['Aromatic C=C','1450–1620 cm⁻¹']);
-  if(has(1000,1300))g.push(['C–O / C–N','1000–1300 cm⁻¹']);
-  if(has(650,900))g.push(['Substituted benzene','C–H out-of-plane 650–900 cm⁻¹']);}
- else if(mod==='1H'){if(has(7,9))g.push(['Aromatic protons','7–9 ppm']);if(has(5.5,7))g.push(['Amide NH₂ / alkene','5.5–7 ppm']);
-  if(has(3.3,4.5))g.push(['O–CH / N–CH','3.3–4.5 ppm']);if(has(10,13))g.push(['Carboxylic acid OH','10–13 ppm']);
-  if(has(0.7,2.8))g.push(['Aliphatic CH₃/CH₂','0.7–2.8 ppm']);}
- else if(mod==='13C'){if(has(160,185))g.push(['Amide/ester/acid carbonyl','160–185 ppm']);
-  if(has(190,220))g.push(['Ketone/aldehyde carbonyl','190–220 ppm']);
-  if(has(110,160))g.push(['Aromatic / alkene carbons','110–160 ppm']);
-  if(has(0,90))g.push(['sp³ aliphatic carbons','0–90 ppm']);else g.push(['No sp³ carbons','no signals 0–90 ppm']);}
- else{g.push(['Crystalline phase','sharp diffraction peaks']);if(peaks.length<=3)g.push(['Possibly amorphous / low crystallinity','few broad peaks']);}
- return g.length?g:[['No diagnostic group matched','check spectrum type / peak quality']];}
-function purity(mod,peaks){const a=assignments(mod,peaks);const tot=peaks.reduce((s,p)=>s+p[1],0)||1;
- const un=a.filter(x=>x[2]==='unassigned').reduce((s,x)=>s+x[1],0);
+ if(mod==="IR"){if(has(3300,3450)&&has(3100,3250))g.push(["Primary amide –CONH₂","N–H doublet ~3369 / 3177 cm⁻¹"]);
+  if(has(1630,1690))g.push(["Amide carbonyl","C=O ~1661 cm⁻¹ (Amide I)"]);
+  if(has(1700,1760))g.push(["Ester / ketone / acid carbonyl","C=O 1700–1760 cm⁻¹"]);
+  if(has(2200,2280))g.push(["Nitrile","C≡N ~2240 cm⁻¹"]);
+  if(has(3200,3600)&&!has(3100,3250))g.push(["O–H / N–H","broad stretch 3200–3600 cm⁻¹"]);
+  if(has(3000,3120))g.push(["Aromatic C–H","stretch above 3000 cm⁻¹"]);
+  if(has(1450,1620))g.push(["Aromatic C=C","ring bands 1450–1620 cm⁻¹"]);
+  if(has(1000,1300))g.push(["C–O / C–N","stretch 1000–1300 cm⁻¹"]);
+  if(has(650,900))g.push(["Substituted benzene","C–H out-of-plane 650–900 cm⁻¹"]);}
+ else if(mod==="1H"){if(has(7,9))g.push(["Aromatic protons","7–9 ppm"]);
+  if(has(5.5,7))g.push(["Amide NH₂ / alkene","5.5–7 ppm"]);
+  if(has(3.3,4.5))g.push(["O–CH / N–CH","3.3–4.5 ppm"]);
+  if(has(10,13))g.push(["Carboxylic acid OH","10–13 ppm"]);
+  if(has(0.7,2.8))g.push(["Aliphatic CH₃ / CH₂","0.7–2.8 ppm"]);}
+ else if(mod==="13C"){if(has(160,185))g.push(["Amide / ester / acid carbonyl","160–185 ppm"]);
+  if(has(190,220))g.push(["Ketone / aldehyde carbonyl","190–220 ppm"]);
+  if(has(110,160))g.push(["Aromatic / alkene carbons","110–160 ppm"]);
+  if(has(0,90))g.push(["sp³ aliphatic carbons","0–90 ppm"]);
+  else g.push(["No sp³ carbons","no signals in 0–90 ppm"]);}
+ else{g.push(["Crystalline phase","sharp diffraction peaks present"]);
+  if(peaks.length<=3)g.push(["Possibly amorphous / low crystallinity","only a few peaks detected"]);}
+ return g.length?g:[["No diagnostic group matched","check spectrum type / peak quality"]];}
+
+function purity(mod,peaks){const a=assignments(mod,peaks);
+ const tot=peaks.reduce((s,p)=>s+p[1],0)||1;
+ const un=a.filter(x=>x[2]==="unassigned").reduce((s,x)=>s+x[1],0);
  return Math.max(5,Math.min(99,Math.round(100*(1-un/tot))));}
-function draw(mod,peaks){const c=document.getElementById('cv');if(!c)return;const x=c.getContext('2d');
- c.width=c.clientWidth*2;c.height=560;const[lo,hi]=MODEL[mod].range;x.clearRect(0,0,c.width,c.height);
- x.strokeStyle='#0b5fff';x.lineWidth=3;x.beginPath();
- const pts=[...peaks].sort((a,b)=>a[0]-b[0]);
- for(const[pos,h]of pts){const px=40+(pos-lo)/(hi-lo)*(c.width-80),py=500-h*400;
-  x.moveTo(px,500);x.lineTo(px,py);x.fillStyle='#14213d';x.font='22px system-ui';x.fillText(pos,px-18,py-10);}
- x.stroke();x.fillStyle='#5b6b82';x.font='24px system-ui';x.fillText(mod+'  ('+MODEL[mod].unit+')',40,545);}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function analyse(){const st=document.getElementById('status');st.textContent='Analysing…';
- let text=document.getElementById('data').value,doc='';
- const f=document.getElementById('file').files[0];
- if(f){const buf=await f.arrayBuffer();
-  if(f.name.toLowerCase().endsWith('.pptx'))doc=await unzipText(buf);
-  else if(f.name.toLowerCase().endsWith('.pdf'))doc=await pdfText(buf);
-  else text=new TextDecoder().decode(buf);}
- const q=document.getElementById('q').value||'Identify the compound';
- let mod=document.getElementById('mod').value;
- let peaks=text.trim()?parseNumbers(text,mod==='auto'?'IR':mod):[];
- if(doc){if(mod==='auto')mod=detectMod([[1000,1]],doc+' '+q);
+
+/* ---------- spectrum graph (canvas) ---------- */
+function draw(mod,peaks){const c=$("cv");if(!c||!c.getContext)return;
+ const dpr=Math.min(window.devicePixelRatio||1,2),W=c.clientWidth||640,H=300;
+ c.width=W*dpr;c.height=H*dpr;
+ const x=c.getContext("2d");x.scale(dpr,dpr);
+ const[lo,hi]=MODEL[mod].range,meta=META[mod];
+ const L=52,R=16,T=34,B=42,pw=W-L-R,ph=H-T-B;
+ const px=v=>L+(v-lo)/(hi-lo)*pw, py=h=>T+ph-Math.min(h,1.08)/1.08*ph;
+ x.clearRect(0,0,W,H);
+ /* grid + y axis */
+ x.font="11px system-ui";x.textAlign="right";
+ for(let i=0;i<=4;i++){const gy=T+ph*i/4;
+  x.strokeStyle=i===4?"#c7d2ee":"#e7ecf9";x.lineWidth=1;
+  x.beginPath();x.moveTo(L,gy);x.lineTo(L+pw,gy);x.stroke();
+  x.fillStyle="#7a89ab";x.fillText((1-i/4).toFixed(2).replace(/0$/,""),L-7,gy+4);}
+ /* x ticks */
+ x.textAlign="center";
+ for(let i=0;i<=5;i++){const v=lo+(hi-lo)*i/5;
+  x.strokeStyle="#e7ecf9";x.beginPath();x.moveTo(px(v),T);x.lineTo(px(v),T+ph);x.stroke();
+  x.fillStyle="#7a89ab";x.fillText(fmt(mod,v),px(v),T+ph+18);}
+ x.fillStyle="#33436b";x.font="700 12px system-ui";
+ x.fillText(meta.label+"  ("+meta.unit+")",L+pw/2,H-6);
+ x.save();x.translate(14,T+ph/2);x.rotate(-Math.PI/2);x.fillText("relative intensity",0,0);x.restore();
+ /* smooth curve = sum of gaussians over measured peaks */
+ const sig=(hi-lo)/90,pts=[];
+ for(let i=0;i<=pw;i+=2){const v=lo+(hi-lo)*i/pw;let y=0;
+  for(const[pos,h]of peaks){const d=(v-pos)/sig;y+=h*Math.exp(-d*d/2);}
+  pts.push([L+i,py(Math.min(y,1.08))]);}
+ const grad=x.createLinearGradient(L,0,L+pw,0);grad.addColorStop(0,meta.c1);grad.addColorStop(1,meta.c2);
+ const fill=x.createLinearGradient(0,T,0,T+ph);
+ fill.addColorStop(0,meta.c1+"55");fill.addColorStop(1,meta.c2+"08");
+ x.beginPath();x.moveTo(pts[0][0],T+ph);
+ for(const p of pts)x.lineTo(p[0],p[1]);
+ x.lineTo(L+pw,T+ph);x.closePath();x.fillStyle=fill;x.fill();
+ x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));
+ x.strokeStyle=grad;x.lineWidth=2.6;x.lineJoin="round";x.stroke();
+ /* stems + dots + labels for the strongest peaks */
+ const sorted=[...peaks].sort((a,b)=>a[0]-b[0]);
+ x.textAlign="center";
+ for(const[pos,h]of sorted){
+  x.strokeStyle=meta.c1+"88";x.lineWidth=1.4;x.setLineDash([4,4]);
+  x.beginPath();x.moveTo(px(pos),T+ph);x.lineTo(px(pos),py(h));x.stroke();x.setLineDash([]);
+  x.beginPath();x.arc(px(pos),py(h),4,0,7);x.fillStyle="#fff";x.fill();
+  x.lineWidth=2.4;x.strokeStyle=meta.c1;x.stroke();}
+ const labelled=[...peaks].sort((a,b)=>b[1]-a[1]).slice(0,9);
+ x.font="700 11.5px system-ui";
+ for(const[pos,h]of labelled){
+  const t=fmt(mod,pos),tx=Math.max(L+22,Math.min(L+pw-22,px(pos))),ty=Math.max(16,py(h)-13);
+  x.fillStyle="rgba(255,255,255,.88)";
+  const w=x.measureText(t).width+10;
+  x.beginPath();if(x.roundRect)x.roundRect(tx-w/2,ty-11,w,16,8);else x.rect(tx-w/2,ty-11,w,16);x.fill();
+  x.fillStyle="#1d2a4d";x.fillText(t,tx,ty+1);}}
+
+/* ---------- answer builders (question-specific only) ---------- */
+function peakTable(mod,asg,withAssign){
+ const meta=META[mod],mx=Math.max(...asg.map(a=>a[1]),.01);
+ let h="<table><thead><tr><th class='num'>Peak ("+meta.unit+")</th><th>Relative height</th>"+
+       (withAssign?"<th>Assignment</th><th class='num'>Match Δ</th>":"")+"</tr></thead><tbody>";
+ for(const a of asg){
+  h+="<tr><td class='num'><b>"+fmt(mod,a[0])+"</b></td>"+
+     "<td><div class='ibar'><div class='track'><div class='fill' style='width:"+Math.round(a[1]/mx*100)+"%;background:"+meta.grad+"'></div></div><span>"+(+a[1]).toFixed(2)+"</span></div></td>"+
+     (withAssign?"<td>"+(a[2]==="unassigned"?"<span style='color:#be123c;font-weight:600'>unassigned</span>":esc(a[2]))+"</td><td class='num'>"+(a[4]==null?"—":fmt(mod,a[4]))+"</td>":"")+"</tr>";}
+ return h+"</tbody></table>";}
+
+function confBars(pred){const cols=["linear-gradient(90deg,#059669,#34d399)","linear-gradient(90deg,#0b5fff,#38bdf8)","linear-gradient(90deg,#9333ea,#e879f9)","linear-gradient(90deg,#d97706,#fbbf24)"];
+ return pred.slice(0,4).map((p,i)=>
+  "<div class='cbar'><span class='nm'>"+esc(p[0])+"</span><div class='track'><div class='fill' style='width:"+Math.max(p[1],1.5)+"%;background:"+cols[i]+"'></div></div><span class='pc'>"+p[1]+"%</span></div>").join("");}
+
+function groupCards(grp,mod){const cols=["#0d9488","#9333ea","#f43f5e","#0b5fff","#d97706","#0891b2","#ec4899","#059669","#7c3aed"];
+ return "<div class='gcards'>"+grp.map((g,i)=>
+  "<div class='gcard' style='border-left-color:"+cols[i%cols.length]+"'><b>"+esc(g[0])+"</b><span>Evidence: "+esc(g[1])+"</span></div>").join("")+"</div>";}
+
+function answerHTML(it,mod,peaks,pred,asg,grp,pur){
+ const meta=META[mod];
+ if(it==="peaks")return "<h3>Peaks only — "+peaks.length+" measured</h3>"+peakTable(mod,asg,false)+
+   "<p class='sub' style='margin-top:10px'>As asked, peaks only. Ask “assign every peak” or “which functional groups?” for interpretation.</p>";
+ if(it==="groups")return "<h3>Functional groups present</h3>"+groupCards(grp,mod);
+ if(it==="compound")return "<p class='big'>"+esc(pred[0][0])+"<span class='conf'>"+pred[0][1]+"% model confidence</span></p>"+
+   "<p class='sub' style='margin-bottom:12px'>Trained-model identification from your measured "+meta.label+" peak pattern. Other candidates:</p>"+confBars(pred)+
+   "<div class='note'>Confirm with a second technique (e.g. another modality above) before reporting identification as final.</div>";
+ if(it==="structure")return "<h3>Structure / fragments</h3><p class='big' style='font-size:24px'>"+esc(pred[0][0])+"<span class='conf'>"+pred[0][1]+"%</span></p>"+
+   "<p class='sub' style='margin:4px 0 12px'>Fragments the measured peaks support:</p>"+groupCards(grp,mod)+
+   "<h3 style='margin-top:18px'>Peak-by-peak basis</h3>"+peakTable(mod,asg,true);
+ if(it==="purity"){const un=asg.filter(a=>a[2]==="unassigned").length;
+  return "<h3>Estimated purity</h3><div class='purity-wrap'>"+
+   "<div class='gauge' style='background:conic-gradient(#059669 0 "+pur+"%,#e8edf9 "+pur+"% 100%)'><div><b>"+pur+"%</b><span>estimated purity</span></div></div>"+
+   "<div style='flex:1;min-width:230px'><p class='sub' style='font-size:14.5px'>From the share of "+meta.label+" peak intensity the model can assign to <b>"+esc(pred[0][0])+"</b> ("+(peaks.length-un)+" of "+peaks.length+" peaks assigned"+(un?", "+un+" unassigned — possible impurity / solvent":"")+").</p>"+
+   "<div class='note'>Screening estimate, not an assay — confirm by HPLC, qNMR or TGA as appropriate.</div></div></div>"+
+   "<h3 style='margin-top:18px'>Peak basis</h3>"+peakTable(mod,asg,true);}
+ return "<h3>Peak assignments</h3>"+peakTable(mod,asg,true);}
+
+function summaryText(){if(!last)return"";
+ const{mod,peaks,it,pred,grp,pur,q}=last;
+ let s="SpectraAI Analytics ("+META[mod].label+") — Q: "+q+"\n";
+ if(it==="peaks")s+="Peaks ("+META[mod].unit+"): "+peaks.map(p=>fmt(mod,p[0])).join(", ");
+ else if(it==="groups")s+="Functional groups: "+grp.map(g=>g[0]+" ("+g[1]+")").join("; ");
+ else if(it==="purity")s+="Estimated purity ≈ "+pur+"% (screening estimate, main component: "+pred[0][0]+")";
+ else s+="Identification: "+pred[0][0]+" ("+pred[0][1]+"% model confidence)";
+ return s;}
+
+/* ---------- main analysis ---------- */
+async function analyse(){const st=$("status");
+ st.className="status";st.textContent="Analysing on your device…";
+ try{
+  let text=$("data").value,doc="";
+  const f=$("file").files[0];
+  if(f){const buf=await f.arrayBuffer(),name=f.name.toLowerCase();
+   if(name.endsWith(".pptx"))doc=await unzipText(buf);
+   else if(name.endsWith(".pdf"))doc=await pdfText(buf);
+   else text=new TextDecoder().decode(buf);}
+  const q=$("q").value.trim()||"Identify the compound";
+  let mod=selectedMod;
+  let peaks=text.trim()?parseNumbers(text,mod==="auto"?"IR":mod):[];
+  if(doc){if(mod==="auto")mod=detectMod([[1000,1]],doc+" "+q);
    const dp=docPeaks(doc,mod);if(dp.length>=2)peaks=dp;}
- if(mod==='auto')mod=detectMod(peaks.length?peaks:[[1000,1]],q);
- peaks=peaks.filter(p=>p[0]>=MODEL[mod].range[0]-1&&p[0]<=MODEL[mod].range[1]+1)
-            .sort((a,b)=>a[0]-b[0]).slice(0,60);
- if(!peaks.length){st.textContent='No peaks found. Paste peak data, upload CSV, or try a sample. (Scanned-image PDFs have no readable text — paste the peak values instead.)';return;}
- const it=intent(q),pred=predict(mod,peaks),asg=assignments(mod,peaks),grp=groups(mod,peaks),pur=purity(mod,peaks);
- last={mod,peaks,it,pred};
- let h=`<p class="small">Question: <b>${esc(q)}</b> · Spectrum: <b>${mod}</b> · ${peaks.length} peaks measured</p><canvas id="cv"></canvas>`;
- const peakTable=`<table><tr><th>Peak (${MODEL[mod].unit})</th><th>Height</th><th>Assignment</th></tr>${asg.map(a=>`<tr><td>${a[0]}</td><td>${(+a[1]).toFixed(2)}</td><td>${esc(a[2])}</td></tr>`).join('')}</table>`;
- if(it==='peaks'){h+=`<h3>Peaks only</h3>${peakTable}`;}
- else if(it==='groups'){h+=`<h3>Functional groups</h3><table><tr><th>Group</th><th>Evidence</th></tr>${grp.map(g=>`<tr><td><b>${esc(g[0])}</b></td><td>${esc(g[1])}</td></tr>`).join('')}</table>`;}
- else if(it==='compound'){h+=`<p class="big">${esc(pred[0][0])} <span class="badge">${pred[0][1]}% model confidence</span></p>
-  <table><tr><th>Candidate</th><th>Confidence</th></tr>${pred.slice(0,4).map(p=>`<tr><td>${esc(p[0])}</td><td>${p[1]}%</td></tr>`).join('')}</table>
-  <p class="small">Trained-model identification from your measured peak pattern. Confirm with a second technique before reporting as final.</p>`;}
- else if(it==='structure'){h+=`<h3>Structure / fragments</h3><p class="big">${esc(pred[0][0])} <span class="badge">${pred[0][1]}%</span></p>
-  <table><tr><th>Fragment / group</th><th>Evidence</th></tr>${grp.map(g=>`<tr><td><b>${esc(g[0])}</b></td><td>${esc(g[1])}</td></tr>`).join('')}</table>${peakTable}`;}
- else if(it==='purity'){h+=`<p class="big">Estimated purity ≈ ${pur}%</p><p class="small">From the share of peak intensity the model can assign to ${esc(pred[0][0])}. This is a screening estimate, not an assay — confirm by HPLC/qNMR/TGA as appropriate.</p>${peakTable}`;}
- else{h+=`<h3>Peak assignments</h3>${peakTable}`;}
- h+=`<div class="noprint"><p><b>Want this answer as a PDF?</b></p>
- <button onclick="window.print()">Yes — download 1–2 page PDF</button>
- <button class="ghost" onclick="this.parentElement.style.display='none'">No, just view here</button></div>`;
- const out=document.getElementById('out');out.innerHTML=h;out.style.display='block';
- draw(mod,peaks);st.textContent='Done — answered only your question.';
- out.scrollIntoView({behavior:'smooth'});}
+  if(mod==="auto")mod=detectMod(peaks.length?peaks:[[1000,1]],q);
+  peaks=peaks.filter(p=>p[0]>=MODEL[mod].range[0]-1&&p[0]<=MODEL[mod].range[1]+1)
+             .sort((a,b)=>a[0]-b[0]).slice(0,60);
+  if(!peaks.length){st.className="status err";
+   st.textContent="No peaks found. Paste peak data, upload a CSV, or try a sample. (Scanned-image PDFs have no readable text — paste the peak values instead.)";return;}
+  const it=intent(q),pred=predict(mod,peaks),asg=assignments(mod,peaks),grp=groups(mod,peaks),pur=purity(mod,peaks);
+  last={mod,peaks,it,pred,asg,grp,pur,q};
+  const meta=META[mod],when=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+  $("printMeta").textContent="Nexora AI · "+meta.label+" · "+when+" · Question: "+q;
+  $("out").innerHTML=
+   "<div class='rep-head'><span class='badge' style='background:"+meta.grad+"'>"+meta.label+"</span>"+
+   "<span class='badge soft'>"+peaks.length+" peaks measured</span>"+
+   "<span class='badge green'>✓ answered only your question</span></div>"+
+   "<p class='qline'>Question: <b>"+esc(q)+"</b></p>"+
+   "<canvas id='cv' role='img' aria-label='"+meta.label+" spectrum graph with "+peaks.length+" labelled peaks'></canvas>"+
+   "<div class='legend'><span><i style='background:"+meta.grad+"'></i>spectrum (from measured peaks)</span><span>○ measured peak</span><span>labels = strongest peaks ("+meta.unit+")</span></div>"+
+   "<div class='answer'>"+answerHTML(it,mod,peaks,pred,asg,grp,pur)+"</div>"+
+   "<div class='actions noprint'>"+
+    "<button type='button' class='btn' id='copyBtn'>⧉ Copy summary</button>"+
+    "<button type='button' class='btn' id='csvBtn'>⬇ Download peaks CSV</button>"+
+   "</div>"+
+   "<div class='pdfask noprint' id='pdfAsk'><b>Want this answer as a PDF?</b><span class='sub'>A clean 1–2 page report, only if you choose it.</span><span class='sp'></span>"+
+    "<button type='button' class='btn primary' id='pdfYes'>Yes — download PDF</button>"+
+    "<button type='button' class='btn' id='pdfNo'>No, just view here</button></div>";
+  draw(mod,peaks);
+  $("pdfYes").onclick=()=>window.print();
+  $("pdfNo").onclick=()=>{$("pdfAsk").style.display="none";};
+  $("copyBtn").onclick=async e=>{try{await navigator.clipboard.writeText(summaryText());e.target.textContent="✓ Copied";}
+    catch(_){e.target.textContent="Copy not available";}};
+  $("csvBtn").onclick=()=>{const csv="position_"+meta.unit.replace(/[^a-z0-9]+/gi,"")+",relative_height,assignment\n"+
+    asg.map(a=>a[0]+","+a[1]+",\""+a[2].replace(/"/g,'""')+"\"").join("\n");
+   const a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+   a.download="spectraai-"+mod.toLowerCase()+"-peaks.csv";a.click();URL.revokeObjectURL(a.href);};
+  st.className="status ok";st.textContent="Done — answered only your question ("+meta.label+", "+peaks.length+" peaks).";
+  if(window.innerWidth<941)$("outCard").scrollIntoView({behavior:"smooth"});
+ }catch(err){st.className="status err";
+  st.textContent="Could not read that file ("+(err&&err.message?err.message:err)+"). Try CSV/TXT, or paste the peak values.";}}
+
+/* ---------- UI wiring ---------- */
+function setMod(m){selectedMod=m;
+ document.querySelectorAll("#mods .mod").forEach(b=>{
+  const on=b.dataset.m===m;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});}
+function setQ(t){$("q").value=t;
+ document.querySelectorAll("#qchips .chip").forEach(c=>c.classList.toggle("on",c.dataset.q===t));}
+function sample(m){setMod(m);
+ $("data").value=SAMPLES[m].map(p=>p.join(", ")).join("\n");
+ $("file").value="";$("fname").style.display="none";
+ const st=$("status");st.className="status ok";
+ st.textContent="Sample loaded: "+META[m].label+" — now press Analyse (or change the question first).";}
+if(typeof document!=="undefined"&&$("go")){
+ $("go").addEventListener("click",analyse);
+ document.querySelectorAll("#qchips .chip").forEach(c=>c.addEventListener("click",()=>setQ(c.dataset.q)));
+ $("q").addEventListener("input",()=>document.querySelectorAll("#qchips .chip").forEach(c=>c.classList.remove("on")));
+ document.querySelectorAll("#mods .mod").forEach(b=>b.addEventListener("click",()=>setMod(b.dataset.m)));
+ document.querySelectorAll("[data-sample]").forEach(b=>b.addEventListener("click",()=>sample(b.dataset.sample)));
+ const drop=$("drop"),file=$("file");
+ const showFile=()=>{const f=file.files[0],el=$("fname");
+  if(f){el.textContent="✓ "+f.name;el.style.display="inline-block";
+   $("status").className="status ok";$("status").textContent="File ready: "+f.name+" — press Analyse.";}
+  else el.style.display="none";};
+ drop.addEventListener("click",()=>file.click());
+ drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click();}});
+ file.addEventListener("change",showFile);
+ ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+ ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
+ drop.addEventListener("drop",e=>{const f=e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f){try{file.files=e.dataTransfer.files;}catch(_){} showFile();}});
+ window.addEventListener("resize",()=>{if(last)draw(last.mod,last.peaks);});
+ setQ("Only find the peaks");
+}
 </script></body></html>
