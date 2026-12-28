@@ -35,7 +35,8 @@
 <div class="row3"><div><label for="size">Size</label><select id="size"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px</option></select></div>
 <div><label for="fg">Code colour</label><input type="color" id="fg" value="#17203a"></div>
 <div><label for="bg">Background</label><input type="color" id="bg" value="#ffffff"></div></div>
-<div class="preview" style="text-align:center;padding:18px"><canvas id="qr" style="max-width:260px;width:100%;height:auto"></canvas></div>
+<div class="btnrow"><button class="btn" id="gen" type="button">Generate QR code</button></div>
+<div class="preview" style="text-align:center;padding:18px"><canvas id="qr" width="330" height="330" style="max-width:280px;width:100%;height:auto;image-rendering:pixelated"></canvas></div>
 <div class="btnrow"><button class="btn" id="go">Download QR code (PNG)</button></div>
 <div class="status" id="status"></div></div>
 <section class="blk"><h2>How it works</h2><div class="steps"><div class="step"><b>1</b>Choose what the QR code should open.</div><div class="step"><b>2</b>Type your link or details and pick colours.</div><div class="step"><b>3</b>Download the PNG and print or share it.</div></div></section>

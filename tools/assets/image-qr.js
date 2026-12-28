@@ -59,38 +59,52 @@
 
   if (tool === "qr-code-generator") {
     const canvas = $("#qr");
+    const escWifi = s => s.replace(/([\\;,:"])/g, "\\$1");
     function content() {
       const type = $("#type").value, v = $("#text").value.trim();
       if (type === "wifi") {
         const ssid = $("#ssid").value.trim(), pass = $("#wpass").value;
-        return `WIFI:T:WPA;S:${ssid};P:${pass};;`;
+        if (!ssid) return "";
+        return pass ? `WIFI:T:WPA;S:${escWifi(ssid)};P:${escWifi(pass)};;`
+                    : `WIFI:T:nopass;S:${escWifi(ssid)};;`;
       }
-      if (type === "email") return "mailto:" + v;
-      if (type === "phone") return "tel:" + v.replace(/\s+/g, "");
-      if (type === "url" && v && !/^https?:\/\//i.test(v)) return "https://" + v;
+      if (!v) return "";
+      if (type === "email") return "mailto:" + v.replace(/^mailto:/i, "");
+      if (type === "phone") return "tel:" + v.replace(/[^+0-9]/g, "");
+      if (type === "url" && !/^https?:\/\//i.test(v)) return "https://" + v;
       return v;
     }
     function draw() {
       const data = content();
       $("#wififields").hidden = $("#type").value !== "wifi";
       $("#textwrap").hidden = $("#type").value === "wifi";
-      if (!data) { status(st, "Type something to generate your QR code."); return; }
+      if (!data) {
+        const x = canvas.getContext("2d");
+        x.fillStyle = "#ffffff"; x.fillRect(0, 0, canvas.width, canvas.height);
+        $("#go").disabled = true;
+        status(st, $("#type").value === "wifi" ? "Enter your Wi-Fi name to generate the QR code." : "Type something to generate your QR code.");
+        return;
+      }
       try {
         const qr = qrcode(0, "M"); qr.addData(data); qr.make();
-        const n = qr.getModuleCount(), size = +$("#size").value, cell = size / n;
+        const n = qr.getModuleCount(), quiet = 4, total = n + quiet * 2;
+        const target = +$("#size").value;
+        const cell = Math.max(1, Math.floor(target / total));
+        const size = cell * total;
         canvas.width = size; canvas.height = size;
         const x = canvas.getContext("2d");
         x.fillStyle = $("#bg").value; x.fillRect(0, 0, size, size);
         x.fillStyle = $("#fg").value;
         for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
-          if (qr.isDark(r, c)) x.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+          if (qr.isDark(r, c)) x.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
         $("#go").disabled = false;
-        status(st, "QR code ready — scan it with your phone camera to test, then download.", "ok");
-      } catch (e) { status(st, "That text is too long for one QR code. Shorten it and try again.", "err"); }
+        status(st, "QR code ready — scan it with your phone camera to test, then download the PNG.", "ok");
+      } catch (e) { $("#go").disabled = true; status(st, "That text is too long for one QR code. Shorten it and try again.", "err"); }
     }
     ["type", "text", "ssid", "wpass", "size", "fg", "bg"].forEach(id => {
       $("#" + id).addEventListener("input", draw); $("#" + id).addEventListener("change", draw);
     });
+    const gen = $("#gen"); if (gen) gen.onclick = draw;
     $("#go").onclick = () => canvas.toBlob(b => download(b, "qr-code.png"), "image/png");
     draw();
   }
