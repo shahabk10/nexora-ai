@@ -130,6 +130,22 @@ header .wrap.nav{box-sizing:border-box;width:100%;padding:12px 32px}
 .sbtn-primary{background:#2563eb;color:#fff}
 .sbtn-ghost{background:#eef2ff;color:#1d4ed8;border:1px solid #c7d2fe}
 .sclose{float:right;border:0;background:#eef2ff;color:#1e293b;width:40px;height:40px;border-radius:50%;font-size:1.2rem;cursor:pointer}
+.qwrap{margin-top:22px;border-top:1px solid #e2e8f0;padding-top:18px}
+.qprog{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:10px 0 16px}
+.qbar{height:100%;background:#2563eb;border-radius:99px;transition:width .3s}
+.qstep{font-size:.85rem;font-weight:800;color:#2563eb;text-transform:uppercase;letter-spacing:.04em}
+.qwrap label{display:block;font-weight:800;color:#0b1026;margin:8px 0}
+.qwrap input,.qwrap textarea,.qwrap select{width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:1rem;font-family:inherit}
+.qwrap textarea{min-height:96px;resize:vertical}
+.qchips{display:flex;flex-wrap:wrap;gap:8px}
+.qchip{border:1.5px solid #cbd5e1;background:#fff;border-radius:99px;padding:10px 16px;font-weight:700;cursor:pointer}
+.qchip.sel{background:#2563eb;color:#fff;border-color:#2563eb}
+.qerr{color:#dc2626;font-weight:700;min-height:1.2em;margin-top:8px}
+.qbrief{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px;white-space:pre-wrap;color:#1e293b;line-height:1.6;word-wrap:break-word}
+.qnav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.qnav button{flex:1 1 130px;padding:14px;border-radius:12px;border:0;font-weight:800;cursor:pointer;font-size:1rem}
+.qnext{background:#2563eb;color:#fff}.qback{background:#eef2ff;color:#1d4ed8}
+.qsuccess{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:14px;padding:16px;font-weight:700;line-height:1.6}
 @media(max-width:760px){.sbox{padding:20px 16px}.sbox h3{font-size:1.35rem}}
 </style></head><body>
 <header><div class="wrap nav">
@@ -303,7 +319,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')shut();});})
 <div class="sicon" id="sIcon"></div><h3 id="sTitle"></h3><p id="sDesc"></p>
 <h4>What you get</h4><ul id="sList"></ul>
 <div class="sprice" id="sPrice"></div>
-<div class="sbtns"><a class="sbtn-primary" id="sContact" href="#">Talk to Nexora AI</a><a class="sbtn-ghost" id="sTry" href="#" target="_blank" rel="noopener">Try it here</a></div>
+<div class="sbtns"><button class="sbtn-primary" id="sStart" style="flex:1 1 200px;border:0;cursor:pointer;font-size:1rem;padding:14px 16px;border-radius:12px;font-weight:800">Start your project →</button><a class="sbtn-ghost" id="sTry" href="#" target="_blank" rel="noopener">Try it here</a></div>
+<div class="qwrap" id="qWrap" hidden>
+<div class="qstep" id="qStep"></div><div class="qprog"><div class="qbar" id="qBar"></div></div>
+<div id="qBody"></div><div class="qerr" id="qErr"></div>
+<div class="qnav"><button class="qback" id="qBack" type="button">← Back</button><button class="qnext" id="qNext" type="button">Next →</button></div>
+</div>
 </div></div>
 <script>
 (function(){
@@ -317,20 +338,70 @@ consulting:{icon:"🧭",title:"AI Consulting & Integration",desc:"Honest advice 
 games:{icon:"🎮",title:"Game Development",desc:"Playable web and mobile games that turn visitors into players — and players into customers. Branded games for marketing or full game builds.",list:["Web games that run in the browser","Android APK builds","Branded mini-games for businesses","Township game live as our sample"],price:"Starting from $199 · Custom quoted fixed",try:"town-builder.html",tryLabel:"Play Township here"}
 };
 var modal=document.getElementById('serviceModal'),last=null;
-function open(k){var d=D[k];if(!d)return;last=document.activeElement;
+function open(k){var d=D[k];if(!d)return;last=document.activeElement;curService=d.title;step=0;ans={};document.getElementById('qWrap').hidden=true;var nx=document.getElementById('qNext');nx.style.display='';nx.disabled=false;document.getElementById('qBack').style.display='';
 document.getElementById('sIcon').textContent=d.icon;
 document.getElementById('sTitle').textContent=d.title;
 document.getElementById('sDesc').textContent=d.desc;
 document.getElementById('sList').innerHTML=d.list.map(function(x){return '<li>'+x+'</li>'}).join('');
 document.getElementById('sPrice').textContent=d.price;
-var c=document.getElementById('sContact');
-c.href='mailto:team.nexoraaiofficial@gmail.com?subject='+encodeURIComponent('I want '+d.title+' for my business')+'&body='+encodeURIComponent('Hello Nexora AI,\n\nI am interested in your '+d.title+' service. Please share details and next steps.\n\nMy business: \nMy name: ');
 var t=document.getElementById('sTry');t.href=d.try;t.textContent=d.tryLabel;
 modal.classList.add('open');document.body.style.overflow='hidden';document.getElementById('sClose').focus();}
 function shut(){modal.classList.remove('open');document.body.style.overflow='';if(last)last.focus();}
 document.querySelectorAll('.service-card').forEach(function(card){
 card.addEventListener('click',function(){open(card.dataset.service)});
 card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(card.dataset.service)}});});
+
+var curService='',step=0,ans={};
+var QS=[
+{key:'company',label:'What is your company / business name?',type:'text',ph:'e.g. ABC Restaurant, Dubai'},
+{key:'business',label:'What does your business do?',type:'textarea',ph:'Tell us briefly about your business, customers and city'},
+{key:'need',label:'What do you need from this service?',type:'textarea',ph:'Describe what you want built and the problem it should solve'},
+{key:'budget',label:'What is your budget range?',type:'chips',opts:['Under $79','$79 – $199','$200 – $500','$500+','Not sure yet']},
+{key:'timeline',label:'When do you want it ready?',type:'chips',opts:['As soon as possible','Within 1 week','Within 1 month','Just exploring']},
+{key:'contact',label:'Your name and email / WhatsApp',type:'contact',ph:'Your name',ph2:'Email or WhatsApp number'}
+];
+function esc(x){return String(x||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function briefText(){return 'New project brief — '+curService+'\n\nCompany: '+ans.company+'\nBusiness: '+ans.business+'\nWhat they need: '+ans.need+'\nBudget: '+ans.budget+'\nTimeline: '+ans.timeline+'\nName: '+ans.name+'\nContact: '+ans.contact;}
+function renderQ(){
+ var w=document.getElementById('qWrap');w.hidden=false;
+ var total=QS.length+1;
+ document.getElementById('qStep').textContent=step<QS.length?('Step '+(step+1)+' of '+total):'Your project brief';
+ document.getElementById('qBar').style.width=((step+1)/total*100)+'%';
+ document.getElementById('qErr').textContent='';
+ document.getElementById('qBack').style.visibility=step===0?'hidden':'visible';
+ var nx=document.getElementById('qNext');nx.textContent=step<QS.length?'Next →':'Submit brief ✓';
+ var b=document.getElementById('qBody');
+ if(step>=QS.length){b.innerHTML='<label>Check your brief — this is what Nexora AI receives:</label><div class="qbrief">'+esc(briefText())+'</div>';return;}
+ var q=QS[step],h='<label>'+esc(q.label)+'</label>';
+ if(q.type==='text')h+='<input id="qIn" value="'+esc(ans[q.key]||'')+'" placeholder="'+esc(q.ph)+'">';
+ else if(q.type==='textarea')h+='<textarea id="qIn" placeholder="'+esc(q.ph)+'">'+esc(ans[q.key]||'')+'</textarea>';
+ else if(q.type==='chips')h+='<div class="qchips">'+q.opts.map(function(o){return '<button type="button" class="qchip'+(ans[q.key]===o?' sel':'')+'" data-v="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div>';
+ else if(q.type==='contact')h+='<input id="qName" value="'+esc(ans.name||'')+'" placeholder="'+esc(q.ph)+'" style="margin-bottom:10px"><input id="qIn" value="'+esc(ans.contact||'')+'" placeholder="'+esc(q.ph2)+'">';
+ b.innerHTML=h;
+ b.querySelectorAll('.qchip').forEach(function(c){c.addEventListener('click',function(){ans[q.key]=c.dataset.v;renderQ();});});
+ var inp=document.getElementById('qIn');if(inp)inp.focus();
+}
+function collect(){
+ if(step>=QS.length)return true;
+ var q=QS[step];
+ if(q.type==='contact'){ans.name=(document.getElementById('qName').value||'').trim();ans.contact=(document.getElementById('qIn').value||'').trim();
+   if(ans.name.length<2||ans.contact.length<5)return false;return true;}
+ if(q.type==='chips')return !!ans[q.key];
+ ans[q.key]=(document.getElementById('qIn').value||'').trim();
+ return ans[q.key].length>=2;
+}
+document.getElementById('sStart').addEventListener('click',function(){step=0;renderQ();document.getElementById('qWrap').scrollIntoView({behavior:'smooth',block:'start'});});
+document.getElementById('qBack').addEventListener('click',function(){if(step>0){step--;renderQ();}});
+document.getElementById('qNext').addEventListener('click',async function(){
+ if(step<QS.length){if(!collect()){document.getElementById('qErr').textContent='Please fill this in so we can prepare your brief properly.';return;}step++;renderQ();return;}
+ var nx=document.getElementById('qNext');nx.disabled=true;nx.textContent='Sending…';
+ var brief=briefText(),stored=false;
+ try{var r=await fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({service:curService,company:ans.company,business:ans.business,need:ans.need,budget:ans.budget,timeline:ans.timeline,name:ans.name,contact:ans.contact,brief:brief})});var j=await r.json();stored=!!j.stored;}catch(e){}
+ window.location.href='mailto:team.nexoraaiofficial@gmail.com?subject='+encodeURIComponent('Project brief: '+curService+' — '+ans.company)+'&body='+encodeURIComponent(brief);
+ document.getElementById('qBody').innerHTML='<div class="qsuccess">✅ Thank you, '+esc(ans.name)+'! Your brief is ready'+(stored?' and saved with Nexora AI':'')+'. Your email app should open with the brief filled in — just press Send. We will reply to '+esc(ans.contact)+' with next steps and a fixed price.</div>';
+ document.getElementById('qStep').textContent='Done';document.getElementById('qBar').style.width='100%';
+ nx.style.display='none';document.getElementById('qBack').style.display='none';
+});
 document.getElementById('sClose').addEventListener('click',shut);
 modal.addEventListener('click',function(e){if(e.target===modal)shut()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')shut()});
