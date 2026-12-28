@@ -89,8 +89,8 @@ nav a{color:#dbeafe}nav a:hover{color:#fff}
 
 /* Header logo overflow fix */
 html,body{overflow-x:clip;max-width:100%}
-.hwrap{box-sizing:border-box;width:100%;padding:10px 16px}
+.hwrap{box-sizing:border-box;width:100%;padding:10px 32px}
 .brand{flex:0 1 auto;min-width:0}
 .brand img{width:34px;height:34px;flex:none;object-fit:contain}
 .brand span{white-space:nowrap}
-@media(max-width:640px){.hwrap{padding:10px 14px;flex-wrap:wrap}nav{order:3;width:100%}}
+@media(max-width:640px){.hwrap{padding:10px 28px;flex-wrap:wrap}nav{order:3;width:100%}}
