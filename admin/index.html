@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Nexora AI — Admin Panel</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef3fb;color:#12233f}
+.wrap{max-width:860px;margin:auto;padding:20px}header{background:#0a1f44;color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:22px}.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 10px #0001}
+label{display:block;font-weight:600;margin:12px 0 4px}input,textarea,select{width:100%;padding:11px;border:1px solid #b9c7dd;border-radius:9px;font-size:16px}
+textarea{min-height:110px}button{background:#1463d8;color:#fff;border:0;border-radius:9px;padding:11px 18px;font-size:15px;cursor:pointer;margin:6px 6px 0 0}
+button.grey{background:#5b6b82}button.red{background:#c0392b}button.small{padding:7px 12px;font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:150px}.msg{color:#c0392b;min-height:20px}
+.block{border:1px solid #d7e1f0;border-radius:10px;padding:12px;margin:10px 0}.hidden-tag{color:#c0392b;font-weight:700}
+.check{display:flex;align-items:center;gap:8px}.check input{width:auto}
+</style></head><body>
+<header><h1>Nexora AI — Admin Panel</h1><div>Login karke website par boxes, courses aur announcements add / edit / remove karein.</div></header>
+<div class="wrap">
+<div class="card" id="loginCard">
+<h2>Login</h2><div class="msg" id="loginMsg"></div>
+<label>Username</label><input id="username" autocomplete="username" value="shahab">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button onclick="login()">Login</button>
+</div>
+
+<div id="panel" style="display:none">
+<div class="card"><h2 id="formTitle">Naya box add karein</h2><div class="msg" id="msg"></div>
+<input type="hidden" id="editId">
+<label>Title</label><input id="title" placeholder="Masalan: AI Internship Open">
+<label>Text</label><textarea id="body" placeholder="Website par dikhne wala text likhein"></textarea>
+<div class="row"><div><label>Type</label><select id="type">
+<option value="announcement">Announcement</option><option value="course">Course</option>
+<option value="text">Text section</option><option value="box">Box / card</option></select></div>
+<div><label>Order (chhota number pehle)</label><input id="sort" type="number" value="0"></div></div>
+<label>Link (optional)</label><input id="link" placeholder="https://...">
+<label class="check"><input type="checkbox" id="visible" checked> Website par dikhao (visible)</label>
+<button onclick="save()">Save karein</button>
+<button class="grey" onclick="resetForm()">Clear</button>
+<button class="grey" onclick="logout()">Logout</button>
+</div>
+<div class="card"><h2>Website ke boxes</h2><div id="list">Loading…</div></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,opts={}){const r=await fetch(path,{headers:{'content-type':'application/json'},...opts});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Error '+r.status);return d;}
+async function login(){try{await api('/api/admin/login',{method:'POST',
+ body:JSON.stringify({username:$('username').value,password:$('password').value})});
+ $('loginCard').style.display='none';$('panel').style.display='block';load();}
+ catch(e){$('loginMsg').textContent=e.message;}}
+async function logout(){await api('/api/admin/login',{method:'DELETE'});location.reload();}
+let blocks=[];
+async function load(){try{blocks=(await api('/api/admin/blocks')).blocks;render();}
+ catch(e){$('list').textContent=e.message;}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){$('list').innerHTML=blocks.length?blocks.map((b,i)=>`<div class="block">
+ <b>${esc(b.title)}</b> <small>(${esc(b.type)} · order ${b.sort_order})</small>
+ ${b.visible?'':'<span class="hidden-tag"> — HIDDEN</span>'}<p>${esc(b.body)}</p>
+ ${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener">${esc(b.link)}</a><br>`:''}
+ <button class="small" onclick="edit(${b.id})">Edit</button>
+ <button class="small grey" onclick="move(${i},-1)">↑ Upar</button>
+ <button class="small grey" onclick="move(${i},1)">↓ Neeche</button>
+ <button class="small red" onclick="del(${b.id})">Remove</button></div>`).join('')
+ :'Abhi koi box nahi hai. Upar se pehla add karein.';}
+function payload(){return{title:$('title').value,body:$('body').value,type:$('type').value,
+ sort_order:+$('sort').value||0,link:$('link').value,visible:$('visible').checked};}
+async function save(){try{const id=$('editId').value;
+ await api(id?'/api/admin/blocks/'+id:'/api/admin/blocks',{method:id?'PUT':'POST',body:JSON.stringify(payload())});
+ resetForm();$('msg').style.color='green';$('msg').textContent='Save ho gaya — website par nazar aayega.';load();}
+ catch(e){$('msg').style.color='#c0392b';$('msg').textContent=e.message;}}
+function edit(id){const b=blocks.find(x=>x.id===id);$('editId').value=id;$('title').value=b.title;
+ $('body').value=b.body;$('type').value=b.type;$('sort').value=b.sort_order;$('link').value=b.link||'';
+ $('visible').checked=!!b.visible;$('formTitle').textContent='Box edit karein';scrollTo(0,0);}
+async function del(id){if(!confirm('Ye box website se remove kar dein?'))return;
+ await api('/api/admin/blocks/'+id,{method:'DELETE'});load();}
+async function move(i,dir){const j=i+dir;if(j<0||j>=blocks.length)return;
+ const a=blocks[i],b=blocks[j];const ao=a.sort_order,bo=b.sort_order;
+ a.sort_order=bo===ao?ao-dir:bo;b.sort_order=bo===ao?bo+dir:ao;
+ for(const x of[a,b])await api('/api/admin/blocks/'+x.id,{method:'PUT',body:JSON.stringify({...x,visible:!!x.visible})});
+ load();}
+function resetForm(){$('editId').value='';$('title').value='';$('body').value='';$('link').value='';
+ $('sort').value=0;$('visible').checked=true;$('formTitle').textContent='Naya box add karein';}
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+</script></body></html>

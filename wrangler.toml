@@ -1,0 +1,8 @@
+name = "nexora-ai"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-28"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nexora-cms"
+database_id = "8b7279a6-45e8-45f9-84bd-addb1fe0075a"
