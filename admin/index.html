@@ -11,8 +11,10 @@ button.grey{background:#5b6b82}button.red{background:#c0392b}button.small{paddin
 .row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:150px}.msg{color:#c0392b;min-height:20px}
 .block{border:1px solid #d7e1f0;border-radius:10px;padding:12px;margin:10px 0}.hidden-tag{color:#c0392b;font-weight:700}
 .check{display:flex;align-items:center;gap:8px}.check input{width:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}.tabs button{background:#fff;color:#12233f;border:1px solid #b9c7dd;margin:0}.tabs button.on{background:#1463d8;color:#fff}
+.hint{color:#5b6b82;font-size:14px}.ok{color:green}
 </style></head><body>
-<header><h1>Nexora AI — Admin Panel</h1><div>Login karke website par boxes, courses aur announcements add / edit / remove karein.</div></header>
+<header><h1>Nexora AI — Admin Panel</h1><div>Poori website ka control: homepage, services, pricing, founder, footer aur boxes — sab yahan se badlein.</div></header>
 <div class="wrap">
 <div class="card" id="loginCard">
 <h2>Login</h2><div class="msg" id="loginMsg"></div>
@@ -22,6 +24,9 @@ button.grey{background:#5b6b82}button.red{background:#c0392b}button.small{paddin
 </div>
 
 <div id="panel" style="display:none">
+<div class="tabs" id="tabs"></div>
+<div id="settingsArea"></div>
+<div id="boxesArea" style="display:none">
 <div class="card"><h2 id="formTitle">Naya box add karein</h2><div class="msg" id="msg"></div>
 <input type="hidden" id="editId">
 <label>Title</label><input id="title" placeholder="Masalan: AI Internship Open">
@@ -37,14 +42,14 @@ button.grey{background:#5b6b82}button.red{background:#c0392b}button.small{paddin
 <button class="grey" onclick="logout()">Logout</button>
 </div>
 <div class="card"><h2>Website ke boxes</h2><div id="list">Loading…</div></div>
-</div></div>
+</div></div></div>
 <script>
 const $=id=>document.getElementById(id);
 async function api(path,opts={}){const r=await fetch(path,{headers:{'content-type':'application/json'},...opts});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Error '+r.status);return d;}
 async function login(){try{await api('/api/admin/login',{method:'POST',
  body:JSON.stringify({username:$('username').value,password:$('password').value})});
- $('loginCard').style.display='none';$('panel').style.display='block';load();}
+ $('loginCard').style.display='none';$('panel').style.display='block';buildTabs();loadSettings();load();}
  catch(e){$('loginMsg').textContent=e.message;}}
 async function logout(){await api('/api/admin/login',{method:'DELETE'});location.reload();}
 let blocks=[];
@@ -78,5 +83,81 @@ async function move(i,dir){const j=i+dir;if(j<0||j>=blocks.length)return;
  load();}
 function resetForm(){$('editId').value='';$('title').value='';$('body').value='';$('link').value='';
  $('sort').value=0;$('visible').checked=true;$('formTitle').textContent='Naya box add karein';}
+
+const SECTIONS=[
+{id:'home',label:'🏠 Homepage',fields:[
+ ['hero_badge','Upar wala chhota badge','● AI systems for growing businesses'],
+ ['hero_title','Bari heading (pehla hissa)','We build AI that works'],
+ ['hero_title_grad','Bari heading (rang wala hissa)','while you sleep.'],
+ ['hero_subtitle','Heading ke neeche text','Chatbots that answer customers in seconds, automation that removes busywork, and websites that sell — built, launched and supported by Nexora AI.','area'],
+ ['hero_cta_text','Pehla button text','▶ Try live projects'],['hero_cta_link','Pehla button link','#portfolio'],
+ ['hero_cta2_text','Dusra button text','See pricing'],['hero_cta2_link','Dusra button link','#pricing'],
+ ['nav_cta_text','Upar menu button','Start a project']]},
+{id:'services',label:'🛠 Services',fields:[
+ ['services_heading','Services heading','Everything your business needs from AI'],
+ ['services_sub','Services ke neeche text','One team for the full journey — from your first chatbot to a complete AI system working across your business.','area'],
+ ['service1_title','Service 1 naam','AI Chatbots'],['service1_desc','Service 1 tafseel','Website and WhatsApp chatbots that answer customers instantly, day and night, in your brand\'s voice.','area'],
+ ['service2_title','Service 2 naam','AI Automation & Agents'],['service2_desc','Service 2 tafseel','Agents that book appointments, follow up leads, process orders and remove repetitive work from your team.','area'],
+ ['service3_title','Service 3 naam','AI Video & Content'],['service3_desc','Service 3 tafseel','Scroll-stopping product videos, reels and content systems that keep your brand visible every day.','area'],
+ ['service4_title','Service 4 naam','AI-Powered Websites'],['service4_desc','Service 4 tafseel','Fast, beautiful websites with AI built in — smart search, instant answers and lead capture that converts.','area'],
+ ['service5_title','Service 5 naam','Document AI (RAG)'],['service5_desc','Service 5 tafseel','Ask questions across your PDFs, manuals and reports — answers with sources, in seconds.','area'],
+ ['service6_title','Service 6 naam','AI Consulting & Integration'],['service6_desc','Service 6 tafseel','Honest advice on where AI pays off first, then clean integration with the tools you already use.','area'],
+ ['service7_title','Service 7 naam','Game Development'],['service7_desc','Service 7 tafseel','Playable web and mobile games that turn visitors into players — and players into customers.','area']]},
+{id:'pricing',label:'💰 Pricing',fields:[
+ ['pricing_heading','Pricing heading','Start small. Grow when it pays.'],
+ ['pricing_sub','Pricing ke neeche text','Clear packages, no surprises. Every package includes setup, training on your business and launch support.','area'],
+ ['pkg1_name','Package 1 naam','Starter'],['pkg1_price','Package 1 price','$79'],
+ ['pkg1_features','Package 1 features (har line ek feature)','AI chatbot for your website\nTrained on your business\nLaunch support included','area'],
+ ['pkg2_name','Package 2 naam','Growth'],['pkg2_price','Package 2 price','$199'],
+ ['pkg2_features','Package 2 features (har line ek feature)','Chatbot + automation\nLead capture & follow-ups\nPriority support','area'],
+ ['pkg3_name','Package 3 naam','Custom'],['pkg3_price','Package 3 price','Custom'],
+ ['pkg3_features','Package 3 features (har line ek feature)','Full AI systems & agents\nDocument AI, games, integrations\nBuilt around your workflow','area']]},
+{id:'founder',label:'👤 Founder',fields:[
+ ['founder_heading','Founder section heading','Built by an AI engineer, for real businesses'],
+ ['founder_name','Naam','Shahab Ullah Khattak'],
+ ['founder_title','Title','Founder, Nexora AI · AI Engineer, Islamabad'],
+ ['founder_bio','Bio / taaruf','BS Computer Science – Artificial Intelligence. Builder of computer-vision, RAG and agent systems — including a camouflaged-animal detection model (F1 0.750) and 19 public repositories. Nexora AI exists for one reason: give growing businesses the same AI power big companies use, at a price that makes sense.','area']]},
+{id:'footer',label:'📩 Contact / Footer',fields:[
+ ['tools_heading','Free Tools heading','Free tools for everyone'],
+ ['tools_sub','Free Tools text / announcement','13 professional tools — PDF, image, QR, invoice and writing — free and unlimited, right in your browser. No sign-up, no trial.','area'],
+ ['band_heading','Neeche wali bari heading','Your customers are asking questions right now.'],
+ ['band_text','Us ke neeche text','Give them instant answers — even at 2 a.m. Tell us your goal and we will reply with a plan and fixed price.','area'],
+ ['band_cta_text','Neeche wala button','Start your project →'],
+ ['contact_email','Contact email','team.nexoraaiofficial@gmail.com'],
+ ['footer_text','Footer copyright text','© 2026 Nexora AI · All rights reserved']]},
+{id:'boxes',label:'📦 Boxes / Courses',fields:[]}];
+let settings={},curTab='home';
+function buildTabs(){$('tabs').innerHTML=SECTIONS.map(s=>
+ `<button class="${s.id===curTab?'on':''}" onclick="showTab('${s.id}')">${s.label}</button>`).join('')+
+ `<button class="grey" onclick="logout()">Logout</button>`;}
+function showTab(id){curTab=id;buildTabs();
+ $('boxesArea').style.display=id==='boxes'?'block':'none';
+ $('settingsArea').style.display=id==='boxes'?'none':'block';
+ if(id!=='boxes')renderSection();}
+async function loadSettings(){try{settings=(await api('/api/admin/settings')).settings||{};}
+ catch(e){settings={};} renderSection();}
+function renderSection(){const s=SECTIONS.find(x=>x.id===curTab);if(!s||!s.fields.length)return;
+ $('settingsArea').innerHTML=`<div class="card"><h2>${s.label}</h2>
+ <p class="hint">Jo badalna hai woh likh kar Save karein. Khana khali chhorne se asal (original) text wapas aa jayega.</p>
+ <div class="msg" id="sMsg"></div>`+s.fields.map(f=>{
+  const v=settings[f[0]]??f[2];
+  return `<label>${f[1]}</label>`+(f[3]==='area'
+   ?`<textarea id="f_${f[0]}" style="min-height:70px">${esc(v)}</textarea>`
+   :`<input id="f_${f[0]}" value="${esc(v)}">`);}).join('')+
+ `<button onclick="saveSection()">💾 Save karein</button>
+  <button class="grey" onclick="resetSection()">↩ Asal text wapas (reset)</button></div>`;}
+async function saveSection(){const s=SECTIONS.find(x=>x.id===curTab);const out={};
+ for(const f of s.fields){const v=$('f_'+f[0]).value.trim();
+  out[f[0]]=(v===f[2])?'':v;}
+ try{settings=(await api('/api/admin/settings',{method:'PUT',body:JSON.stringify({settings:out})})).settings;
+  $('sMsg').className='msg ok';$('sMsg').textContent='Save ho gaya — website refresh karke dekhein.';}
+ catch(e){$('sMsg').className='msg';$('sMsg').textContent=e.message;}}
+async function resetSection(){if(!confirm('Is section ka asal text wapas kar dein?'))return;
+ const s=SECTIONS.find(x=>x.id===curTab);
+ try{settings=(await api('/api/admin/settings',{method:'DELETE',
+  body:JSON.stringify({keys:s.fields.map(f=>f[0])})})).settings;renderSection();
+  $('sMsg').className='msg ok';$('sMsg').textContent='Asal text wapas ho gaya.';}
+ catch(e){$('sMsg').textContent=e.message;}}
+
 $('password').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
 </script></body></html>
