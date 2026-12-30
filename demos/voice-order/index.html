@@ -317,6 +317,46 @@ button:active{transform:scale(.965)}
 .email-btn:active{transform:scale(.97)}
 #registerCard{border-top:6px solid #0b7a6b}
 #registerCard .shop-grid{margin-top:12px}
+
+/* ===== App pages redesign 2026-12-30: home tiles, one section per page ===== */
+.topnav{display:none!important}
+.pagebar{position:sticky;top:8px;z-index:60;display:none;align-items:center;gap:12px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border:1.5px solid #d9e8e2;border-radius:18px;padding:10px 12px;margin:12px 0;box-shadow:0 10px 26px rgba(6,71,63,.14)}
+.pagebar.show{display:flex}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:#06473f;color:#fff;border:0;border-radius:999px;padding:11px 18px;font-size:16px;font-weight:800;cursor:pointer;min-height:48px}
+.back-btn:active{transform:scale(.96)}
+.pagebar-title{font-size:20px;font-weight:900;color:#06473f}
+.pagebar-save{margin-left:auto;background:#f5a623;color:#3d2a00;border:0;border-radius:999px;padding:11px 18px;font-size:15px;font-weight:850;cursor:pointer;min-height:48px}
+.app-home{margin:16px 0 6px}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{border:0;border-radius:24px;padding:22px 16px 18px;text-align:left;color:#fff;cursor:pointer;min-height:158px;display:flex;flex-direction:column;gap:6px;box-shadow:0 14px 30px rgba(6,71,63,.20);transition:transform .15s}
+.tile:active{transform:scale(.965)}
+.tile .ic{font-size:42px;line-height:1}
+.tile b{font-size:21px;line-height:1.15}
+.tile small{font-size:13.5px;opacity:.92;line-height:1.35;font-weight:600}
+.tile.wide{grid-column:1/-1;min-height:132px}
+.t-bill{background:linear-gradient(135deg,#0b7a6b,#06473f)}
+.t-khata{background:linear-gradient(135deg,#c2185b,#7b1039)}
+.t-rates{background:linear-gradient(135deg,#3949ab,#1a237e)}
+.t-add{background:linear-gradient(135deg,#ef6c00,#bf360c)}
+.t-printer{background:linear-gradient(135deg,#0277bd,#014a73)}
+.home-note{text-align:center;color:#47635c;font-weight:650;font-size:14px;margin:14px 4px 2px}
+body[data-page]:not([data-page="home"]) .hero,body[data-page]:not([data-page="home"]) .app-home,body[data-page]:not([data-page="home"]) #registerCard,body[data-page]:not([data-page="home"]) .qr-welcome{display:none!important}
+body[data-page="home"] #shopCard,body[data-page="home"] #orderCard,body[data-page="home"] #billCard,body[data-page="home"] #rateCard,body[data-page="home"] #khataCard,body[data-page="home"] #printerCard,body[data-page="home"] #addCard{display:none!important}
+body[data-page="bill"] #rateCard,body[data-page="bill"] #khataCard,body[data-page="bill"] #printerCard,body[data-page="bill"] #addCard{display:none!important}
+body[data-page="khata"] #shopCard,body[data-page="khata"] #orderCard,body[data-page="khata"] #billCard,body[data-page="khata"] #rateCard,body[data-page="khata"] #printerCard,body[data-page="khata"] #addCard{display:none!important}
+body[data-page="rates"] #shopCard,body[data-page="rates"] #orderCard,body[data-page="rates"] #billCard,body[data-page="rates"] #khataCard,body[data-page="rates"] #printerCard,body[data-page="rates"] #addCard{display:none!important}
+body[data-page="add"] #shopCard,body[data-page="add"] #orderCard,body[data-page="add"] #billCard,body[data-page="add"] #rateCard,body[data-page="add"] #khataCard,body[data-page="add"] #printerCard{display:none!important}
+body[data-page="printer"] #shopCard,body[data-page="printer"] #orderCard,body[data-page="printer"] #billCard,body[data-page="printer"] #rateCard,body[data-page="printer"] #khataCard,body[data-page="printer"] #addCard{display:none!important}
+#addCard{border-top:6px solid #ef6c00}
+.save-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-save{background:#0b7a6b;color:#fff;border:0;border-radius:14px;padding:14px 20px;font-size:16px;font-weight:850;cursor:pointer;min-height:52px}
+.btn-save:active{transform:scale(.97)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#06473f;color:#fff;padding:14px 22px;border-radius:999px;font-weight:800;font-size:15.5px;box-shadow:0 14px 34px rgba(0,0,0,.3);z-index:200;transition:transform .3s;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.manual-khata{background:#fff0f5;border:1.5px dashed #c2185b;border-radius:16px;padding:14px;margin-top:16px}
+.manual-khata b{color:#7b1039}
+@media print{#billCard{display:block!important}.pagebar,.app-home{display:none!important}}
+@media(max-width:420px){.tile{min-height:146px;padding:18px 14px}.tile b{font-size:19px}.tile .ic{font-size:36px}}
 </style></head><body>
 <div class="wrap">
 <header class="no-print"><img src="../../assets/logo.png" alt="Nexora AI"><div class="brand">Nexora <span>AI</span></div><a href="../../">nexoraai.team</a></header>
@@ -327,6 +367,18 @@ button:active{transform:scale(.965)}
 <p class="sub">Speak or type your shop order — bill, total and receipt, ready in seconds.</p>
 <div class="hero-chips"><span>Voice Order</span><span>440 Brand Rates</span><span>Udhaar Khata</span><span>Thermal Receipt</span><span>5 Languages</span></div>
 <div class="apk-row"><a class="apk-btn" href="VoiceOrderAssistant.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Android App Download (APK)</a><span class="apk-note">Works offline on phone &amp; Android POS.</span><a class="email-btn" href="mailto:team.nexoraaiofficial@gmail.com?subject=Voice%20Order%20Assistant%20-%20madad%20chahiye">Email par message karein</a></div>
+</section>
+
+<div class="pagebar no-print" id="pageBar"><button type="button" class="back-btn" id="backBtn">← Back</button><span class="pagebar-title" id="pageTitle"></span><button type="button" class="pagebar-save" id="pageSaveBtn">💾 Save</button></div>
+<section class="app-home no-print" id="appHome" aria-label="Home">
+<div class="home-grid">
+<button type="button" class="tile t-bill wide" data-page-go="bill"><span class="ic">🧾</span><b>New Bill / Order</b><small>Bolein ya likhein — bill, total aur receipt tayyar</small></button>
+<button type="button" class="tile t-khata" data-page-go="khata"><span class="ic">📒</span><b>Udhaar Khata</b><small id="khataTileSub">Customer ka hisaab</small></button>
+<button type="button" class="tile t-rates" data-page-go="rates"><span class="ic">🏷️</span><b>Rate List</b><small>440 brands ke rates — badlein, save ho jayega</small></button>
+<button type="button" class="tile t-add" data-page-go="add"><span class="ic">➕</span><b>Add Item</b><small>Apna item / brand shamil karein</small></button>
+<button type="button" class="tile t-printer" data-page-go="printer"><span class="ic">🖨️</span><b>Printer</b><small>Bluetooth / thermal receipt print</small></button>
+</div>
+<p class="home-note">Har cheez isi phone mein save hoti hai — rates, khata aur bill dobara kholne par bhi milenge.</p>
 </section>
 <div class="qr-welcome no-print" id="qrWelcome" hidden><b>Welcome!</b> Aap ne QR scan kiya hai — neeche order bol kar bill banayein, ya Android app download kar lein. Madad chahiye to <a href="mailto:team.nexoraaiofficial@gmail.com?subject=Voice%20Order%20Assistant%20-%20madad%20chahiye">email karein</a>.</div>
 <div class="today-line no-print" id="todayLine"></div><div class="card no-print" id="shopCard">
@@ -1229,7 +1281,7 @@ document.addEventListener("DOMContentLoaded", init);
     openCustomer = key;
     $("khataName").value = "";
     renderKhata();
-    $("khataCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    if(window.__showPage)window.__showPage("khata");
     alert(fmt(total) + " saved to " + name + "'s khata. Balance: " + fmt(balance(khata[key])));
   }
 
@@ -1444,4 +1496,145 @@ if(rb)rb.addEventListener('click',function(){
 })();
 </script>
 <script data-goatcounter="https://nexoraailabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<script>
+/* App pages router + save/edit (2026-12-30 feedback redesign) */
+(function(){
+"use strict";
+var TITLES={bill:"🧾 New Bill",khata:"📒 Udhaar Khata",rates:"🏷️ Rate List",add:"➕ Add Item",printer:"🖨️ Printer"};
+function $(id){return document.getElementById(id)}
+function toast(msg){var t=$("saveToast");if(!t){t=document.createElement("div");t.id="saveToast";t.className="toast no-print";document.body.appendChild(t)}t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
+window.__toast=toast;
+/* Build Add Item card by moving add-item block out of Rate List */
+function buildAddCard(){
+ if($("addCard"))return;
+ var card=document.createElement("div");card.className="card no-print";card.id="addCard";
+ card.innerHTML='<label>Add Item / Brand</label><p class="hint">Apna item ya brand likhein, rate dein — save ho jayega aur order mein bhi chalega. Baad mein Rate List se rate badal sakte hain.</p>';
+ var grid=document.querySelector(".additem-grid");
+ var anchor=grid?grid.previousElementSibling:null;
+ var row=grid?grid.nextElementSibling:null;
+ var custom=$("customList");
+ var rateCard=$("rateCard");
+ rateCard.parentNode.insertBefore(card,rateCard.nextSibling);
+ [anchor,grid,row,custom].forEach(function(el){if(el)card.appendChild(el)});
+ var hint=document.createElement("p");hint.className="hint";hint.textContent="Save kiye hue items neeche hain — Remove se hata sakte hain, rate Rate List page se edit hota hai.";
+ card.appendChild(hint);
+}
+/* Manual khata entry + edit helpers */
+function loadKhata(){try{return JSON.parse(localStorage.getItem("nexoraVoiceKhata"))||{}}catch(e){return{}}}
+function saveKhata(k){try{localStorage.setItem("nexoraVoiceKhata",JSON.stringify(k))}catch(e){}}
+function refreshKhata(){var s=$("khataSearch");if(s)s.dispatchEvent(new Event("input",{bubbles:true}));updateHome()}
+function buildManualKhata(){
+ var kc=$("khataCard");if(!kc||$("manualKhata"))return;
+ var d=document.createElement("div");d.className="manual-khata";d.id="manualKhata";
+ d.innerHTML='<b>Naya udhaar likhein (baghair bill ke bhi)</b><div class="row" style="margin-top:10px"><input id="manualName" class="khata-input" type="text" placeholder="Customer name" style="flex:1;min-width:150px"><input id="manualAmt" class="khata-input" type="number" min="0" placeholder="Amount (Rs)" style="width:140px"><button type="button" class="btn-save" id="manualSaveBtn">💾 Save Udhaar</button></div>';
+ kc.appendChild(d);
+ $("manualSaveBtn").addEventListener("click",function(){
+   var name=$("manualName").value.trim(),amt=parseFloat($("manualAmt").value)||0;
+   if(!name||!(amt>0)){alert("Customer name aur amount likhein.");return}
+   var k=loadKhata(),key=name.toLowerCase();
+   if(!k[key])k[key]={name:name,entries:[]};
+   k[key].entries.push({id:Date.now()+"",date:new Date().toISOString(),type:"udhaar",amount:Math.round(amt),items:[]});
+   saveKhata(k);$("manualName").value="";$("manualAmt").value="";refreshKhata();
+   toast("✅ "+name+" ka udhaar save ho gaya");
+ });
+}
+/* Edit saved khata entries / rename customer (observer adds Edit buttons) */
+function enhanceKhata(){
+ var detail=$("khataDetail");if(!detail)return;
+ detail.querySelectorAll("[data-del-entry]").forEach(function(b){
+   if(b.parentNode.querySelector(".edit-entry"))return;
+   var eb=document.createElement("button");eb.type="button";eb.className="remove edit-entry";eb.textContent="Edit";
+   eb.style.marginRight="6px";
+   eb.addEventListener("click",function(){
+     var k=loadKhata(),found=null;
+     Object.keys(k).forEach(function(key){k[key].entries.forEach(function(e){if(e.id===b.dataset.delEntry)found={key:key,e:e}})});
+     if(!found)return;
+     var v=prompt("Naya amount (Rs):",found.e.amount);
+     if(v===null)return;var amt=parseFloat(v)||0;
+     if(!(amt>0)){alert("Sahi amount likhein.");return}
+     found.e.amount=Math.round(amt);saveKhata(k);refreshKhata();toast("✅ Entry edit aur save ho gayi");
+   });
+   b.parentNode.insertBefore(eb,b);
+ });
+ var head=detail.querySelector(".khata-head b");
+ if(head&&!detail.querySelector(".rename-cust")){
+   var rb=document.createElement("button");rb.type="button";rb.className="remove rename-cust";rb.textContent="✏️ Name Edit";
+   rb.addEventListener("click",function(){
+     var old=head.textContent,k=loadKhata(),key=old.toLowerCase();
+     if(!k[key])return;
+     var v=prompt("Customer ka naya naam:",old);if(!v||!v.trim())return;
+     var nk=v.trim().toLowerCase();
+     if(nk!==key&&k[nk]){alert("Is naam ka khata pehle se hai.");return}
+     k[nk]={name:v.trim(),entries:k[key].entries};delete k[key];
+     saveKhata(k);refreshKhata();toast("✅ Naam save ho gaya — list se dobara kholein");
+   });
+   head.parentNode.appendChild(rb);
+ }
+}
+/* Save buttons on every page */
+function addSaveRows(){
+ function row(cardId,btnId,label,fn){
+   var c=$(cardId);if(!c||$(btnId))return;
+   var d=document.createElement("div");d.className="save-row no-print";
+   var b=document.createElement("button");b.type="button";b.className="btn-save";b.id=btnId;b.textContent=label;
+   b.addEventListener("click",fn);d.appendChild(b);c.appendChild(d);
+ }
+ row("shopCard","saveShopBtn","💾 Save Shop Details",function(){
+   try{localStorage.setItem("nexoraVoiceShop",$("shopName").value);localStorage.setItem("nexoraVoiceOwner",$("ownerName").value)}catch(e){}
+   $("shopName").dispatchEvent(new Event("input",{bubbles:true}));toast("✅ Shop details save ho gayi");
+ });
+ row("orderCard","saveDraftBtn","💾 Save Order Draft",function(){saveDraft();toast("✅ Order draft save ho gaya — wapas aane par yahin milega")});
+ row("rateCard","saveRatesBtn","💾 Save Rates",function(){
+   var pl=$("priceList");if(pl)pl.dispatchEvent(new Event("input",{bubbles:true}));
+   toast("✅ Rates save ho gaye");
+ });
+ row("printerCard","savePrinterBtn","💾 Save Printer Setting",function(){toast("✅ Printer setting save hai — receipt width yaad rakhi jati hai")});
+}
+function saveDraft(){try{localStorage.setItem("nexoraVoiceDraft",$("orderText").value)}catch(e){}}
+function restoreDraft(){
+ var t=$("orderText");if(!t)return;
+ try{var d=localStorage.getItem("nexoraVoiceDraft");if(d&&!t.value)t.value=d}catch(e){}
+ t.addEventListener("input",saveDraft);
+}
+function updateHome(){
+ var k=loadKhata(),names=Object.keys(k),due=0;
+ names.forEach(function(n){var bal=k[n].entries.reduce(function(s,e){return s+(e.type==="payment"?-e.amount:e.amount)},0);if(bal>0)due+=bal});
+ var sub=$("khataTileSub");
+ if(sub)sub.textContent=names.length?names.length+" customer · Rs "+due.toLocaleString("en-PK")+" udhaar baaki":"Customer ka hisaab";
+}
+function showPage(page,push){
+ if(!TITLES[page])page="home";
+ document.body.dataset.page=page;
+ var bar=$("pageBar");
+ if(page==="home"){bar.classList.remove("show");updateHome()}
+ else{bar.classList.add("show");$("pageTitle").textContent=TITLES[page]}
+ if(page==="rates"){var rb=$("rateBody");if(rb&&rb.hidden){var rt=$("rateToggle");if(rt)rt.click()}}
+ window.scrollTo(0,0);
+ if(push!==false){try{history.pushState({page:page},"","#/"+page)}catch(e){}}
+}
+window.__showPage=showPage;
+document.addEventListener("DOMContentLoaded",function(){
+ buildAddCard();buildManualKhata();addSaveRows();restoreDraft();
+ document.querySelectorAll("[data-page-go]").forEach(function(b){b.addEventListener("click",function(){showPage(b.dataset.pageGo)})});
+ $("backBtn").addEventListener("click",function(){showPage("home")});
+ $("pageSaveBtn").addEventListener("click",function(){
+   var page=document.body.dataset.page;
+   var map={bill:"saveDraftBtn",rates:"saveRatesBtn",printer:"savePrinterBtn"};
+   if(page==="khata"){toast("✅ Khata save hai — har entry isi phone mein mehfooz hai");return}
+   if(page==="add"){toast("✅ Item Add dabane se save ho jata hai");return}
+   var b=map[page]&&$(map[page]);if(b)b.click();else toast("✅ Save ho gaya");
+ });
+ var rj=$("rateJumpBtn");
+ if(rj)rj.addEventListener("click",function(){setTimeout(function(){showPage("rates")},50)});
+ var ks=$("khataSaveBtn");
+ if(ks)ks.addEventListener("click",function(){setTimeout(function(){showPage("khata")},300)});
+ var detail=$("khataDetail");
+ if(detail)new MutationObserver(enhanceKhata).observe(detail,{childList:true,subtree:true});
+ enhanceKhata();
+ window.addEventListener("popstate",function(){showPage((location.hash||"").replace("#/","")||"home",false)});
+ showPage((location.hash||"").replace("#/","")||"home",false);
+});
+})();
+</script>
 </body></html>
