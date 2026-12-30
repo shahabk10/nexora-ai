@@ -104,6 +104,34 @@ footer a{color:var(--teal-dark);font-weight:650;text-decoration:none}
   .total{color:#000}
   .bill-foot{color:#555}
 }
+
+/* Shopkeeper features: khata, add item, thermal receipt, printer */
+.today-line{color:var(--muted);font-weight:700;font-size:13.5px;margin:-6px 2px 14px}
+.khata-input,.additem-grid input,.additem-grid select{padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:#fbfdfc;color:var(--ink)}
+.khata-input:focus,.additem-grid input:focus,.additem-grid select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.additem-grid{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:640px){.additem-grid{grid-template-columns:1fr 1fr}}
+.khata-row{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fbfdfc;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:8px;font-size:15.5px;color:var(--ink);text-align:left}
+.khata-row:hover{border-color:var(--teal)}
+.due{color:#b45309}.clear{color:#15803d}
+.khata-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1.5px dashed var(--line);font-size:16.5px}
+.khata-entry{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid #eef3f1;font-size:14.5px}
+.khata-entry small{color:var(--faint)}
+.khata-amt{text-align:right;font-weight:750;white-space:nowrap}
+.printer-ok{color:#15803d;font-weight:700}.printer-off{color:var(--muted)}
+.steps{color:var(--muted);font-size:14px;line-height:1.75;margin:10px 0 0 18px}
+#receipt{display:none}
+@media print{
+  body.thermal .wrap{display:none!important}
+  body.thermal #receipt{display:block;font-family:'Courier New',monospace;font-size:12.5px;color:#000;line-height:1.45;margin:0 auto}
+  #receipt .r-shop{text-align:center;font-size:17px;font-weight:800}
+  #receipt .r-center{text-align:center}
+  #receipt .r-small{font-size:10px}
+  #receipt .r-line{border-top:1px dashed #000;margin:6px 0}
+  #receipt .r-item{display:flex;justify-content:space-between;font-weight:700}
+  #receipt .r-sub{font-size:11px;color:#333}
+  #receipt .r-total{display:flex;justify-content:space-between;font-size:15px;font-weight:800}
+}
 </style></head><body>
 <div class="wrap">
 <header class="no-print"><img src="../../assets/logo.png" alt="Nexora AI"><div class="brand">Nexora <span>AI</span></div><a href="../../">nexoraai.team</a></header>
@@ -112,7 +140,7 @@ footer a{color:var(--teal-dark);font-weight:650;text-decoration:none}
 <h1>Voice <span class="hl">Order Assistant</span></h1>
 <p class="sub">Dukaan ka order bol kar ya likh kar dein — English, Urdu, Pashto, Sindhi ya Saraiki mein. Trained ML model saaf list, total hisaab, print bill aur WhatsApp invoice bana deta hai.</p>
 <div class="hero-chips"><span>Kiryana orders</span><span>Print bill</span><span>WhatsApp invoice</span><span>Trained ML model</span></div>
-</section><div class="card no-print">
+</section><div class="today-line no-print" id="todayLine"></div><div class="card no-print">
 <label data-i18n="shopTitle"> Apni dukaan ki tafseel</label>
 <div class="shop-grid">
 <div><small data-i18n="shopNameLabel">Dukaan ka naam</small><input id="shopName" type="text" placeholder="Misal: Al-Madina Kiryana Store" autocomplete="organization"></div>
@@ -144,19 +172,60 @@ footer a{color:var(--teal-dark);font-weight:650;text-decoration:none}
 <div class="bill-foot">Powered by Nexora AI — Built by Shahab Ullah Khattak · nexoraai.team</div>
 <div class="row no-print">
 <button type="button" class="btn-wa" id="waBtn" data-i18n="wa"> WhatsApp par bhejein</button>
-<button type="button" class="btn-print" id="printBtn" data-i18n="print"> Bill print / PDF</button>
+<button type="button" class="btn-print" id="printBtn" data-i18n="print"> Bill print / PDF (A4)</button>
+</div>
+<div class="row no-print">
+<button type="button" class="btn-print" id="receipt58Btn">Receipt Print 58mm (POS)</button>
+<button type="button" class="btn-print" id="receipt80Btn">Receipt Print 80mm (POS)</button>
+</div>
+<div class="row no-print">
+<input id="khataName" class="khata-input" type="text" placeholder="Customer ka naam (udhaar ke liye)" style="flex:1;min-width:180px">
+<button type="button" class="btn-sample" id="khataSaveBtn">Khata mein likhen (udhaar)</button>
 </div>
 </div><div class="card no-print">
 <details>
 <summary data-i18n="ratesTitle"> Rate list — dukaan daar apne rate badal sakta hai (PKR)</summary>
 <p class="hint">Ye takhmini rate hain. Apni dukaan ke rate likh dein, total khud badal jayega.</p>
 <div class="prices" id="priceList"></div>
+<p class="hint" style="margin-top:14px"><b>Apni item jodein:</b> jo cheez list mein nahi hai, yahan naam, rate aur unit likh kar jod dein. Woh isi phone mein save ho jayegi aur order bolne/likhne par list mein aayegi.</p>
+<div class="additem-grid">
+<input id="newItemName" type="text" placeholder="Item ka naam (misal: Rooh Afza)">
+<input id="newItemUrdu" type="text" placeholder="Urdu naam (اختیاری)">
+<input id="newItemPrice" type="number" min="0" placeholder="Rate Rs">
+<select id="newItemUnit"><option value="kg">kg</option><option value="liter">liter</option><option value="packet">packet</option><option value="piece">piece</option><option value="bottle">bottle</option><option value="darjan">darjan</option></select>
+</div>
+<div class="row"><button type="button" class="btn-main" id="addItemBtn">Item jodein</button>
+<button type="button" class="btn-ghost" id="resetPricesBtn">Rate asal (default) par wapas karein</button></div>
+<div id="customList" style="margin-top:10px"></div>
+<p class="hint">Rate jo aap badlein ge woh isi phone mein save rahen ge, agli dafa kholne par wohi rate aayein ge.</p>
 </details>
+</div>
+<div class="card no-print" id="printerCard">
+<label>Printer Connect — receipt printer jodein</label>
+<p class="hint" id="printerStatus">Status: abhi koi Bluetooth printer connect nahi hai.</p>
+<div class="row">
+<button type="button" class="btn-mic" id="btConnectBtn">Bluetooth Printer Connect</button>
+<button type="button" class="btn-main" id="btPrintBtn">Bluetooth Printer par Receipt</button>
+<button type="button" class="btn-print" id="sysPrintBtn">Receipt Print (System Printer)</button>
+</div>
+<ol class="steps">
+<li><b>Mobile + Bluetooth thermal printer:</b> printer ON karein, phone ki Settings &gt; Bluetooth mein printer pair karein, phir yahan "Bluetooth Printer Connect" dabakar list se printer chunein. Status mein Connected likha aayega, phir "Bluetooth Printer par Receipt" dabayein.</li>
+<li><b>Mobile par aam printer:</b> printer ko WiFi/Bluetooth se phone se jodein, phir "Receipt Print 58mm/80mm" dabayein aur print wali screen mein apna printer chunein.</li>
+<li><b>Laptop + USB/WiFi POS printer:</b> printer cable/WiFi se laptop se jodein, Windows/Mac mein printer add karein, phir Receipt Print dabakar wohi printer chunein. Chhoti patli receipt niklegi, bara A4 page nahi.</li>
+<li>Agar Bluetooth direct connect na ho to pareshan na hon — System Printer wala tareeqa har printer par chalta hai.</li>
+</ol>
+</div>
+<div class="card no-print" id="khataCard">
+<label>Udhaar Khata — customer ka hisaab</label>
+<p class="hint">Bill bana kar upar customer ka naam likh kar "Khata mein likhen" dabayein, raqam us ke khate mein chali jayegi. Naam search karke khata kholen, adaigi likhen, baqaya khud kam ho jayega. Ye hisaab isi phone/browser mein save rehta hai, kahin upload nahi hota.</p>
+<input id="khataSearch" class="khata-input" type="search" placeholder="Customer ka naam search karein…" style="width:100%;margin-top:12px">
+<div id="khataList"></div>
+<div id="khataDetail"></div>
 </div>
 <footer class="no-print">Built by <b>Shahab Ullah Khattak</b>, Founder of Nexora AI, 2026<br><span class="np">Free demo by Nexora AI — aisi automation apni dukaan ke liye: <a href="../../">nexoraai.team</a></span></footer>
 </div><script>window.MODEL_URL="model.json";</script>
 <script>
-const CATALOG=[{"name": "Cheeni (Sugar)", "urdu": "چینی", "unit": "kg", "price_pkr": 175, "aliases": ["cheeni", "chini", "sugar", "چینی", "شکر", "shakkar"]}, {"name": "Atta (Flour)", "urdu": "آٹا", "unit": "kg", "price_pkr": 115, "aliases": ["atta", "aata", "flour", "آٹا"]}, {"name": "Chawal (Rice)", "urdu": "چاول", "unit": "kg", "price_pkr": 320, "aliases": ["chawal", "rice", "چاول", "chaval"]}, {"name": "Chai Patti (Tea)", "urdu": "چائے پتی", "unit": "packet", "price_pkr": 480, "aliases": ["chai patti", "chai", "tea leaves", "tea", "چائے پتی", "چائے", "patti", "pati", "پتی", "chay patti", "chae patti", "chay", "chae"]}, {"name": "Doodh (Milk)", "urdu": "دودھ", "unit": "liter", "price_pkr": 220, "aliases": ["doodh", "milk", "دودھ"]}, {"name": "Anday (Eggs)", "urdu": "انڈے", "unit": "darjan", "price_pkr": 360, "aliases": ["anday", "anda", "eggs", "egg", "انڈے", "انڈا", "ande"]}, {"name": "Ghee", "urdu": "گھی", "unit": "kg", "price_pkr": 620, "aliases": ["ghee", "گھی", "ghi"]}, {"name": "Tail (Cooking Oil)", "urdu": "تیل", "unit": "liter", "price_pkr": 560, "aliases": ["tail", "cooking oil", "oil", "تیل", "tel"]}, {"name": "Daal Chana", "urdu": "دال چنا", "unit": "kg", "price_pkr": 300, "aliases": ["daal chana", "dal chana", "chana daal", "دال چنا", "daal", "dal", "دال", "chana", "چنا"]}, {"name": "Daal Masoor", "urdu": "دال مسور", "unit": "kg", "price_pkr": 340, "aliases": ["daal masoor", "dal masoor", "masoor", "دال مسور", "مسور"]}, {"name": "Daal Moong", "urdu": "دال مونگ", "unit": "kg", "price_pkr": 380, "aliases": ["daal moong", "moong", "دال مونگ", "مونگ"]}, {"name": "Namak (Salt)", "urdu": "نمک", "unit": "packet", "price_pkr": 60, "aliases": ["namak", "salt", "نمک"]}, {"name": "Laal Mirch (Red Chilli)", "urdu": "لال مرچ", "unit": "packet", "price_pkr": 150, "aliases": ["laal mirch", "lal mirch", "red chilli", "red chili", "mirch powder", "لال مرچ", "mirch", "مرچ"]}, {"name": "Haldi (Turmeric)", "urdu": "ہلدی", "unit": "packet", "price_pkr": 120, "aliases": ["haldi", "turmeric", "ہلدی", "haldee"]}, {"name": "Sabun (Soap)", "urdu": "صابن", "unit": "piece", "price_pkr": 130, "aliases": ["sabun", "soap", "صابن", "saboon"]}, {"name": "Shampoo", "urdu": "شیمپو", "unit": "bottle", "price_pkr": 480, "aliases": ["shampoo", "شیمپو", "shampu"]}, {"name": "Bread", "urdu": "بریڈ", "unit": "packet", "price_pkr": 130, "aliases": ["bread", "بریڈ", "ڈبل روٹی", "double roti"]}, {"name": "Dahi (Yogurt)", "urdu": "دہی", "unit": "kg", "price_pkr": 240, "aliases": ["dahi", "yogurt", "yoghurt", "دہی"]}, {"name": "Aloo (Potato)", "urdu": "آلو", "unit": "kg", "price_pkr": 90, "aliases": ["aloo", "alu", "potato", "potatoes", "آلو", "aalu"]}, {"name": "Pyaaz (Onion)", "urdu": "پیاز", "unit": "kg", "price_pkr": 130, "aliases": ["pyaaz", "pyaz", "onion", "onions", "پیاز", "piyaz"]}, {"name": "Tamatar (Tomato)", "urdu": "ٹماٹر", "unit": "kg", "price_pkr": 160, "aliases": ["tamatar", "tomato", "tomatoes", "ٹماٹر", "tamater"]}, {"name": "Murghi (Chicken)", "urdu": "مرغی", "unit": "kg", "price_pkr": 560, "aliases": ["murghi", "chicken", "مرغی", "چکن", "murgi"]}, {"name": "Gosht (Beef)", "urdu": "گوشت", "unit": "kg", "price_pkr": 1250, "aliases": ["gosht", "beef", "meat", "گوشت"]}, {"name": "Biscuit", "urdu": "بسکٹ", "unit": "packet", "price_pkr": 90, "aliases": ["biscuit", "biscuits", "بسکٹ", "biskit", "biscut"]}, {"name": "Juice", "urdu": "جوس", "unit": "bottle", "price_pkr": 320, "aliases": ["juice", "جوس"]}, {"name": "Pani (Water)", "urdu": "پانی", "unit": "bottle", "price_pkr": 90, "aliases": ["pani", "paani", "water", "پانی"]}, {"name": "Makhan (Butter)", "urdu": "مکھن", "unit": "packet", "price_pkr": 380, "aliases": ["makhan", "butter", "مکھن"]}, {"name": "Besan", "urdu": "بیسن", "unit": "kg", "price_pkr": 260, "aliases": ["besan", "بیسن"]}, {"name": "Sooji (Semolina)", "urdu": "سوجی", "unit": "kg", "price_pkr": 180, "aliases": ["sooji", "suji", "semolina", "سوجی"]}, {"name": "Ketchup", "urdu": "کیچپ", "unit": "bottle", "price_pkr": 350, "aliases": ["ketchup", "کیچپ"]}, {"name": "Noodles", "urdu": "نوڈلز", "unit": "packet", "price_pkr": 80, "aliases": ["noodles", "noodle", "maggi", "نوڈلز"]}, {"name": "Coffee", "urdu": "کافی", "unit": "packet", "price_pkr": 650, "aliases": ["coffee", "کافی", "kafi"]}, {"name": "Adrak (Ginger)", "urdu": "ادرک", "unit": "kg", "price_pkr": 500, "aliases": ["adrak", "ginger", "ادرک"]}, {"name": "Lehsan (Garlic)", "urdu": "لہسن", "unit": "kg", "price_pkr": 600, "aliases": ["lehsan", "lasan", "garlic", "لہسن", "lahsan"]}, {"name": "Hari Mirch (Green Chilli)", "urdu": "ہری مرچ", "unit": "kg", "price_pkr": 200, "aliases": ["hari mirch", "green chilli", "green chili", "ہری مرچ"]}, {"name": "Nimbu (Lemon)", "urdu": "لیموں", "unit": "darjan", "price_pkr": 240, "aliases": ["nimbu", "lemon", "lemons", "لیموں", "nimboo"]}, {"name": "Seb (Apple)", "urdu": "سیب", "unit": "kg", "price_pkr": 350, "aliases": ["seb", "apple", "apples", "سیب", "saib"]}, {"name": "Kela (Banana)", "urdu": "کیلا", "unit": "darjan", "price_pkr": 220, "aliases": ["kela", "kelay", "banana", "bananas", "کیلا", "کیلے"]}, {"name": "Dhania Powder", "urdu": "دھنیا پاؤڈر", "unit": "packet", "price_pkr": 130, "aliases": ["dhania", "coriander", "دھنیا", "dhaniya"]}, {"name": "Garam Masala", "urdu": "گرم مصالحہ", "unit": "packet", "price_pkr": 180, "aliases": ["garam masala", "گرم مصالحہ", "masala", "مصالحہ"]}, {"name": "Surf (Detergent)", "urdu": "سرف", "unit": "packet", "price_pkr": 420, "aliases": ["surf", "detergent", "washing powder", "سرف"]}];
+const CATALOG=[{"name": "Cheeni (Sugar)", "urdu": "چینی", "unit": "kg", "price_pkr": 175, "aliases": ["cheeni", "chini", "sugar", "چینی", "شکر", "shakkar"]}, {"name": "Atta (Flour)", "urdu": "آٹا", "unit": "kg", "price_pkr": 115, "aliases": ["atta", "aata", "flour", "آٹا"]}, {"name": "Chawal (Rice)", "urdu": "چاول", "unit": "kg", "price_pkr": 320, "aliases": ["chawal", "rice", "چاول", "chaval"]}, {"name": "Chai Patti (Tea)", "urdu": "چائے پتی", "unit": "packet", "price_pkr": 480, "aliases": ["chai patti", "chai", "tea leaves", "tea", "چائے پتی", "چائے", "patti", "pati", "پتی", "chay patti", "chae patti", "chay", "chae"]}, {"name": "Doodh (Milk)", "urdu": "دودھ", "unit": "liter", "price_pkr": 220, "aliases": ["doodh", "milk", "دودھ"]}, {"name": "Anday (Eggs)", "urdu": "انڈے", "unit": "darjan", "price_pkr": 360, "aliases": ["anday", "anda", "eggs", "egg", "انڈے", "انڈا", "ande"]}, {"name": "Ghee", "urdu": "گھی", "unit": "kg", "price_pkr": 620, "aliases": ["ghee", "گھی", "ghi"]}, {"name": "Tail (Cooking Oil)", "urdu": "تیل", "unit": "liter", "price_pkr": 560, "aliases": ["tail", "cooking oil", "oil", "تیل", "tel"]}, {"name": "Daal Chana", "urdu": "دال چنا", "unit": "kg", "price_pkr": 300, "aliases": ["daal chana", "dal chana", "chana daal", "دال چنا", "daal", "dal", "دال", "chana", "چنا"]}, {"name": "Daal Masoor", "urdu": "دال مسور", "unit": "kg", "price_pkr": 340, "aliases": ["daal masoor", "dal masoor", "masoor", "دال مسور", "مسور"]}, {"name": "Daal Moong", "urdu": "دال مونگ", "unit": "kg", "price_pkr": 380, "aliases": ["daal moong", "moong", "دال مونگ", "مونگ"]}, {"name": "Namak (Salt)", "urdu": "نمک", "unit": "packet", "price_pkr": 60, "aliases": ["namak", "salt", "نمک"]}, {"name": "Laal Mirch (Red Chilli)", "urdu": "لال مرچ", "unit": "packet", "price_pkr": 150, "aliases": ["laal mirch", "lal mirch", "red chilli", "red chili", "mirch powder", "لال مرچ", "mirch", "مرچ"]}, {"name": "Haldi (Turmeric)", "urdu": "ہلدی", "unit": "packet", "price_pkr": 120, "aliases": ["haldi", "turmeric", "ہلدی", "haldee"]}, {"name": "Sabun (Soap)", "urdu": "صابن", "unit": "piece", "price_pkr": 130, "aliases": ["sabun", "soap", "صابن", "saboon"]}, {"name": "Shampoo", "urdu": "شیمپو", "unit": "bottle", "price_pkr": 480, "aliases": ["shampoo", "شیمپو", "shampu"]}, {"name": "Bread", "urdu": "بریڈ", "unit": "packet", "price_pkr": 130, "aliases": ["bread", "بریڈ", "ڈبل روٹی", "double roti"]}, {"name": "Dahi (Yogurt)", "urdu": "دہی", "unit": "kg", "price_pkr": 240, "aliases": ["dahi", "yogurt", "yoghurt", "دہی"]}, {"name": "Aloo (Potato)", "urdu": "آلو", "unit": "kg", "price_pkr": 90, "aliases": ["aloo", "alu", "potato", "potatoes", "آلو", "aalu"]}, {"name": "Pyaaz (Onion)", "urdu": "پیاز", "unit": "kg", "price_pkr": 130, "aliases": ["pyaaz", "pyaz", "onion", "onions", "پیاز", "piyaz"]}, {"name": "Tamatar (Tomato)", "urdu": "ٹماٹر", "unit": "kg", "price_pkr": 160, "aliases": ["tamatar", "tomato", "tomatoes", "ٹماٹر", "tamater"]}, {"name": "Murghi (Chicken)", "urdu": "مرغی", "unit": "kg", "price_pkr": 560, "aliases": ["murghi", "chicken", "مرغی", "چکن", "murgi"]}, {"name": "Gosht (Beef)", "urdu": "گوشت", "unit": "kg", "price_pkr": 1250, "aliases": ["gosht", "beef", "meat", "گوشت"]}, {"name": "Biscuit", "urdu": "بسکٹ", "unit": "packet", "price_pkr": 90, "aliases": ["biscuit", "biscuits", "بسکٹ", "biskit", "biscut"]}, {"name": "Juice", "urdu": "جوس", "unit": "bottle", "price_pkr": 320, "aliases": ["juice", "جوس"]}, {"name": "Pani (Water)", "urdu": "پانی", "unit": "bottle", "price_pkr": 90, "aliases": ["pani", "paani", "water", "پانی"]}, {"name": "Makhan (Butter)", "urdu": "مکھن", "unit": "packet", "price_pkr": 380, "aliases": ["makhan", "butter", "مکھن"]}, {"name": "Besan", "urdu": "بیسن", "unit": "kg", "price_pkr": 260, "aliases": ["besan", "بیسن"]}, {"name": "Sooji (Semolina)", "urdu": "سوجی", "unit": "kg", "price_pkr": 180, "aliases": ["sooji", "suji", "semolina", "سوجی"]}, {"name": "Ketchup", "urdu": "کیچپ", "unit": "bottle", "price_pkr": 350, "aliases": ["ketchup", "کیچپ"]}, {"name": "Noodles", "urdu": "نوڈلز", "unit": "packet", "price_pkr": 80, "aliases": ["noodles", "noodle", "maggi", "نوڈلز"]}, {"name": "Coffee", "urdu": "کافی", "unit": "packet", "price_pkr": 650, "aliases": ["coffee", "کافی", "kafi"]}, {"name": "Adrak (Ginger)", "urdu": "ادرک", "unit": "kg", "price_pkr": 500, "aliases": ["adrak", "ginger", "ادرک"]}, {"name": "Lehsan (Garlic)", "urdu": "لہسن", "unit": "kg", "price_pkr": 600, "aliases": ["lehsan", "lasan", "garlic", "لہسن", "lahsan"]}, {"name": "Hari Mirch (Green Chilli)", "urdu": "ہری مرچ", "unit": "kg", "price_pkr": 200, "aliases": ["hari mirch", "green chilli", "green chili", "ہری مرچ"]}, {"name": "Nimbu (Lemon)", "urdu": "لیموں", "unit": "darjan", "price_pkr": 240, "aliases": ["nimbu", "lemon", "lemons", "لیموں", "nimboo"]}, {"name": "Seb (Apple)", "urdu": "سیب", "unit": "kg", "price_pkr": 350, "aliases": ["seb", "apple", "apples", "سیب", "saib"]}, {"name": "Kela (Banana)", "urdu": "کیلا", "unit": "darjan", "price_pkr": 220, "aliases": ["kela", "kelay", "banana", "bananas", "کیلا", "کیلے"]}, {"name": "Dhania Powder", "urdu": "دھنیا پاؤڈر", "unit": "packet", "price_pkr": 130, "aliases": ["dhania", "coriander", "دھنیا", "dhaniya"]}, {"name": "Garam Masala", "urdu": "گرم مصالحہ", "unit": "packet", "price_pkr": 180, "aliases": ["garam masala", "گرم مصالحہ", "masala", "مصالحہ"]}, {"name": "Surf (Detergent)", "urdu": "سرف", "unit": "packet", "price_pkr": 420, "aliases": ["surf", "detergent", "washing powder", "سرف"]}, {"name": "Maida (White Flour)", "urdu": "میدہ", "unit": "kg", "price_pkr": 160, "aliases": ["maida", "میدہ"]}, {"name": "Suji Atta Chakki", "urdu": "چکّی آٹا", "unit": "kg", "price_pkr": 130, "aliases": ["chakki atta", "چکّی آٹا"]}, {"name": "Basmati Chawal", "urdu": "باسمتی چاول", "unit": "kg", "price_pkr": 420, "aliases": ["basmati", "باسمتی", "basmati chawal"]}, {"name": "Daal Mash", "urdu": "دال ماش", "unit": "kg", "price_pkr": 420, "aliases": ["daal mash", "mash daal", "ماش", "دال ماش"]}, {"name": "Kala Chana", "urdu": "کالا چنا", "unit": "kg", "price_pkr": 340, "aliases": ["kala chana", "کالا چنا", "black chana"]}, {"name": "Safed Chana (Cholay)", "urdu": "سفید چنا", "unit": "kg", "price_pkr": 380, "aliases": ["cholay", "chole", "safed chana", "سفید چنا", "چھولے"]}, {"name": "Rajma (Lobia)", "urdu": "لوبیا", "unit": "kg", "price_pkr": 400, "aliases": ["lobia", "rajma", "لوبیا"]}, {"name": "Cheeni Desi Khand", "urdu": "کھانڈ", "unit": "kg", "price_pkr": 190, "aliases": ["khand", "کھانڈ"]}, {"name": "Gur (Jaggery)", "urdu": "گڑ", "unit": "kg", "price_pkr": 280, "aliases": ["gur", "jaggery", "گڑ"]}, {"name": "Shahad (Honey)", "urdu": "شہد", "unit": "bottle", "price_pkr": 900, "aliases": ["shahad", "honey", "شہد"]}, {"name": "Achar (Pickle)", "urdu": "اچار", "unit": "bottle", "price_pkr": 350, "aliases": ["achar", "pickle", "اچار"]}, {"name": "Imli (Tamarind)", "urdu": "املی", "unit": "packet", "price_pkr": 200, "aliases": ["imli", "tamarind", "املی"]}, {"name": "Zeera (Cumin)", "urdu": "زیرہ", "unit": "packet", "price_pkr": 250, "aliases": ["zeera", "zira", "cumin", "زیرہ"]}, {"name": "Kali Mirch (Black Pepper)", "urdu": "کالی مرچ", "unit": "packet", "price_pkr": 300, "aliases": ["kali mirch", "black pepper", "کالی مرچ"]}, {"name": "Ajwain", "urdu": "اجوائن", "unit": "packet", "price_pkr": 150, "aliases": ["ajwain", "اجوائن"]}, {"name": "Methi Dana", "urdu": "میتھی دانہ", "unit": "packet", "price_pkr": 120, "aliases": ["methi", "میتھی"]}, {"name": "Saunf (Fennel)", "urdu": "سونف", "unit": "packet", "price_pkr": 180, "aliases": ["saunf", "fennel", "سونف"]}, {"name": "Elaichi (Cardamom)", "urdu": "الائچی", "unit": "packet", "price_pkr": 600, "aliases": ["elaichi", "cardamom", "الائچی"]}, {"name": "Daar Cheeni (Cinnamon)", "urdu": "دار چینی", "unit": "packet", "price_pkr": 220, "aliases": ["daar cheeni", "dar chini", "cinnamon", "دار چینی"]}, {"name": "Long (Cloves)", "urdu": "لونگ", "unit": "packet", "price_pkr": 350, "aliases": ["long", "cloves", "لونگ"]}, {"name": "Biryani Masala", "urdu": "بریانی مصالحہ", "unit": "packet", "price_pkr": 120, "aliases": ["biryani masala", "بریانی مصالحہ"]}, {"name": "Chicken Masala", "urdu": "چکن مصالحہ", "unit": "packet", "price_pkr": 120, "aliases": ["chicken masala", "چکن مصالحہ"]}, {"name": "Chaat Masala", "urdu": "چاٹ مصالحہ", "unit": "packet", "price_pkr": 100, "aliases": ["chaat masala", "چاٹ مصالحہ"]}, {"name": "Sirka (Vinegar)", "urdu": "سرکہ", "unit": "bottle", "price_pkr": 120, "aliases": ["sirka", "vinegar", "سرکہ"]}, {"name": "Soy Sauce", "urdu": "سویا ساس", "unit": "bottle", "price_pkr": 250, "aliases": ["soy sauce", "سویا ساس"]}, {"name": "Jam", "urdu": "جام", "unit": "bottle", "price_pkr": 380, "aliases": ["jam", "جام"]}, {"name": "Peanut Butter", "urdu": "مونگ پھلی مکھن", "unit": "bottle", "price_pkr": 650, "aliases": ["peanut butter"]}, {"name": "Mayonnaise", "urdu": "مایونیز", "unit": "bottle", "price_pkr": 420, "aliases": ["mayonnaise", "mayo", "مایونیز"]}, {"name": "Rooh Afza", "urdu": "روح افزا", "unit": "bottle", "price_pkr": 450, "aliases": ["rooh afza", "روح افزا"]}, {"name": "Cold Drink", "urdu": "کولڈ ڈرنک", "unit": "bottle", "price_pkr": 180, "aliases": ["cold drink", "کولڈ ڈرنک", "coke", "pepsi", "sprite"]}, {"name": "Mineral Water Bara", "urdu": "منرل واٹر", "unit": "bottle", "price_pkr": 150, "aliases": ["mineral water", "منرل واٹر"]}, {"name": "Doodh Dabba (Milk Pack)", "urdu": "دودھ ڈبہ", "unit": "packet", "price_pkr": 280, "aliases": ["milk pack", "dabba doodh", "دودھ ڈبہ"]}, {"name": "Cream", "urdu": "کریم", "unit": "packet", "price_pkr": 220, "aliases": ["cream", "کریم"]}, {"name": "Cheese", "urdu": "پنیر", "unit": "packet", "price_pkr": 550, "aliases": ["cheese", "پنیر"]}, {"name": "Dahi Bara Pack", "urdu": "دہی بڑا", "unit": "packet", "price_pkr": 300, "aliases": ["dahi bara"]}, {"name": "Sabzi Mix", "urdu": "سبزی", "unit": "kg", "price_pkr": 150, "aliases": ["sabzi", "سبزی", "vegetables"]}, {"name": "Bhindi (Okra)", "urdu": "بھنڈی", "unit": "kg", "price_pkr": 200, "aliases": ["bhindi", "okra", "بھنڈی"]}, {"name": "Karela (Bitter Gourd)", "urdu": "کریلا", "unit": "kg", "price_pkr": 180, "aliases": ["karela", "کریلا"]}, {"name": "Gajar (Carrot)", "urdu": "گاجر", "unit": "kg", "price_pkr": 120, "aliases": ["gajar", "carrot", "گاجر"]}, {"name": "Matar (Peas)", "urdu": "مٹر", "unit": "kg", "price_pkr": 250, "aliases": ["matar", "peas", "مٹر"]}, {"name": "Palak (Spinach)", "urdu": "پالک", "unit": "kg", "price_pkr": 100, "aliases": ["palak", "spinach", "پالک"]}, {"name": "Band Gobhi (Cabbage)", "urdu": "بند گوبھی", "unit": "kg", "price_pkr": 110, "aliases": ["band gobhi", "cabbage", "بند گوبھی"]}, {"name": "Phool Gobhi (Cauliflower)", "urdu": "پھول گوبھی", "unit": "kg", "price_pkr": 140, "aliases": ["phool gobhi", "cauliflower", "پھول گوبھی"]}, {"name": "Kheera (Cucumber)", "urdu": "کھیرا", "unit": "kg", "price_pkr": 120, "aliases": ["kheera", "cucumber", "کھیرا"]}, {"name": "Amrood (Guava)", "urdu": "امرود", "unit": "kg", "price_pkr": 200, "aliases": ["amrood", "guava", "امرود"]}, {"name": "Aam (Mango)", "urdu": "آم", "unit": "kg", "price_pkr": 400, "aliases": ["aam", "mango", "آم"]}, {"name": "Angoor (Grapes)", "urdu": "انگور", "unit": "kg", "price_pkr": 450, "aliases": ["angoor", "grapes", "انگور"]}, {"name": "Anar (Pomegranate)", "urdu": "انار", "unit": "kg", "price_pkr": 500, "aliases": ["anar", "pomegranate", "انار"]}, {"name": "Khajoor (Dates)", "urdu": "کھجور", "unit": "kg", "price_pkr": 700, "aliases": ["khajoor", "dates", "کھجور"]}, {"name": "Badam (Almonds)", "urdu": "بادام", "unit": "kg", "price_pkr": 2800, "aliases": ["badam", "almonds", "بادام"]}, {"name": "Akhrot (Walnuts)", "urdu": "اخروٹ", "unit": "kg", "price_pkr": 1800, "aliases": ["akhrot", "walnuts", "اخروٹ"]}, {"name": "Moong Phali (Peanuts)", "urdu": "مونگ پھلی", "unit": "kg", "price_pkr": 600, "aliases": ["moong phali", "peanuts", "مونگ پھلی"]}, {"name": "Toothpaste", "urdu": "ٹوتھ پیسٹ", "unit": "piece", "price_pkr": 280, "aliases": ["toothpaste", "ٹوتھ پیسٹ", "colgate"]}, {"name": "Toothbrush", "urdu": "ٹوتھ برش", "unit": "piece", "price_pkr": 120, "aliases": ["toothbrush", "ٹوتھ برش"]}, {"name": "Face Wash", "urdu": "فیس واش", "unit": "bottle", "price_pkr": 450, "aliases": ["face wash", "فیس واش"]}, {"name": "Body Lotion", "urdu": "لوشن", "unit": "bottle", "price_pkr": 550, "aliases": ["lotion", "لوشن", "body lotion"]}, {"name": "Hair Oil", "urdu": "بالوں کا تیل", "unit": "bottle", "price_pkr": 380, "aliases": ["hair oil", "بالوں کا تیل"]}, {"name": "Dish Wash", "urdu": "برتن دھونے والا", "unit": "bottle", "price_pkr": 320, "aliases": ["dish wash", "برتن"]}, {"name": "Bleach", "urdu": "بلیچ", "unit": "bottle", "price_pkr": 250, "aliases": ["bleach", "بلیچ"]}, {"name": "Toilet Paper", "urdu": "ٹوائلٹ پیپر", "unit": "packet", "price_pkr": 350, "aliases": ["toilet paper", "ٹوائلٹ پیپر", "tissue roll"]}, {"name": "Tissue Box", "urdu": "ٹشو", "unit": "packet", "price_pkr": 280, "aliases": ["tissue", "ٹشو", "tissue box"]}, {"name": "Matchis (Matchbox)", "urdu": "ماچس", "unit": "piece", "price_pkr": 20, "aliases": ["matchis", "matchbox", "ماچس", "maachis"]}, {"name": "Mombatti (Candle)", "urdu": "موم بتی", "unit": "packet", "price_pkr": 150, "aliases": ["mombatti", "candle", "موم بتی"]}, {"name": "Battery Cell", "urdu": "سیل", "unit": "piece", "price_pkr": 100, "aliases": ["cell", "battery", "سیل"]}, {"name": "Bulb", "urdu": "بلب", "unit": "piece", "price_pkr": 250, "aliases": ["bulb", "بلب"]}, {"name": "Chawal Aata (Rice Flour)", "urdu": "چاول کا آٹا", "unit": "kg", "price_pkr": 220, "aliases": ["chawal atta", "rice flour"]}, {"name": "Corn Flour", "urdu": "کارن فلور", "unit": "packet", "price_pkr": 180, "aliases": ["corn flour", "کارن فلور"]}, {"name": "Custard Powder", "urdu": "کسٹرڈ", "unit": "packet", "price_pkr": 200, "aliases": ["custard", "کسٹرڈ"]}, {"name": "Jelly", "urdu": "جیلی", "unit": "packet", "price_pkr": 90, "aliases": ["jelly", "جیلی"]}, {"name": "Baking Powder", "urdu": "بیکنگ پاؤڈر", "unit": "packet", "price_pkr": 120, "aliases": ["baking powder", "بیکنگ پاؤڈر"]}, {"name": "Khameer (Yeast)", "urdu": "خمیر", "unit": "packet", "price_pkr": 100, "aliases": ["khameer", "yeast", "خمیر"]}, {"name": "Sawaiyan (Vermicelli)", "urdu": "سوئیاں", "unit": "packet", "price_pkr": 120, "aliases": ["sawaiyan", "seviyan", "سوئیاں"]}, {"name": "Macaroni", "urdu": "میکرونی", "unit": "packet", "price_pkr": 220, "aliases": ["macaroni", "میکرونی"]}, {"name": "Spaghetti", "urdu": "اسپیگیٹی", "unit": "packet", "price_pkr": 250, "aliases": ["spaghetti"]}, {"name": "Papad", "urdu": "پاپڑ", "unit": "packet", "price_pkr": 100, "aliases": ["papad", "پاپڑ"]}, {"name": "Nimko", "urdu": "نمکو", "unit": "packet", "price_pkr": 150, "aliases": ["nimko", "نمکو"]}, {"name": "Chips", "urdu": "چپس", "unit": "packet", "price_pkr": 80, "aliases": ["chips", "چپس"]}, {"name": "Toffee", "urdu": "ٹافی", "unit": "packet", "price_pkr": 100, "aliases": ["toffee", "ٹافی"]}, {"name": "Chewing Gum", "urdu": "چیونگ گم", "unit": "packet", "price_pkr": 50, "aliases": ["chewing gum", "bubble gum"]}, {"name": "Cigarette", "urdu": "سگریٹ", "unit": "packet", "price_pkr": 350, "aliases": ["cigarette", "سگریٹ"]}, {"name": "Naswar", "urdu": "نسوار", "unit": "packet", "price_pkr": 50, "aliases": ["naswar", "نسوار"]}, {"name": "Paan", "urdu": "پان", "unit": "piece", "price_pkr": 50, "aliases": ["paan", "پان"]}, {"name": "Supari", "urdu": "سپاری", "unit": "packet", "price_pkr": 100, "aliases": ["supari", "سپاری"]}];
 
 </script>
 <script>
@@ -529,6 +598,340 @@ function init() {
     .catch(() => { $("micStatus").textContent = "Model load nahi hua, page refresh karein."; });
 }
 document.addEventListener("DOMContentLoaded", init);
+
+</script>
+<div id="receipt"></div>
+<script>
+"use strict";
+/* Shopkeeper features (2026-12-30): custom prices saved on this device,
+   add-your-own items, thermal receipt printing (58mm/80mm POS roll),
+   and udhaar khata (credit ledger). All data stays in this browser's
+   localStorage — nothing is uploaded anywhere. */
+(function () {
+  const LS_PRICES = "nexoraVoicePrices", LS_CUSTOM = "nexoraVoiceCustomItems",
+        LS_KHATA = "nexoraVoiceKhata", LS_RECEIPT = "nexoraVoiceReceiptWidth";
+  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } };
+
+  /* ---------- date + day (bill, receipt, khata, header) ---------- */
+  const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const DAYS_UR = ["اتوار","پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ"];
+  function dateDay(d) {
+    d = d || new Date();
+    return DAYS[d.getDay()] + " (" + DAYS_UR[d.getDay()] + "), " +
+      d.toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" });
+  }
+  function dateDayTime(d) {
+    d = d || new Date();
+    return dateDay(d) + " · " + d.toLocaleTimeString("en-PK", { hour: "2-digit", minute: "2-digit" });
+  }
+  function showToday() {
+    const el = $("todayLine");
+    if (el) el.textContent = "Aaj: " + dateDay();
+    const bd = $("billDate");
+    if (bd) bd.textContent = dateDayTime();
+  }
+
+  /* ---------- custom items: load before first render ---------- */
+  const customItems = load(LS_CUSTOM, []);
+  customItems.forEach(c => {
+    if (!CATALOG.some(x => x.name.toLowerCase() === c.name.toLowerCase())) {
+      CATALOG.push({ name: c.name, urdu: c.urdu || c.name, unit: c.unit || "piece",
+                     price_pkr: c.price_pkr || 0, aliases: c.aliases || [c.name.toLowerCase()], custom: true });
+      prices.push(c.price_pkr || 0);
+    }
+  });
+
+  /* ---------- custom prices: apply saved, save on edit ---------- */
+  function applySavedPrices() {
+    const saved = load(LS_PRICES, {});
+    CATALOG.forEach((c, i) => { if (saved[c.name] != null) prices[i] = saved[c.name]; });
+  }
+  function savePrices() {
+    const out = {};
+    CATALOG.forEach((c, i) => { if (prices[i] !== c.price_pkr) out[c.name] = prices[i]; });
+    save(LS_PRICES, out);
+  }
+
+  /* ---------- alias scan: items the ML model was not trained on ----------
+     Expanded catalogue + shopkeeper-added items are matched by name/alias
+     in the typed/spoken text, with quantity/unit read from nearby words. */
+  const QTY_WORDS = { ek:1, aik:1, one:1, do:2, two:2, teen:3, three:3, chaar:4, char:4, four:4,
+    paanch:5, panch:5, five:5, chhe:6, six:6, saat:7, seven:7, aath:8, eight:8, nau:9, nine:9,
+    das:10, ten:10, aadha:0.5, adha:0.5, half:0.5, pao:0.25, sawa:1.25, derh:1.5, dhai:2.5,
+    "ایک":1, "دو":2, "تین":3, "چار":4, "پانچ":5, "چھ":6, "سات":7, "آٹھ":8, "نو":9, "دس":10, "آدھا":0.5 };
+  const UNIT_WORDS = { kilo:"kg", kg:"kg", کلو:"kg", gram:"gram", گرام:"gram", liter:"liter", litre:"liter",
+    لیٹر:"liter", packet:"packet", پیکٹ:"packet", darjan:"darjan", dozen:"darjan", درجن:"darjan",
+    piece:"piece", adad:"piece", عدد:"piece", bottle:"bottle", بوتل:"bottle", dabba:"packet", ڈبہ:"packet" };
+  function aliasScan() {
+    const text = " " + $("orderText").value.toLowerCase().replace(/[,،؛۔.!?؟]/g, " ") + " ";
+    const tokens = text.trim().split(/\s+/).filter(Boolean);
+    CATALOG.forEach((c, itemIndex) => {
+      if (current.rows.some(r => r.itemIndex === itemIndex)) return;
+      const names = [c.name.toLowerCase()].concat(c.aliases || [])
+        .map(a => a.toLowerCase()).filter(a => a.length > 2)
+        .sort((a, b) => b.length - a.length);
+      for (const alias of names) {
+        const at = tokens.join(" ").indexOf(alias);
+        if (at < 0) continue;
+        const before = tokens.join(" ").slice(0, at).trim().split(/\s+/).filter(Boolean).slice(-3);
+        let qty = null, unit = null;
+        before.forEach(w => {
+          if (/^\d+(\.\d+)?$/.test(w)) qty = parseFloat(w);
+          else if (QTY_WORDS[w] != null) qty = QTY_WORDS[w];
+          else if (UNIT_WORDS[w]) unit = UNIT_WORDS[w];
+        });
+        current.rows.push({ itemIndex, qty: qty == null ? 1 : qty,
+                            unit: unit || c.unit, span: alias, confidence: 1 });
+        current.unknown = current.unknown.filter(u => !alias.includes(u) && !u.includes(alias));
+        break;
+      }
+    });
+  }
+  const origParse = doParse;
+  doParse = function () { origParse(); if ($("orderText").value.trim()) { aliasScan(); renderOrder(); } };
+
+  /* ---------- bill total helper ---------- */
+  function billLines() {
+    let total = 0;
+    const lines = current.rows.map(r => {
+      const c = CATALOG[r.itemIndex];
+      const amount = r.qty * unitFactor(c.unit, r.unit) * prices[r.itemIndex];
+      total += amount;
+      return { name: c.name, urdu: c.urdu, qty: r.qty, unit: r.unit,
+               rate: prices[r.itemIndex], baseUnit: c.unit, amount };
+    });
+    return { lines, total };
+  }
+
+  /* ---------- thermal receipt (58mm / 80mm POS roll) ---------- */
+  function printReceipt(widthMm) {
+    if (!current.rows.length) { alert("Pehle order list banayein."); return; }
+    save(LS_RECEIPT, widthMm);
+    const { lines, total } = billLines();
+    const { shop, owner } = shopDetails();
+    const now = new Date();
+    const rows = lines.map(l =>
+      `<div class="r-item"><span>${esc(l.name)}</span><span>${fmt(l.amount)}</span></div>` +
+      `<div class="r-sub">${qtyFmt(l.qty)} ${l.unit} x ${fmt(l.rate)}/${l.baseUnit}</div>`).join("");
+    $("receipt").innerHTML =
+      `<div class="r-shop">${esc(shop || "Apni Dukaan")}</div>` +
+      (owner ? `<div class="r-center">${esc(owner)}</div>` : "") +
+      `<div class="r-center">${esc(dateDayTime(now))}</div>` +
+      `<div class="r-line"></div>${rows}<div class="r-line"></div>` +
+      `<div class="r-total"><span>TOTAL</span><span>${fmt(total)}</span></div>` +
+      `<div class="r-center" style="margin-top:6px">Shukriya! Dobara tashreef layein.</div>` +
+      `<div class="r-center r-small">Powered by Nexora AI · nexoraai.team</div>`;
+    let pageStyle = $("receiptPageStyle");
+    if (!pageStyle) { pageStyle = document.createElement("style"); pageStyle.id = "receiptPageStyle"; document.head.appendChild(pageStyle); }
+    pageStyle.textContent = `@page { size: ${widthMm}mm auto; margin: 2mm; }`;
+    document.body.classList.add("thermal");
+    $("receipt").style.width = (widthMm - 4) + "mm";
+    const cleanup = () => { document.body.classList.remove("thermal"); window.removeEventListener("afterprint", cleanup); };
+    window.addEventListener("afterprint", cleanup);
+    setTimeout(() => window.print(), 60);
+    setTimeout(cleanup, 4000);
+  }
+
+  /* ---------- udhaar khata ---------- */
+  let khata = load(LS_KHATA, {});
+  const khataSave = () => save(LS_KHATA, khata);
+  const balance = cust => cust.entries.reduce((s, e) => s + (e.type === "payment" ? -e.amount : e.amount), 0);
+  let openCustomer = null;
+
+  function renderKhata() {
+    const q = ($("khataSearch").value || "").trim().toLowerCase();
+    const names = Object.keys(khata).filter(n => !q || khata[n].name.toLowerCase().includes(q))
+      .sort((a, b) => balance(khata[b]) - balance(khata[a]));
+    $("khataList").innerHTML = names.length ? names.map(n => {
+      const bal = balance(khata[n]);
+      return `<button type="button" class="khata-row" data-customer="${esc(n)}">
+        <span>${esc(khata[n].name)}</span>
+        <b class="${bal > 0 ? "due" : "clear"}">${bal > 0 ? fmt(bal) + " udhaar" : "Hisaab saaf"}</b></button>`;
+    }).join("") : '<div class="empty">Abhi koi khata nahi. Bill bana kar "Khata mein likhen" dabayein.</div>';
+    document.querySelectorAll("[data-customer]").forEach(b =>
+      b.addEventListener("click", () => { openCustomer = b.dataset.customer; renderKhataDetail(); }));
+    renderKhataDetail();
+  }
+  function renderKhataDetail() {
+    const box = $("khataDetail");
+    if (!openCustomer || !khata[openCustomer]) { box.innerHTML = ""; return; }
+    const cust = khata[openCustomer], bal = balance(cust);
+    const hist = cust.entries.slice().reverse().map(e => `
+      <div class="khata-entry">
+        <div><b>${e.type === "payment" ? "Adaigi (payment)" : "Udhaar"}</b>
+          <small>${esc(dateDayTime(new Date(e.date)))}</small>
+          ${e.items && e.items.length ? `<br><small>${e.items.map(i => esc(i.name) + " " + qtyFmt(i.qty) + " " + i.unit).join(", ")}</small>` : ""}
+        </div>
+        <div class="khata-amt ${e.type === "payment" ? "clear" : "due"}">${e.type === "payment" ? "−" : "+"}${fmt(e.amount)}
+          <button type="button" class="remove" data-del-entry="${e.id}">Hataein</button></div>
+      </div>`).join("");
+    box.innerHTML = `
+      <div class="khata-head"><b>${esc(cust.name)}</b>
+        <span class="${bal > 0 ? "due" : "clear"}">${bal > 0 ? "Baqaya: " + fmt(bal) : "Hisaab saaf hai"}</span></div>
+      <div class="row" style="margin-top:10px">
+        <input id="payAmount" type="number" min="0" placeholder="Adaigi ki raqam (Rs)" class="khata-input">
+        <button type="button" class="btn-main" id="payBtn">Adaigi likhen</button>
+        ${bal > 0 ? '<button type="button" class="btn-sample" id="payFullBtn">Poora hisaab saaf</button>' : ""}
+      </div>
+      <div style="margin-top:12px">${hist || '<div class="empty">Koi entry nahi.</div>'}</div>`;
+    const addPayment = amt => {
+      if (!(amt > 0)) { alert("Sahi raqam likhen."); return; }
+      cust.entries.push({ id: Date.now() + "", date: new Date().toISOString(), type: "payment", amount: amt, items: [] });
+      khataSave(); renderKhata();
+    };
+    $("payBtn").addEventListener("click", () => addPayment(parseFloat($("payAmount").value) || 0));
+    const full = $("payFullBtn");
+    if (full) full.addEventListener("click", () => addPayment(bal));
+    box.querySelectorAll("[data-del-entry]").forEach(b => b.addEventListener("click", () => {
+      if (!confirm("Ye entry hata dein? Hisaab badal jayega.")) return;
+      cust.entries = cust.entries.filter(e => e.id !== b.dataset.delEntry);
+      khataSave(); renderKhata();
+    }));
+  }
+  function saveBillToKhata() {
+    const name = $("khataName").value.trim();
+    if (!current.rows.length) { alert("Pehle order list banayein."); return; }
+    if (!name) { alert("Customer ka naam likhen, phir khata mein likhen."); $("khataName").focus(); return; }
+    const { lines, total } = billLines();
+    const key = name.toLowerCase();
+    if (!khata[key]) khata[key] = { name, entries: [] };
+    khata[key].entries.push({ id: Date.now() + "", date: new Date().toISOString(), type: "udhaar",
+      amount: Math.round(total), items: lines.map(l => ({ name: l.name, qty: l.qty, unit: l.unit, amount: Math.round(l.amount) })) });
+    khataSave();
+    openCustomer = key;
+    $("khataName").value = "";
+    renderKhata();
+    $("khataCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    alert(name + " ke khate mein " + fmt(total) + " udhaar likh diya gaya. Kul baqaya: " + fmt(balance(khata[key])));
+  }
+
+  /* ---------- add / delete shopkeeper items ---------- */
+  function renderCustomItems() {
+    const mine = CATALOG.map((c, i) => ({ c, i })).filter(x => x.c.custom);
+    $("customList").innerHTML = mine.length ? mine.map(({ c, i }) =>
+      `<div class="price-row"><span>${esc(c.name)} <small>/${c.unit}</small></span>
+       <b>${fmt(prices[i])}</b>
+       <button type="button" class="remove" data-del-item="${esc(c.name)}">Hataein</button></div>`).join("")
+      : '<p class="hint">Abhi koi apni item nahi jodi.</p>';
+    document.querySelectorAll("[data-del-item]").forEach(b => b.addEventListener("click", () => {
+      if (!confirm('"' + b.dataset.delItem + '" hata dein?')) return;
+      const idx = CATALOG.findIndex(c => c.name === b.dataset.delItem);
+      if (idx >= 0) { CATALOG.splice(idx, 1); prices.splice(idx, 1); }
+      save(LS_CUSTOM, load(LS_CUSTOM, []).filter(c => c.name !== b.dataset.delItem));
+      current.rows = current.rows.filter(r => r.itemIndex !== idx)
+        .map(r => r.itemIndex > idx ? { ...r, itemIndex: r.itemIndex - 1 } : r);
+      renderPrices(); renderCustomItems(); renderOrder();
+    }));
+  }
+  function addItem() {
+    const name = $("newItemName").value.trim();
+    const urdu = $("newItemUrdu").value.trim();
+    const price = parseFloat($("newItemPrice").value) || 0;
+    const unit = $("newItemUnit").value;
+    if (!name) { alert("Item ka naam likhen (misal: Rooh Afza)."); return; }
+    if (CATALOG.some(c => c.name.toLowerCase() === name.toLowerCase())) { alert("Ye item pehle se list mein hai."); return; }
+    const item = { name, urdu: urdu || name, unit, price_pkr: price,
+                   aliases: [name.toLowerCase()].concat(urdu ? [urdu] : []) };
+    CATALOG.push({ ...item, custom: true });
+    prices.push(price);
+    const stored = load(LS_CUSTOM, []); stored.push(item); save(LS_CUSTOM, stored);
+    $("newItemName").value = ""; $("newItemUrdu").value = ""; $("newItemPrice").value = "";
+    renderPrices(); renderCustomItems(); doParse();
+    alert('"' + name + '" jod diya gaya. Ab order mein "' + name.toLowerCase() + '" bolen ya likhen, list mein aa jayega.');
+  }
+
+  /* ---------- printer connection (Bluetooth thermal / system) ---------- */
+  let btDevice = null, btChar = null;
+  function printerStatus(msg, ok) {
+    const el = $("printerStatus");
+    if (el) { el.textContent = msg; el.className = "hint " + (ok ? "printer-ok" : "printer-off"); }
+  }
+  async function connectBluetoothPrinter() {
+    if (!navigator.bluetooth) {
+      printerStatus("Is browser/device mein Web Bluetooth nahi hai (iPhone Safari mein nahi hota). Koi baat nahi: printer ko phone/laptop ki Settings se connect karke neeche wale Receipt Print button se print karein — wohi sab se pakka tareeqa hai.", false);
+      return;
+    }
+    try {
+      printerStatus("Printer dhund rahe hain… list mein apna thermal printer chunein.", false);
+      btDevice = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: [0x18f0, 0xff00, 0xffe0, 0xae30,
+          "000018f0-0000-1000-8000-00805f9b34fb", "e7810a71-73ae-499d-8c15-faa9aef0c3f2"]
+      });
+      btDevice.addEventListener("gattserverdisconnected", () => {
+        btChar = null;
+        printerStatus("Bluetooth printer disconnect ho gaya. Dobara Connect dabayein, ya Receipt Print (system printer) istemal karein.", false);
+      });
+      const server = await btDevice.gatt.connect();
+      const services = await server.getPrimaryServices();
+      for (const svc of services) {
+        const chars = await svc.getCharacteristics();
+        const w = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+        if (w) { btChar = w; break; }
+      }
+      if (!btChar) throw new Error("writable characteristic not found");
+      printerStatus("Connected: " + (btDevice.name || "Bluetooth printer") + " — ab 'Bluetooth Printer par Receipt' dabayein.", true);
+    } catch (e) {
+      btChar = null;
+      printerStatus("Bluetooth connect nahi hua (" + (e && e.name ? e.name : "error") + "). Printer ON karke phone ki Bluetooth settings se pehle pair karein, phir dobara try karein. Ya Receipt Print button se system printer par print karein — woh hamesha chalta hai.", false);
+    }
+  }
+  async function printReceiptBluetooth() {
+    if (!current.rows.length) { alert("Pehle order list banayein."); return; }
+    if (!btChar) { alert("Pehle 'Bluetooth Printer Connect' dabakar printer connect karein."); return; }
+    const { lines, total } = billLines();
+    const { shop, owner } = shopDetails();
+    const enc = new TextEncoder();
+    const parts = [];
+    const push = t => parts.push(enc.encode(t));
+    push("\x1b\x40\x1b\x61\x01\x1b\x45\x01" + (shop || "Apni Dukaan") + "\n\x1b\x45\x00");
+    if (owner) push(owner + "\n");
+    push(dateDayTime() + "\n--------------------------------\n\x1b\x61\x00");
+    lines.forEach(l => {
+      push(l.name + "  " + fmt(l.amount) + "\n");
+      push("  " + qtyFmt(l.qty) + " " + l.unit + " x " + fmt(l.rate) + "/" + l.baseUnit + "\n");
+    });
+    push("--------------------------------\n\x1b\x45\x01TOTAL  " + fmt(total) + "\x1b\x45\x00\n");
+    push("\x1b\x61\x01Shukriya! Dobara tashreef layein.\nPowered by Nexora AI\n\n\n\x1d\x56\x00");
+    try {
+      for (const part of parts) {
+        for (let i = 0; i < part.length; i += 180) {
+          const chunk = part.slice(i, i + 180);
+          if (btChar.properties.writeWithoutResponse) await btChar.writeValueWithoutResponse(chunk);
+          else await btChar.writeValue(chunk);
+        }
+      }
+      printerStatus("Receipt Bluetooth printer par bhej di gayi: " + (btDevice.name || "printer"), true);
+    } catch (e) {
+      printerStatus("Bluetooth print nahi hua. Printer check karke dobara try karein, ya Receipt Print (system printer) istemal karein.", false);
+    }
+  }
+
+  /* ---------- wire up ---------- */
+  document.addEventListener("DOMContentLoaded", () => {
+    applySavedPrices();
+    renderPrices(); renderOrder(); renderCustomItems(); renderKhata();
+    $("priceList").addEventListener("input", savePrices);
+    $("resetPricesBtn").addEventListener("click", () => {
+      if (!confirm("Saare rate asal (default) par wapas kar dein?")) return;
+      try { localStorage.removeItem(LS_PRICES); } catch (e) { /* ignore */ }
+      CATALOG.forEach((c, i) => prices[i] = c.price_pkr);
+      renderPrices(); renderOrder();
+    });
+    $("addItemBtn").addEventListener("click", addItem);
+    $("receipt58Btn").addEventListener("click", () => printReceipt(58));
+    $("receipt80Btn").addEventListener("click", () => printReceipt(80));
+    $("khataSaveBtn").addEventListener("click", saveBillToKhata);
+    $("khataSearch").addEventListener("input", renderKhata);
+    $("btConnectBtn").addEventListener("click", connectBluetoothPrinter);
+    $("btPrintBtn").addEventListener("click", printReceiptBluetooth);
+    $("sysPrintBtn").addEventListener("click", () => printReceipt(load(LS_RECEIPT, 80)));
+    showToday();
+    setInterval(showToday, 60000);
+    if (!navigator.bluetooth) printerStatus("Status: Bluetooth direct connect is browser mein available nahi. Printer ko phone/laptop se connect karke Receipt Print dabayein.", false);
+  });
+})();
 
 </script>
 <script data-goatcounter="https://nexoraailabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
