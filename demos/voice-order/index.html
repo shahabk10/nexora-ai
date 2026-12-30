@@ -309,6 +309,14 @@ button:active{transform:scale(.965)}
 @media(max-width:420px){.apk-btn{font-size:14.5px;padding:13px 16px}.hero{padding:24px 18px 20px}}
 
 .sub-en{font-size:13px;font-weight:650;opacity:.65;letter-spacing:0}
+
+/* QR landing + contact + optional registration */
+.qr-welcome{background:linear-gradient(135deg,#fff7e0,#ffedb8);border:2px solid var(--amber,#f5a623);border-radius:18px;padding:16px 18px;margin:16px 0 4px;font-size:15.5px;line-height:1.55;color:#5b4300;box-shadow:0 10px 26px rgba(245,166,35,.22)}
+.qr-welcome a{color:#0b7a6b;font-weight:750}
+.email-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#06473f;font-weight:750;font-size:14.5px;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.18);transition:transform .15s}
+.email-btn:active{transform:scale(.97)}
+#registerCard{border-top:6px solid #0b7a6b}
+#registerCard .shop-grid{margin-top:12px}
 </style></head><body>
 <div class="wrap">
 <header class="no-print"><img src="../../assets/logo.png" alt="Nexora AI"><div class="brand">Nexora <span>AI</span></div><a href="../../">nexoraai.team</a></header>
@@ -318,8 +326,9 @@ button:active{transform:scale(.965)}
 <h1>Voice <span class="hl">Order Assistant</span></h1>
 <p class="sub">Speak or type your shop order — bill, total and receipt, ready in seconds.</p>
 <div class="hero-chips"><span>Voice Order</span><span>440 Brand Rates</span><span>Udhaar Khata</span><span>Thermal Receipt</span><span>5 Languages</span></div>
-<div class="apk-row"><a class="apk-btn" href="VoiceOrderAssistant.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Android App Download (APK)</a><span class="apk-note">Works offline on phone &amp; Android POS.</span></div>
+<div class="apk-row"><a class="apk-btn" href="VoiceOrderAssistant.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Android App Download (APK)</a><span class="apk-note">Works offline on phone &amp; Android POS.</span><a class="email-btn" href="mailto:team.nexoraaiofficial@gmail.com?subject=Voice%20Order%20Assistant%20-%20madad%20chahiye">Email par message karein</a></div>
 </section>
+<div class="qr-welcome no-print" id="qrWelcome" hidden><b>Welcome!</b> Aap ne QR scan kiya hai — neeche order bol kar bill banayein, ya Android app download kar lein. Madad chahiye to <a href="mailto:team.nexoraaiofficial@gmail.com?subject=Voice%20Order%20Assistant%20-%20madad%20chahiye">email karein</a>.</div>
 <div class="today-line no-print" id="todayLine"></div><div class="card no-print" id="shopCard">
 <label data-i18n="shopTitle">Shop Details</label>
 <div class="shop-grid">
@@ -404,6 +413,16 @@ button:active{transform:scale(.965)}
 <input id="khataSearch" class="khata-input" type="search" placeholder="Search customer name…" style="width:100%;margin-top:12px">
 <div id="khataList"></div>
 <div id="khataDetail"></div>
+</div>
+<div class="card no-print" id="registerCard">
+<label>Register Your Shop <span class="sub-en">/ Apni dukaan register karein (optional)</span></label>
+<p class="hint">Optional hai — app baghair register kiye bhi poori chalti hai. Naam likh kar bhejein to hum aap se rabta kar sakte hain. Koi data server par save nahi hota, email draft khulta hai jo aap khud bhejte hain.</p>
+<div class="shop-grid">
+<div><small>Your name</small><input id="regName" type="text" placeholder="e.g. Muhammad Ahmed" autocomplete="name"></div>
+<div><small>Shop name</small><input id="regShop" type="text" placeholder="e.g. Al-Madina Kiryana Store" autocomplete="organization"></div>
+<div><small>Mobile / WhatsApp number</small><input id="regMobile" type="tel" placeholder="e.g. 03xx-xxxxxxx" autocomplete="tel"></div>
+</div>
+<div class="row"><button type="button" class="btn-main" id="regBtn">Email se Register Karein</button></div>
 </div>
 <footer class="no-print">Built by <b>Shahab Ullah Khattak</b>, Founder of Nexora AI, 2026<br><span class="np">Free demo by Nexora AI — automation for your shop: <a href="../../">nexoraai.team</a></span></footer>
 </div><script>window.MODEL_URL="model.json";</script>
@@ -1391,5 +1410,38 @@ document.addEventListener("DOMContentLoaded", init);
 })();
 
 </script><div id="receipt"></div>
+<script>
+/* QR scan counting: ?src=qr / qr-shop / qr-poster loads send a GoatCounter
+   event /qr-scan/<src> so scans are counted separately with time and
+   country/city-level stats in GoatCounter. Session guard stops refresh
+   double-counting. No name/number is collected by the scan itself. */
+(function(){
+var p=new URLSearchParams(location.search);
+var src=(p.get('src')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,32);
+window.NEXORA_QR_SRC=src;
+if(src.indexOf('qr')===0){
+  var b=document.getElementById('qrWelcome'); if(b)b.hidden=false;
+  var key='nexora-qr-counted-'+src, done=false;
+  try{done=sessionStorage.getItem(key)==='1';}catch(e){}
+  if(!done){
+    var tries=0, iv=setInterval(function(){tries++;
+      if(window.goatcounter&&window.goatcounter.count){
+        window.goatcounter.count({path:'/qr-scan/'+src,title:'QR scan: '+src,event:true});
+        try{sessionStorage.setItem(key,'1');}catch(e){}
+        clearInterval(iv);
+      }else if(tries>40){clearInterval(iv);}
+    },250);
+  }
+}
+var rb=document.getElementById('regBtn');
+if(rb)rb.addEventListener('click',function(){
+  var n=document.getElementById('regName').value.trim();
+  var s=document.getElementById('regShop').value.trim();
+  var m=document.getElementById('regMobile').value.trim();
+  var body='Assalam o Alaikum, main Voice Order Assistant istemal karna chahta hun.\n\nNaam: '+n+'\nDukaan: '+s+'\nMobile/WhatsApp: '+m+'\nSource: '+(window.NEXORA_QR_SRC||'website');
+  location.href='mailto:team.nexoraaiofficial@gmail.com?subject='+encodeURIComponent('Voice Order Assistant - Shop Registration')+'&body='+encodeURIComponent(body);
+});
+})();
+</script>
 <script data-goatcounter="https://nexoraailabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
