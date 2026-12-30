@@ -1,88 +1,157 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://nexoraai.team/demos/voice-order/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Nexora AI"><meta property="og:title" content="Voice Order Assistant — Try it live | Nexora AI"><meta property="og:description" content="Order bolen Urdu, Pashto, Sindhi, Saraiki ya English mein — ML model list aur total bana deta hai."><meta property="og:url" content="https://nexoraai.team/demos/voice-order/"><meta property="og:image" content="https://nexoraai.team/assets/logo.png">
 <title>Voice Order Assistant — Urdu, Pashto, Sindhi, Saraiki, English | Nexora AI</title>
+<link rel="canonical" href="https://nexoraai.team/demos/voice-order/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Nexora AI"><meta property="og:title" content="Voice Order Assistant — Try it live | Nexora AI"><meta property="og:description" content="Order bolen Urdu, Pashto, Sindhi, Saraiki ya English mein — ML model list, bill aur total bana deta hai."><meta property="og:url" content="https://nexoraai.team/demos/voice-order/"><meta property="og:image" content="../../assets/logo.png">
 <meta name="description" content="Speak or type a grocery order in English, Urdu, Pashto, Sindhi or Saraiki. A trained ML model extracts items, quantities and units in your browser and builds a priced order list ready for WhatsApp.">
 <style>*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
-body{background:linear-gradient(180deg,#f0f7ff,#fff 340px);color:#0f172a;min-height:100vh}
-.wrap{max-width:880px;margin:0 auto;padding:18px 16px 30px}
-header{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
-header img{height:34px}
-header .brand{font-weight:800;font-size:18px}header .brand span{color:#2563eb}
-header a{margin-left:auto;color:#2563eb;text-decoration:none;font-size:14px;font-weight:600}
-h1{font-size:clamp(26px,5vw,38px);line-height:1.15}h1 .hl{color:#2563eb}
-.sub{color:#475569;margin:8px 0 18px;font-size:16px}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;box-shadow:0 6px 24px rgba(15,23,42,.06);margin-bottom:16px}
-label{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
-textarea{width:100%;min-height:96px;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px;font-size:17px;resize:vertical}
-textarea:focus{outline:2px solid #93c5fd;border-color:#2563eb}
-select{padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:15px;font-weight:600;background:#fff}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
-button{border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer}
-.btn-mic{background:#dc2626;color:#fff}.btn-mic.listening{background:#991b1b;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{opacity:.65}}
-.btn-main{background:#2563eb;color:#fff}.btn-wa{background:#16a34a;color:#fff}
-.btn-ghost{background:#eef2ff;color:#1e40af}
-.samples button{background:#f1f5f9;color:#334155;font-weight:600;font-size:13.5px;padding:9px 12px}
-.hint{color:#64748b;font-size:13.5px;margin-top:10px}
-#micStatus{font-size:14px;margin-top:10px;color:#b45309;min-height:18px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;color:#64748b;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px;border-bottom:2px solid #e2e8f0}
-td{padding:10px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+body{background:linear-gradient(160deg,#fff7ed 0%,#fdf2f8 32%,#eef2ff 62%,#ecfeff 100%);color:#0f172a;min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 34px}
+header{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
+header img{height:34px;border-radius:8px}
+header .brand{font-weight:900;font-size:18px}header .brand span{color:#7c3aed}
+header a{margin-left:auto;color:#6d28d9;text-decoration:none;font-size:14px;font-weight:700}
+.hero{background:linear-gradient(120deg,#7c3aed,#db2777 48%,#f97316);color:#fff;border-radius:24px;padding:26px 22px 22px;box-shadow:0 18px 44px rgba(190,24,93,.32);margin-bottom:16px;position:relative;overflow:hidden}
+.hero:after{content:"🛒 🧾 🎤 🥚 🍵";position:absolute;right:14px;bottom:8px;font-size:26px;opacity:.35;letter-spacing:6px}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800;margin-bottom:12px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.08;letter-spacing:-.02em}
+h1 .hl{background:linear-gradient(90deg,#fde68a,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#ffe4e6;margin:10px 0 14px;font-size:16.5px;line-height:1.55;max-width:640px}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px}
+.hero-chips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700}
+.card{background:rgba(255,255,255,.94);border:1.5px solid #fff;border-radius:20px;padding:18px;box-shadow:0 12px 34px rgba(76,29,149,.12);margin-bottom:16px}
+.card-shop{border-top:6px solid #f97316}
+.card-order{border-top:6px solid #7c3aed}
+.card-bill{border-top:6px solid #059669}
+.card-rates{border-top:6px solid #0284c7}
+label{font-weight:900;font-size:16px;display:block;margin-bottom:10px}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shop-grid small{display:block;color:#64748b;font-weight:700;margin-bottom:5px}
+.shop-grid input{width:100%;padding:12px;border:1.5px solid #fed7aa;border-radius:12px;font-size:15.5px;background:#fff7ed}
+.shop-grid input:focus{outline:2px solid #fdba74;border-color:#f97316}
+@media(max-width:560px){.shop-grid{grid-template-columns:1fr}}
+.lang-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.lang-chip{padding:9px 14px;border-radius:999px;font-size:14px;font-weight:800;background:#eef2ff;color:#4338ca;border:2px solid #c7d2fe;cursor:pointer;transition:.15s}
+.lang-chip:hover{transform:translateY(-1px)}
+.lang-chip.active{background:linear-gradient(120deg,#7c3aed,#db2777);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(190,24,93,.35)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+textarea{width:100%;min-height:104px;border:2px solid #ddd6fe;border-radius:16px;padding:14px;font-size:17.5px;resize:vertical;background:#faf5ff;line-height:1.5}
+textarea:focus{outline:3px solid #c4b5fd;border-color:#7c3aed;background:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+button{border:0;border-radius:14px;padding:13px 18px;font-size:15px;font-weight:800;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px)}button:active{transform:scale(.98)}
+.btn-mic{background:linear-gradient(120deg,#dc2626,#f97316);color:#fff;box-shadow:0 8px 20px rgba(220,38,38,.35);font-size:16px}
+.btn-mic.listening{background:linear-gradient(120deg,#991b1b,#dc2626);animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(220,38,38,.18)}}
+.btn-done{background:linear-gradient(120deg,#059669,#16a34a);color:#fff;box-shadow:0 8px 20px rgba(5,150,105,.4);font-size:16px}
+.btn-main{background:linear-gradient(120deg,#2563eb,#7c3aed);color:#fff;box-shadow:0 8px 20px rgba(124,58,237,.32)}
+.btn-wa{background:linear-gradient(120deg,#16a34a,#22c55e);color:#fff;box-shadow:0 8px 20px rgba(22,163,74,.32)}
+.btn-print{background:linear-gradient(120deg,#0284c7,#06b6d4);color:#fff}
+.btn-ghost{background:#f1f5f9;color:#334155}
+.btn-sample{background:#fef3c7;color:#92400e;border:1.5px dashed #f59e0b}
+.hint{color:#64748b;font-size:13.5px;margin-top:10px;line-height:1.55}
+#micStatus{font-size:15px;margin-top:12px;color:#9a3412;min-height:22px;font-weight:600;line-height:1.5}
+#micStatus .live-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#dc2626;margin-right:7px;animation:pulse 1s infinite;vertical-align:middle}
+.bill-head{text-align:center;border-bottom:2.5px dashed #a7f3d0;padding-bottom:12px;margin-bottom:6px}
+.bill-shop{font-size:clamp(24px,5vw,34px);font-weight:900;background:linear-gradient(90deg,#059669,#0284c7,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15;word-break:break-word}
+.bill-owner{color:#475569;font-weight:700;margin-top:3px}
+.bill-meta{display:flex;justify-content:space-between;color:#94a3b8;font-size:13px;font-weight:700;margin-top:10px;text-transform:uppercase;letter-spacing:.05em}
+.bill-foot{text-align:center;color:#94a3b8;font-size:11.5px;margin-top:16px;border-top:1.5px dashed #e2e8f0;padding-top:9px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th{text-align:left;color:#64748b;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;padding:9px 6px;border-bottom:2.5px solid #d1fae5}
+td{padding:11px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
 td.num,th.num{text-align:right}
-.total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:14px 6px 2px}
+tbody tr:nth-child(even){background:#f0fdf4}
+.total{display:flex;justify-content:space-between;font-size:22px;font-weight:900;padding:15px 8px 2px;color:#065f46}
 .remove{background:#fee2e2;color:#b91c1c;padding:6px 10px;border-radius:8px;font-size:13px}
-.unknown{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+.unknown{background:#fffbeb;border:1.5px solid #fde68a;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14.5px}
 .unknown b{color:#92400e}
-.empty{color:#94a3b8;text-align:center;padding:22px 0;font-size:15px}
-summary{cursor:pointer;font-weight:700;font-size:15px;padding:6px 0}
+.empty{color:#94a3b8;text-align:center;padding:24px 0;font-size:15.5px}
+summary{cursor:pointer;font-weight:900;font-size:15.5px;padding:6px 0}
 .prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 18px;margin-top:10px}
-.price-row{display:flex;align-items:center;gap:8px;font-size:14px}
+.price-row{display:flex;align-items:center;gap:8px;font-size:14px;background:#f0f9ff;border-radius:10px;padding:6px 10px}
 .price-row span{flex:1}
-.price-row input{width:84px;padding:7px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;text-align:right}
+.price-row input{width:84px;padding:7px 8px;border:1px solid #bae6fd;border-radius:8px;font-size:14px;text-align:right}
 .price-row small{color:#64748b;width:52px}
-footer{text-align:center;color:#64748b;font-size:13.5px;padding:18px 0 4px}
+footer{text-align:center;color:#64748b;font-size:13.5px;padding:16px 0 4px;line-height:1.6}
 footer b{color:#334155}
-@media print{header,.no-print,footer .np{display:none!important}body{background:#fff}.card{box-shadow:none;border:0;padding:0}}
+@media print{
+  body{background:#fff}
+  .no-print,header,.hero{display:none!important}
+  .wrap{max-width:100%;padding:0}
+  .card{box-shadow:none;border:0;border-top:0;border-radius:0;padding:6px 2px;margin:0}
+  .bill-shop{background:none;-webkit-background-clip:initial;color:#000}
+  .bill-head{border-bottom:2px solid #000}
+  tbody tr:nth-child(even){background:#fff}
+  .total{color:#000}
+  .bill-foot{color:#555}
+}
 </style></head><body>
 <div class="wrap">
-<header><img src="../../assets/logo.png" alt="Nexora AI"><div class="brand">Nexora <span>AI</span></div><a href="../../">nexoraai.team</a></header>
+<header class="no-print"><img src="../../assets/logo.png" alt="Nexora AI"><div class="brand">Nexora <span>AI</span></div><a href="../../">nexoraai.team</a></header>
+<section class="hero no-print">
+<div class="hero-badge">🎤 Bolen, list tayyar!</div>
 <h1>Voice <span class="hl">Order Assistant</span></h1>
-<p class="sub">Dukaan ka order bol kar ya likh kar dein — English, Urdu, Pashto, Sindhi ya Saraiki mein. Trained ML model saaf list, total hisaab aur WhatsApp invoice bana deta hai.</p>
-<div class="card no-print">
-<label for="orderText">Apna order bolen ya likhen</label>
+<p class="sub">Dukaan ka order bol kar ya likh kar dein — English, Urdu, Pashto, Sindhi ya Saraiki mein. Trained ML model saaf list, total hisaab, print bill aur WhatsApp invoice bana deta hai.</p>
+<div class="hero-chips"><span>🛒 Kiryana orders</span><span>🧾 Print bill</span><span>💬 WhatsApp invoice</span><span>🤖 Asal ML model</span></div>
+</section>
+
+<div class="card card-shop no-print">
+<label>🏪 Apni dukaan ki tafseel</label>
+<div class="shop-grid">
+<div><small>Dukaan ka naam</small><input id="shopName" type="text" placeholder="Misal: Al-Madina Kiryana Store" autocomplete="organization"></div>
+<div><small>Dukaan daar ka naam</small><input id="ownerName" type="text" placeholder="Misal: Muhammad Ahmed" autocomplete="name"></div>
+</div>
+<p class="hint">Ye naam print bill ke upar aur WhatsApp order mein aayega. Ek dafa likh dein, phone mein save ho jayega.</p>
+</div>
+
+<div class="card card-order no-print">
+<label for="orderText">🗣️ Apna order bolen ya likhen</label>
+<div class="lang-row" id="langChips" role="group" aria-label="Zuban chunein"></div>
+<select id="langSelect" aria-label="Language" class="sr-only"></select>
 <textarea id="orderText" placeholder="Misal: do kilo cheeni, ek darjan anday, aadha kilo chai patti aur ek packet namak"></textarea>
 <div class="row">
-<select id="langSelect" aria-label="Language"></select>
-<button class="btn-mic" id="micBtn">🎤 Bol kar order dein</button>
-<button class="btn-main" id="parseBtn">Order list banayein</button>
-<button class="btn-ghost" id="clearBtn">Saaf karein</button>
+<button type="button" class="btn-mic" id="micBtn">🎤 Bol kar order dein</button>
+<button type="button" class="btn-done" id="doneBtn" hidden>✅ Bas, ho gaya — Enter</button>
+<button type="button" class="btn-main" id="parseBtn">🧾 Order list banayein</button>
+<button type="button" class="btn-ghost" id="clearBtn">Saaf karein</button>
+<button type="button" class="btn-sample" id="sampleBtn">▶ Sample order try karein</button>
 </div>
-<div id="micStatus"></div>
-<div class="row samples" id="samples"></div>
-<p class="hint">Voice Chrome/Android par sab se behtar chalta hai; har language ki voice har browser mein supported nahi hoti. Agar voice na chale to order likh kar bhi waisa hi result milega — extraction trained ML model karta hai, browser ke andar.</p>
+<div id="micStatus" aria-live="polite"></div>
+<p class="hint">Mic ek dafa dabayein, phir araam se saara order bolte jayein — beech mein rukne se band nahi hoga. Jab order mukammal ho jaye to <b>“Bas, ho gaya”</b> dabayein. Voice Chrome/Android par sab se behtar chalta hai; agar voice na chale to order likh kar bhi waisa hi result milega.</p>
 </div>
-<div class="card">
-<label>Order list</label>
+
+<div class="card card-bill" id="billCard">
+<div class="bill-head">
+<div class="bill-shop" id="billShop">Apni Dukaan</div>
+<div class="bill-owner" id="billOwner"></div>
+<div class="bill-meta"><span>Order Bill</span><span id="billDate"></span></div>
+</div>
 <div id="orderOut"></div>
 <div id="unknownOut"></div>
+<div class="bill-foot">Powered by Nexora AI — Built by Shahab Ullah Khattak · nexoraai.team</div>
 <div class="row no-print">
-<button class="btn-wa" id="waBtn">WhatsApp par bhejein</button>
-<button class="btn-ghost" id="printBtn">Print / PDF</button>
+<button type="button" class="btn-wa" id="waBtn">💬 WhatsApp par bhejein</button>
+<button type="button" class="btn-print" id="printBtn">🖨️ Bill print / PDF</button>
 </div>
 </div>
-<div class="card no-print">
+
+<div class="card card-rates no-print">
 <details>
-<summary>Rate list — dukaan daar apne rate badal sakta hai (PKR)</summary>
+<summary>💰 Rate list — dukaan daar apne rate badal sakta hai (PKR)</summary>
 <p class="hint">Ye takhmini rate hain. Apni dukaan ke rate likh dein, total khud badal jayega.</p>
 <div class="prices" id="priceList"></div>
 </details>
 </div>
-<footer>Built by <b>Shahab Ullah Khattak</b>, Founder of Nexora AI, 2026<br><span class="np">Free demo by Nexora AI — aisi automation apni dukaan ke liye: <a href="../../">nexoraai.team</a></span></footer>
+<footer class="no-print">Built by <b>Shahab Ullah Khattak</b>, Founder of Nexora AI, 2026<br><span class="np">Free demo by Nexora AI — aisi automation apni dukaan ke liye: <a href="../../">nexoraai.team</a></span></footer>
 </div>
 
-<script>window.MODEL_URL="model.json";</script><script>const CATALOG=[{"name": "Cheeni (Sugar)", "urdu": "چینی", "unit": "kg", "price_pkr": 175, "aliases": ["cheeni", "chini", "sugar", "چینی", "شکر"]}, {"name": "Atta (Flour)", "urdu": "آٹا", "unit": "kg", "price_pkr": 115, "aliases": ["atta", "aata", "flour", "آٹا"]}, {"name": "Chawal (Rice)", "urdu": "چاول", "unit": "kg", "price_pkr": 320, "aliases": ["chawal", "rice", "چاول"]}, {"name": "Chai Patti (Tea)", "urdu": "چائے پتی", "unit": "packet", "price_pkr": 480, "aliases": ["chai patti", "chai", "tea leaves", "tea", "چائے پتی", "چائے"]}, {"name": "Doodh (Milk)", "urdu": "دودھ", "unit": "liter", "price_pkr": 220, "aliases": ["doodh", "milk", "دودھ"]}, {"name": "Anday (Eggs)", "urdu": "انڈے", "unit": "darjan", "price_pkr": 360, "aliases": ["anday", "anda", "eggs", "egg", "انڈے", "انڈا"]}, {"name": "Ghee", "urdu": "گھی", "unit": "kg", "price_pkr": 620, "aliases": ["ghee", "گھی"]}, {"name": "Tail (Cooking Oil)", "urdu": "تیل", "unit": "liter", "price_pkr": 560, "aliases": ["tail", "cooking oil", "oil", "تیل"]}, {"name": "Daal Chana", "urdu": "دال چنا", "unit": "kg", "price_pkr": 300, "aliases": ["daal chana", "dal chana", "chana daal", "دال چنا"]}, {"name": "Daal Masoor", "urdu": "دال مسور", "unit": "kg", "price_pkr": 340, "aliases": ["daal masoor", "dal masoor", "masoor", "دال مسور", "مسور"]}, {"name": "Daal Moong", "urdu": "دال مونگ", "unit": "kg", "price_pkr": 380, "aliases": ["daal moong", "moong", "دال مونگ", "مونگ"]}, {"name": "Namak (Salt)", "urdu": "نمک", "unit": "packet", "price_pkr": 60, "aliases": ["namak", "salt", "نمک"]}, {"name": "Laal Mirch (Red Chilli)", "urdu": "لال مرچ", "unit": "packet", "price_pkr": 150, "aliases": ["laal mirch", "lal mirch", "red chilli", "red chili", "mirch powder", "لال مرچ"]}, {"name": "Haldi (Turmeric)", "urdu": "ہلدی", "unit": "packet", "price_pkr": 120, "aliases": ["haldi", "turmeric", "ہلدی"]}, {"name": "Sabun (Soap)", "urdu": "صابن", "unit": "piece", "price_pkr": 130, "aliases": ["sabun", "soap", "صابن"]}, {"name": "Shampoo", "urdu": "شیمپو", "unit": "bottle", "price_pkr": 480, "aliases": ["shampoo", "شیمپو"]}, {"name": "Bread", "urdu": "بریڈ", "unit": "packet", "price_pkr": 130, "aliases": ["bread", "بریڈ", "ڈبل روٹی"]}, {"name": "Dahi (Yogurt)", "urdu": "دہی", "unit": "kg", "price_pkr": 240, "aliases": ["dahi", "yogurt", "yoghurt", "دہی"]}, {"name": "Aloo (Potato)", "urdu": "آلو", "unit": "kg", "price_pkr": 90, "aliases": ["aloo", "alu", "potato", "potatoes", "آلو"]}, {"name": "Pyaaz (Onion)", "urdu": "پیاز", "unit": "kg", "price_pkr": 130, "aliases": ["pyaaz", "pyaz", "onion", "onions", "پیاز"]}, {"name": "Tamatar (Tomato)", "urdu": "ٹماٹر", "unit": "kg", "price_pkr": 160, "aliases": ["tamatar", "tomato", "tomatoes", "ٹماٹر"]}, {"name": "Murghi (Chicken)", "urdu": "مرغی", "unit": "kg", "price_pkr": 560, "aliases": ["murghi", "chicken", "مرغی", "چکن"]}, {"name": "Gosht (Beef)", "urdu": "گوشت", "unit": "kg", "price_pkr": 1250, "aliases": ["gosht", "beef", "meat", "گوشت"]}, {"name": "Biscuit", "urdu": "بسکٹ", "unit": "packet", "price_pkr": 90, "aliases": ["biscuit", "biscuits", "بسکٹ"]}, {"name": "Juice", "urdu": "جوس", "unit": "bottle", "price_pkr": 320, "aliases": ["juice", "جوس"]}, {"name": "Pani (Water)", "urdu": "پانی", "unit": "bottle", "price_pkr": 90, "aliases": ["pani", "paani", "water", "پانی"]}, {"name": "Makhan (Butter)", "urdu": "مکھن", "unit": "packet", "price_pkr": 380, "aliases": ["makhan", "butter", "مکھن"]}, {"name": "Besan", "urdu": "بیسن", "unit": "kg", "price_pkr": 260, "aliases": ["besan", "بیسن"]}, {"name": "Sooji (Semolina)", "urdu": "سوجی", "unit": "kg", "price_pkr": 180, "aliases": ["sooji", "suji", "semolina", "سوجی"]}, {"name": "Ketchup", "urdu": "کیچپ", "unit": "bottle", "price_pkr": 350, "aliases": ["ketchup", "کیچپ"]}, {"name": "Noodles", "urdu": "نوڈلز", "unit": "packet", "price_pkr": 80, "aliases": ["noodles", "noodle", "maggi", "نوڈلز"]}, {"name": "Coffee", "urdu": "کافی", "unit": "packet", "price_pkr": 650, "aliases": ["coffee", "کافی"]}, {"name": "Adrak (Ginger)", "urdu": "ادرک", "unit": "kg", "price_pkr": 500, "aliases": ["adrak", "ginger", "ادرک"]}, {"name": "Lehsan (Garlic)", "urdu": "لہسن", "unit": "kg", "price_pkr": 600, "aliases": ["lehsan", "lasan", "garlic", "لہسن"]}, {"name": "Hari Mirch (Green Chilli)", "urdu": "ہری مرچ", "unit": "kg", "price_pkr": 200, "aliases": ["hari mirch", "green chilli", "green chili", "ہری مرچ"]}, {"name": "Nimbu (Lemon)", "urdu": "لیموں", "unit": "darjan", "price_pkr": 240, "aliases": ["nimbu", "lemon", "lemons", "لیموں"]}, {"name": "Seb (Apple)", "urdu": "سیب", "unit": "kg", "price_pkr": 350, "aliases": ["seb", "apple", "apples", "سیب"]}, {"name": "Kela (Banana)", "urdu": "کیلا", "unit": "darjan", "price_pkr": 220, "aliases": ["kela", "kelay", "banana", "bananas", "کیلا", "کیلے"]}, {"name": "Dhania Powder", "urdu": "دھنیا پاؤڈر", "unit": "packet", "price_pkr": 130, "aliases": ["dhania", "coriander", "دھنیا"]}, {"name": "Garam Masala", "urdu": "گرم مصالحہ", "unit": "packet", "price_pkr": 180, "aliases": ["garam masala", "گرم مصالحہ"]}, {"name": "Surf (Detergent)", "urdu": "سرف", "unit": "packet", "price_pkr": 420, "aliases": ["surf", "detergent", "washing powder", "سرف"]}];
+<script>window.MODEL_URL="model.json";</script>
+<script>
+const CATALOG=[{"name": "Cheeni (Sugar)", "urdu": "چینی", "unit": "kg", "price_pkr": 175, "aliases": ["cheeni", "chini", "sugar", "چینی", "شکر"]}, {"name": "Atta (Flour)", "urdu": "آٹا", "unit": "kg", "price_pkr": 115, "aliases": ["atta", "aata", "flour", "آٹا"]}, {"name": "Chawal (Rice)", "urdu": "چاول", "unit": "kg", "price_pkr": 320, "aliases": ["chawal", "rice", "چاول"]}, {"name": "Chai Patti (Tea)", "urdu": "چائے پتی", "unit": "packet", "price_pkr": 480, "aliases": ["chai patti", "chai", "tea leaves", "tea", "چائے پتی", "چائے"]}, {"name": "Doodh (Milk)", "urdu": "دودھ", "unit": "liter", "price_pkr": 220, "aliases": ["doodh", "milk", "دودھ"]}, {"name": "Anday (Eggs)", "urdu": "انڈے", "unit": "darjan", "price_pkr": 360, "aliases": ["anday", "anda", "eggs", "egg", "انڈے", "انڈا"]}, {"name": "Ghee", "urdu": "گھی", "unit": "kg", "price_pkr": 620, "aliases": ["ghee", "گھی"]}, {"name": "Tail (Cooking Oil)", "urdu": "تیل", "unit": "liter", "price_pkr": 560, "aliases": ["tail", "cooking oil", "oil", "تیل"]}, {"name": "Daal Chana", "urdu": "دال چنا", "unit": "kg", "price_pkr": 300, "aliases": ["daal chana", "dal chana", "chana daal", "دال چنا"]}, {"name": "Daal Masoor", "urdu": "دال مسور", "unit": "kg", "price_pkr": 340, "aliases": ["daal masoor", "dal masoor", "masoor", "دال مسور", "مسور"]}, {"name": "Daal Moong", "urdu": "دال مونگ", "unit": "kg", "price_pkr": 380, "aliases": ["daal moong", "moong", "دال مونگ", "مونگ"]}, {"name": "Namak (Salt)", "urdu": "نمک", "unit": "packet", "price_pkr": 60, "aliases": ["namak", "salt", "نمک"]}, {"name": "Laal Mirch (Red Chilli)", "urdu": "لال مرچ", "unit": "packet", "price_pkr": 150, "aliases": ["laal mirch", "lal mirch", "red chilli", "red chili", "mirch powder", "لال مرچ"]}, {"name": "Haldi (Turmeric)", "urdu": "ہلدی", "unit": "packet", "price_pkr": 120, "aliases": ["haldi", "turmeric", "ہلدی"]}, {"name": "Sabun (Soap)", "urdu": "صابن", "unit": "piece", "price_pkr": 130, "aliases": ["sabun", "soap", "صابن"]}, {"name": "Shampoo", "urdu": "شیمپو", "unit": "bottle", "price_pkr": 480, "aliases": ["shampoo", "شیمپو"]}, {"name": "Bread", "urdu": "بریڈ", "unit": "packet", "price_pkr": 130, "aliases": ["bread", "بریڈ", "ڈبل روٹی"]}, {"name": "Dahi (Yogurt)", "urdu": "دہی", "unit": "kg", "price_pkr": 240, "aliases": ["dahi", "yogurt", "yoghurt", "دہی"]}, {"name": "Aloo (Potato)", "urdu": "آلو", "unit": "kg", "price_pkr": 90, "aliases": ["aloo", "alu", "potato", "potatoes", "آلو"]}, {"name": "Pyaaz (Onion)", "urdu": "پیاز", "unit": "kg", "price_pkr": 130, "aliases": ["pyaaz", "pyaz", "onion", "onions", "پیاز"]}, {"name": "Tamatar (Tomato)", "urdu": "ٹماٹر", "unit": "kg", "price_pkr": 160, "aliases": ["tamatar", "tomato", "tomatoes", "ٹماٹر"]}, {"name": "Murghi (Chicken)", "urdu": "مرغی", "unit": "kg", "price_pkr": 560, "aliases": ["murghi", "chicken", "مرغی", "چکن"]}, {"name": "Gosht (Beef)", "urdu": "گوشت", "unit": "kg", "price_pkr": 1250, "aliases": ["gosht", "beef", "meat", "گوشت"]}, {"name": "Biscuit", "urdu": "بسکٹ", "unit": "packet", "price_pkr": 90, "aliases": ["biscuit", "biscuits", "بسکٹ"]}, {"name": "Juice", "urdu": "جوس", "unit": "bottle", "price_pkr": 320, "aliases": ["juice", "جوس"]}, {"name": "Pani (Water)", "urdu": "پانی", "unit": "bottle", "price_pkr": 90, "aliases": ["pani", "paani", "water", "پانی"]}, {"name": "Makhan (Butter)", "urdu": "مکھن", "unit": "packet", "price_pkr": 380, "aliases": ["makhan", "butter", "مکھن"]}, {"name": "Besan", "urdu": "بیسن", "unit": "kg", "price_pkr": 260, "aliases": ["besan", "بیسن"]}, {"name": "Sooji (Semolina)", "urdu": "سوجی", "unit": "kg", "price_pkr": 180, "aliases": ["sooji", "suji", "semolina", "سوجی"]}, {"name": "Ketchup", "urdu": "کیچپ", "unit": "bottle", "price_pkr": 350, "aliases": ["ketchup", "کیچپ"]}, {"name": "Noodles", "urdu": "نوڈلز", "unit": "packet", "price_pkr": 80, "aliases": ["noodles", "noodle", "maggi", "نوڈلز"]}, {"name": "Coffee", "urdu": "کافی", "unit": "packet", "price_pkr": 650, "aliases": ["coffee", "کافی"]}, {"name": "Adrak (Ginger)", "urdu": "ادرک", "unit": "kg", "price_pkr": 500, "aliases": ["adrak", "ginger", "ادرک"]}, {"name": "Lehsan (Garlic)", "urdu": "لہسن", "unit": "kg", "price_pkr": 600, "aliases": ["lehsan", "lasan", "garlic", "لہسن"]}, {"name": "Hari Mirch (Green Chilli)", "urdu": "ہری مرچ", "unit": "kg", "price_pkr": 200, "aliases": ["hari mirch", "green chilli", "green chili", "ہری مرچ"]}, {"name": "Nimbu (Lemon)", "urdu": "لیموں", "unit": "darjan", "price_pkr": 240, "aliases": ["nimbu", "lemon", "lemons", "لیموں"]}, {"name": "Seb (Apple)", "urdu": "سیب", "unit": "kg", "price_pkr": 350, "aliases": ["seb", "apple", "apples", "سیب"]}, {"name": "Kela (Banana)", "urdu": "کیلا", "unit": "darjan", "price_pkr": 220, "aliases": ["kela", "kelay", "banana", "bananas", "کیلا", "کیلے"]}, {"name": "Dhania Powder", "urdu": "دھنیا پاؤڈر", "unit": "packet", "price_pkr": 130, "aliases": ["dhania", "coriander", "دھنیا"]}, {"name": "Garam Masala", "urdu": "گرم مصالحہ", "unit": "packet", "price_pkr": 180, "aliases": ["garam masala", "گرم مصالحہ"]}, {"name": "Surf (Detergent)", "urdu": "سرف", "unit": "packet", "price_pkr": 420, "aliases": ["surf", "detergent", "washing powder", "سرف"]}];
+
+</script>
+<script>
 "use strict";
 /* In-browser inference for the trained logistic-regression models.
    Feature extraction mirrors ml/features.py exactly. The model weights
@@ -199,19 +268,47 @@ function unitFactor(baseUnit, unit) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { extractOrder, unitFactor, tokenize, predict, tokenFeatures, spanFeatures };
 }
+
+</script>
+<script>
 "use strict";
 const LANGS = {
-  ur:  { label: "Urdu (اردو)", speech: "ur-PK", sample: "do kilo cheeni, ek darjan anday, aadha kilo chai patti aur ek packet namak" },
-  en:  { label: "English", speech: "en-PK", sample: "two kg sugar, one dozen eggs, half kg tea and one packet salt" },
-  ps:  { label: "Pashto (پښتو)", speech: "ps-AF", sample: "دوه کيلو بوره، يو درجن هګۍ او درې پاکټ بسکټ" },
-  sd:  { label: "Sindhi (سنڌي)", speech: "sd-PK", sample: "ٻه ڪلو کنڊ، هڪ درجن آنا ۽ ٽي پيڪٽ بسڪٽ" },
-  skr: { label: "Saraiki (سرائیکی)", speech: "skr-PK", sample: "ڈو کلو کھنڈ، ہک درجن آنڈے تے ترے پیکٹ بسکٹ" }
+  ur:  { label: "اردو Urdu", speech: "ur-PK", dir: "rtl", htmlLang: "ur", sample: "do kilo cheeni, ek darjan anday, aadha kilo chai patti aur ek packet namak" },
+  en:  { label: "English", speech: "en-PK", dir: "ltr", htmlLang: "en", sample: "two kg sugar, one dozen eggs, half kg tea and one packet salt" },
+  ps:  { label: "پښتو Pashto", speech: "ps-AF", dir: "rtl", htmlLang: "ps", sample: "دوه کيلو بوره، يو درجن هګۍ او درې پاکټ بسکټ" },
+  sd:  { label: "سنڌي Sindhi", speech: "sd-PK", dir: "rtl", htmlLang: "sd", sample: "ٻه ڪلو کنڊ، هڪ درجن آنا ۽ ٽي پيڪٽ بسڪٽ" },
+  skr: { label: "سرائیکی Saraiki", speech: "skr-PK", dir: "rtl", htmlLang: "skr", sample: "ڈو کلو کھنڈ، ہک درجن آنڈے تے ترے پیکٹ بسکٹ" }
 };
 const prices = CATALOG.map(c => c.price_pkr);
 let MODEL = null, current = { rows: [], unknown: [] };
 const $ = id => document.getElementById(id);
 const fmt = n => "Rs " + Math.round(n).toLocaleString("en-PK");
 const qtyFmt = q => (Math.round(q * 100) / 100).toString();
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function shopDetails() {
+  return { shop: $("shopName").value.trim(), owner: $("ownerName").value.trim() };
+}
+function renderBillHead() {
+  const { shop, owner } = shopDetails();
+  $("billShop").textContent = shop || "Apni Dukaan";
+  $("billOwner").textContent = owner ? "Dukaan daar: " + owner : "";
+  $("billDate").textContent = new Date().toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" });
+}
+function initShop() {
+  try {
+    $("shopName").value = localStorage.getItem("nexoraVoiceShop") || "";
+    $("ownerName").value = localStorage.getItem("nexoraVoiceOwner") || "";
+  } catch (e) { /* localStorage unavailable */ }
+  ["shopName", "ownerName"].forEach(id => $(id).addEventListener("input", () => {
+    try {
+      localStorage.setItem("nexoraVoiceShop", $("shopName").value);
+      localStorage.setItem("nexoraVoiceOwner", $("ownerName").value);
+    } catch (e) { /* ignore */ }
+    renderBillHead();
+  }));
+  renderBillHead();
+}
 
 function renderPrices() {
   $("priceList").innerHTML = CATALOG.map((c, i) =>
@@ -223,14 +320,14 @@ function renderPrices() {
 function renderOrder() {
   const out = $("orderOut");
   if (!current.rows.length) {
-    out.innerHTML = '<div class="empty">Abhi koi order nahi. Upar bolen, likhen ya sample dabayein.</div>';
+    out.innerHTML = '<div class="empty">Abhi koi order nahi. Upar bolen ya likhen, list yahan ban jayegi.</div>';
   } else {
     let total = 0;
     const trs = current.rows.map((r, idx) => {
       const c = CATALOG[r.itemIndex];
       const amount = r.qty * unitFactor(c.unit, r.unit) * prices[r.itemIndex];
       total += amount;
-      return `<tr><td><b>${c.name}</b><br><small>${c.urdu}</small></td><td class="num">${qtyFmt(r.qty)} ${r.unit}</td><td class="num">${fmt(prices[r.itemIndex])}/${c.unit}</td><td class="num"><b>${fmt(amount)}</b></td><td class="no-print"><button class="remove" data-remove="${idx}">Hataein</button></td></tr>`;
+      return `<tr><td><b>${c.name}</b><br><small>${c.urdu}</small></td><td class="num">${qtyFmt(r.qty)} ${r.unit}</td><td class="num">${fmt(prices[r.itemIndex])}/${c.unit}</td><td class="num"><b>${fmt(amount)}</b></td><td class="no-print"><button type="button" class="remove" data-remove="${idx}">Hataein</button></td></tr>`;
     }).join("");
     out.innerHTML = `<table><thead><tr><th>Item</th><th class="num">Miqdaar</th><th class="num">Rate</th><th class="num">Raqam</th><th class="no-print"></th></tr></thead><tbody>${trs}</tbody></table>
     <div class="total"><span>Total</span><span>${fmt(total)}</span></div>`;
@@ -239,7 +336,7 @@ function renderOrder() {
     }));
   }
   $("unknownOut").innerHTML = current.unknown.length ?
-    `<div class="unknown"><b>Rate confirm karein:</b> ye cheezein rate list mein nahi mili, dukaan daar se rate pooch lein — ${current.unknown.map(u => "“" + u.replace(/</g, "&lt;") + "”").join(", ")}</div>` : "";
+    `<div class="unknown"><b>Rate confirm karein:</b> ye cheezein rate list mein nahi mili, dukaan daar se rate pooch lein — ${current.unknown.map(u => "“" + esc(u) + "”").join(", ")}</div>` : "";
 }
 function doParse() {
   if (!MODEL) return;
@@ -250,13 +347,35 @@ function doParse() {
 function init() {
   const sel = $("langSelect");
   sel.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
-  $("samples").innerHTML = Object.entries(LANGS).map(([k, v]) =>
-    `<button data-lang="${k}">Sample: ${v.label}</button>`).join("");
-  document.querySelectorAll("#samples button").forEach(b => b.addEventListener("click", () => {
-    sel.value = b.dataset.lang;
-    $("orderText").value = LANGS[b.dataset.lang].sample;
+  /* Language chips ONLY change the language. They never insert a sample
+     or any items — that was the old bug (sample buttons were labelled by
+     language, so tapping a language added doodh/biscuit to the order). */
+  const chips = $("langChips");
+  chips.innerHTML = Object.entries(LANGS).map(([k, v]) =>
+    `<button type="button" class="lang-chip${k === sel.value ? " active" : ""}" data-lang="${k}">${v.label}</button>`).join("");
+  function setLang(k) {
+    sel.value = k;
+    chips.querySelectorAll(".lang-chip").forEach(c => c.classList.toggle("active", c.dataset.lang === k));
+    /* Script + direction follow the chosen language: Urdu/Pashto/Sindhi/
+       Saraiki speech (ur-PK/ps-AF/sd-PK/skr-PK) is transcribed by the
+       browser in that language's own script and shown RTL; English is
+       transcribed in English and shown LTR. Typed Roman Urdu still works
+       in any mode — the ML model handles Roman and native script. */
+    const ta = $("orderText");
+    ta.dir = LANGS[k].dir; ta.lang = LANGS[k].htmlLang;
+    ta.style.textAlign = LANGS[k].dir === "rtl" ? "right" : "left";
+    $("orderOut").dir = LANGS[k].dir;
+    $("unknownOut").dir = LANGS[k].dir;
+    $("micStatus").textContent = "Zuban: " + LANGS[k].label + " — ab bolen ya likhen.";
+  }
+  setLang(sel.value);
+  chips.querySelectorAll(".lang-chip").forEach(c => c.addEventListener("click", () => setLang(c.dataset.lang)));
+  sel.addEventListener("change", () => setLang(sel.value));
+  /* Sample only on this explicit button, in the currently chosen language. */
+  $("sampleBtn").addEventListener("click", () => {
+    $("orderText").value = LANGS[sel.value].sample;
     doParse();
-  }));
+  });
   $("parseBtn").addEventListener("click", doParse);
   $("orderText").addEventListener("input", doParse);
   $("clearBtn").addEventListener("click", () => { $("orderText").value = ""; current = { rows: [], unknown: [] }; renderOrder(); });
@@ -268,41 +387,103 @@ function init() {
       const amount = r.qty * unitFactor(c.unit, r.unit) * prices[r.itemIndex]; total += amount;
       return `• ${c.name} — ${qtyFmt(r.qty)} ${r.unit} = ${fmt(amount)}`;
     });
-    let msg = "Assalam o Alaikum, mera order:\n" + lines.join("\n") + `\n\nTotal: ${fmt(total)}`;
+    const { shop, owner } = shopDetails();
+    let msg = "";
+    if (shop) msg += "*" + shop + "*\n";
+    if (owner) msg += "Dukaan daar: " + owner + "\n";
+    msg += "Assalam o Alaikum, mera order:\n" + lines.join("\n") + `\n\nTotal: ${fmt(total)}`;
     if (current.unknown.length) msg += "\nRate confirm karein: " + current.unknown.join(", ");
     msg += "\n— Nexora AI Voice Order Assistant se bheja gaya";
     window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
   });
-  $("printBtn").addEventListener("click", () => window.print());
+  $("printBtn").addEventListener("click", () => { renderBillHead(); window.print(); });
 
+  /* Continuous listening: one tap starts, it keeps listening across
+     pauses and items (auto-restarting whenever the browser ends a
+     session) until the user taps "Bas, ho gaya — Enter". */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const micBtn = $("micBtn"), micStatus = $("micStatus");
+  const micBtn = $("micBtn"), doneBtn = $("doneBtn"), micStatus = $("micStatus");
   if (!SR) {
     micStatus.textContent = "Is browser mein voice recognition nahi hai. Chrome ya Android par kholein, ya order likh dein — result waisa hi milega.";
     micBtn.disabled = true; micBtn.style.opacity = .5;
   } else {
-    let rec = null, listening = false;
-    micBtn.addEventListener("click", () => {
-      if (listening) { rec.stop(); return; }
+    let rec = null, wantListening = false, finalSeen = 0;
+    function setListeningUI(on) {
+      micBtn.classList.toggle("listening", on);
+      micBtn.textContent = on ? "🎤 Sun raha hun…" : "🎤 Bol kar order dein";
+      micBtn.disabled = on;
+      doneBtn.hidden = !on;
+    }
+    function startRec() {
       const lang = LANGS[sel.value];
-      rec = new SR(); rec.lang = lang.speech; rec.interimResults = true; rec.continuous = false;
-      rec.onstart = () => { listening = true; micBtn.classList.add("listening"); micBtn.textContent = "⏹ Sun raha hun… rokne ke liye dabayein"; micStatus.textContent = "Boliye (" + lang.label + ")…"; };
+      rec = new SR();
+      rec.lang = lang.speech;
+      rec.interimResults = true;
+      rec.continuous = true;
+      finalSeen = 0;
+      rec.onstart = () => {
+        setListeningUI(true);
+        micStatus.innerHTML = '<span class="live-dot"></span>Sun raha hun (' + lang.label + ") — saara order araam se bolte jayein, khatam ho to “Bas, ho gaya” dabayein.";
+      };
       rec.onresult = e => {
-        let final = "", interim = "";
-        for (const res of e.results) { if (res.isFinal) final += res[0].transcript; else interim += res[0].transcript; }
-        if (final) { const ta = $("orderText"); ta.value = (ta.value ? ta.value.replace(/[, ]+$/, "") + ", " : "") + final.trim(); doParse(); }
-        if (interim) micStatus.textContent = "Sun raha hun: " + interim;
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const res = e.results[i];
+          if (res.isFinal) {
+            if (i < finalSeen) continue;
+            finalSeen = i + 1;
+            const text = res[0].transcript.trim();
+            if (text) {
+              const ta = $("orderText");
+              ta.value = (ta.value ? ta.value.replace(/[, ]+$/, "") + ", " : "") + text;
+              doParse();
+            }
+          } else {
+            interim += res[0].transcript;
+          }
+        }
+        micStatus.innerHTML = '<span class="live-dot"></span>Sun raha hun…' +
+          (interim ? " <i>" + esc(interim.trim()) + "</i>" : " bolte jayein, khatam ho to “Bas, ho gaya” dabayein.");
       };
       rec.onerror = e => {
-        micStatus.textContent = (e.error === "language-not-supported")
-          ? "Is browser mein " + lang.label + " voice supported nahi hai. Order likh dein, ya Urdu/English voice try karein — list phir bhi ban jayegi."
-          : "Voice mein masla aaya (" + e.error + "). Mic ki ijazat dein ya order likh dein.";
+        if (e.error === "language-not-supported") {
+          wantListening = false; setListeningUI(false);
+          micStatus.textContent = "Is browser mein " + lang.label + " voice supported nahi hai. Order likh dein, ya Urdu/English voice try karein — list phir bhi ban jayegi.";
+        } else if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+          wantListening = false; setListeningUI(false);
+          micStatus.textContent = "Mic ki ijazat nahi mili. Browser mein mic allow karein, ya order likh dein.";
+        }
+        /* "no-speech" / "aborted" / "network": stay in listening mode,
+           onend will auto-restart. */
       };
-      rec.onend = () => { listening = false; micBtn.classList.remove("listening"); micBtn.textContent = "🎤 Bol kar order dein"; };
-      rec.start();
+      rec.onend = () => {
+        if (wantListening) {
+          /* Browser ended the session (pause/timeout) — restart so
+             listening continues until the user taps Done. */
+          setTimeout(() => { if (wantListening) { try { startRec(); } catch (err) { /* retry next end */ } } }, 250);
+        } else {
+          setListeningUI(false);
+        }
+      };
+      try { rec.start(); } catch (err) { /* already started */ }
+    }
+    micBtn.addEventListener("click", () => {
+      if (wantListening) return;
+      wantListening = true;
+      startRec();
+    });
+    doneBtn.addEventListener("click", () => {
+      wantListening = false;
+      if (rec) { try { rec.stop(); } catch (err) { /* ignore */ } }
+      setListeningUI(false);
+      doParse();
+      micStatus.textContent = current.rows.length
+        ? "Ho gaya! Order list tayyar hai — neechay bill dekh lein, WhatsApp ya print kar sakte hain."
+        : "Ho gaya, lekin order samajh nahi aaya. Dobara bolen ya likh dein.";
     });
   }
 
+  initShop();
   renderPrices(); renderOrder();
   fetch(window.MODEL_URL || "js/model.json")
     .then(r => r.json())
@@ -310,6 +491,7 @@ function init() {
     .catch(() => { $("micStatus").textContent = "Model load nahi hua, page refresh karein."; });
 }
 document.addEventListener("DOMContentLoaded", init);
+
 </script>
 <script data-goatcounter="https://nexoraailabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
