@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexora Business Agent — Sample</title>
+<style>
+:root{--navy:#0b1f4a;--blue:#1769e0;--teal:#00b8a9;--bg:#f3f6fc;--card:#fff;--ink:#14213d;--mut:#64748b;--amber:#f59e0b;--red:#e11d48;--green:#059669;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:22px 18px 18px}
+.wrap{max-width:1120px;margin:auto}.brand{font-weight:900;letter-spacing:.5px}.brand span{color:#7dd3fc}
+h1{margin:8px 0 4px;font-size:clamp(24px,4vw,38px)}header p{margin:0;opacity:.9;max-width:760px;line-height:1.5}
+.badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:5px 10px;border-radius:999px;font-size:12px;margin-top:12px}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 18px;position:sticky;top:0;background:rgba(243,246,252,.95);backdrop-filter:blur(8px);z-index:5}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:999px;font-weight:700;cursor:pointer;color:var(--ink)}
+nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1120px;margin:auto;padding:4px 18px 40px}
+section{display:none}section.active{display:block;animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+.card h2,.card h3{margin:0 0 8px}.mut{color:var(--mut);line-height:1.55}.kpi{font-size:32px;font-weight:900;color:var(--navy)}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;background:#fff}
+textarea{min-height:96px;resize:vertical}
+.btn{background:var(--blue);color:#fff;border:0;padding:12px 16px;border-radius:12px;font-weight:800;cursor:pointer;margin-top:12px}
+.btn.teal{background:var(--teal)}.btn.dark{background:var(--navy)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red)}.btn.green{background:var(--green)}.btn.small{padding:8px 11px;margin-top:0;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row .btn{flex:0 0 auto}
+.item{border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:10px;background:#fbfdff}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;background:#dbeafe;color:#1e40af}
+.pill.warn{background:#fef3c7;color:#92400e}.pill.bad{background:#ffe4e6;color:#9f1239}.pill.ok{background:#d1fae5;color:#065f46}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);font-size:14px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:13px 18px;border-radius:999px;font-weight:700;transition:.3s;z-index:20;max-width:92vw;text-align:center}
+#toast.show{transform:translateX(-50%)}
+footer{text-align:center;color:var(--mut);padding:24px;font-size:13px}
+pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:16px;border-radius:14px;line-height:1.55;overflow:auto}
+@media(max-width:640px){.row>*{flex:1 1 100%}.row .btn{flex:1 1 100%}th:nth-child(3),td:nth-child(3){display:none}}
+</style></head><body>
+<header><div class="wrap"><div class="brand">nexora <span>AI</span></div>
+<h1>Business Agent</h1><p>Your shop assistant that drafts emails and WhatsApp replies, watches stock and customer feedback, reminds you about posts and meetings, and sends you one clear report every evening. Nothing is sent without your approval.</p>
+<span class="badge">Sample version — try every button. Real Gmail, Drive and WhatsApp connect in the paid setup.</span></div></header>
+
+<nav id="nav"></nav>
+<main>
+<section id="overview" class="active">
+ <div class="grid">
+  <div class="card"><div class="mut">Waiting for your approval</div><div class="kpi" id="kpiApproval">0</div><p class="mut">Drafts the agent prepared. You approve or reject — nothing goes out alone.</p><button class="btn" onclick="go('approvals')">Review approvals</button></div>
+  <div class="card"><div class="mut">Low stock alerts</div><div class="kpi" id="kpiStock">0</div><p class="mut">Items that may finish soon.</p><button class="btn teal" onclick="go('stock')">Check stock</button></div>
+  <div class="card"><div class="mut">Customer feedback today</div><div class="kpi" id="kpiFeedback">0</div><p class="mut" id="kpiFeedbackSub"></p><button class="btn dark" onclick="go('feedback')">See feedback</button></div>
+  <div class="card"><div class="mut">Today's sales (sample)</div><div class="kpi">Rs 48,650</div><p class="mut">Evening report will summarise sales, feedback, stock and pending work.</p><button class="btn" onclick="go('report')">Make evening report</button></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h2>Agent alerts for the owner</h2><p class="mut">The agent speaks first when something needs attention.</p><div id="alerts"></div></div>
+</section>
+
+<section id="email"><div class="grid">
+ <div class="card"><h2>Email draft</h2><p class="mut">Paste a customer email. The agent writes a polite reply for your approval.</p>
+ <label>Customer name</label><input id="emailName" value="Ali Raza">
+ <label>Customer message</label><textarea id="emailMsg">Assalam o Alaikum, I ordered a mobile cover yesterday. When will it be delivered? Also, can I change the colour to black?</textarea>
+ <label>Tone</label><select id="emailTone"><option>Friendly</option><option>Formal</option><option>Short</option></select>
+ <button class="btn" onclick="makeEmail()">Write draft</button></div>
+ <div class="card"><h3>Draft</h3><textarea id="emailDraft" style="min-height:220px" placeholder="Your draft will appear here. You can edit it before approval."></textarea>
+ <div class="row"><button class="btn green" onclick="queueDraft('Email',document.getElementById('emailDraft').value)">Send for approval</button><button class="btn ghost" onclick="copyText('emailDraft')">Copy</button></div></div>
+</div></section>
+
+<section id="whatsapp"><div class="grid">
+ <div class="card"><h2>WhatsApp reply draft</h2><p class="mut">Customer messages on WhatsApp. The agent drafts the answer; you approve before it is sent.</p>
+ <label>Customer name</label><input id="waName" value="Fatima">
+ <label>WhatsApp message</label><textarea id="waMsg">Bhai, ye shoes size 42 mein available hain? Price bhi bata dein.</textarea>
+ <label>Answer facts (price, stock, timing)</label><input id="waFacts" value="Size 42 available, Rs 3,499, delivery 2 days">
+ <button class="btn teal" onclick="makeWA()">Write WhatsApp draft</button></div>
+ <div class="card"><h3>Draft</h3><textarea id="waDraft" style="min-height:200px" placeholder="WhatsApp draft will appear here."></textarea>
+ <div class="row"><button class="btn green" onclick="queueDraft('WhatsApp',document.getElementById('waDraft').value)">Send for approval</button><button class="btn ghost" onclick="copyText('waDraft')">Copy</button></div></div>
+</div></section>
+
+<section id="drive"><div class="card"><h2>Drive document search</h2><p class="mut">Ask for a file in simple words. In the paid setup this searches your real Google Drive.</p>
+<label>Search documents</label><div class="row"><input id="driveQ" placeholder="Try: price, invoice, warranty, supplier" oninput="searchDrive()"><button class="btn" onclick="searchDrive()">Search</button></div>
+<div id="driveResults"></div></div></section>
+
+<section id="feedback"><div class="grid">
+ <div class="card"><h2>Add customer feedback</h2>
+ <label>Customer</label><input id="fbName" placeholder="Customer name">
+ <label>Feedback</label><textarea id="fbText" placeholder="What did the customer say?"></textarea>
+ <button class="btn" onclick="addFeedback()">Save feedback</button></div>
+ <div class="card"><h3>Feedback inbox</h3><div id="fbList"></div></div>
+</div></section>
+
+<section id="stock"><div class="card"><h2>Stock watch</h2><p class="mut">The agent alerts you before an item finishes. Press Restock when new stock arrives.</p><div id="stockTable"></div></div></section>
+
+<section id="social"><div class="grid">
+ <div class="card"><h2>Social media post</h2>
+ <label>Product / offer</label><input id="postProduct" value="New summer shoes — 20% off this week">
+ <label>Platform</label><select id="postPlatform"><option>Instagram</option><option>Facebook</option><option>TikTok</option></select>
+ <label>Post time</label><input id="postTime" type="time" value="19:00">
+ <button class="btn" onclick="makePost()">Write caption + set reminder</button></div>
+ <div class="card"><h3>Caption & reminders</h3><textarea id="postCaption" style="min-height:150px" placeholder="Caption will appear here."></textarea>
+ <div class="row"><button class="btn green" onclick="queueDraft('Social post',document.getElementById('postCaption').value)">Send for approval</button><button class="btn ghost" onclick="copyText('postCaption')">Copy</button></div>
+ <div id="postReminders"></div></div>
+</div></section>
+
+<section id="meeting"><div class="grid">
+ <div class="card"><h2>Meeting notes</h2><p class="mut">Write rough notes. The agent pulls out decisions and action items.</p>
+ <textarea id="meetNotes" style="min-height:200px">Supplier meeting: New stock will arrive on Friday. Ahmed will check prices of chargers. We decided to give 10% discount on covers. Sara will call the delivery company tomorrow. Next meeting Monday 11 am.</textarea>
+ <button class="btn dark" onclick="makeMeeting()">Make summary</button></div>
+ <div class="card"><h3>Summary & actions</h3><div id="meetOut"><p class="mut">Summary will appear here.</p></div></div>
+</div></section>
+
+<section id="calendar"><div class="grid">
+ <div class="card"><h2>Calendar reminder</h2>
+ <label>Reminder</label><input id="calTitle" placeholder="e.g. Pay supplier, call customer">
+ <label>Date & time</label><input id="calWhen" type="datetime-local">
+ <button class="btn" onclick="addReminder()">Add reminder</button></div>
+ <div class="card"><h3>Upcoming reminders</h3><div id="calList"></div></div>
+</div></section>
+
+<section id="invoice"><div class="grid">
+ <div class="card"><h2>Invoice maker</h2>
+ <label>Customer</label><input id="invCustomer" value="Ali Raza" oninput="render()">
+ <label>Item</label><input id="invItem" value="Mobile cover">
+ <div class="row"><div><label>Qty</label><input id="invQty" type="number" value="2" min="1"></div><div><label>Price each (Rs)</label><input id="invPrice" type="number" value="650" min="0"></div><div><label>Tax %</label><input id="invTax" type="number" value="0" min="0" oninput="render()"></div></div>
+ <button class="btn" onclick="addInvoiceItem()">Add item</button>
+ <button class="btn ghost" onclick="clearInvoice()">Clear invoice</button></div>
+ <div class="card"><h3>Invoice preview</h3><div id="invOut"><p class="mut">Add an item to see the invoice.</p></div>
+ <button class="btn teal" onclick="downloadInvoice()">Download invoice</button></div>
+</div></section>
+
+<section id="report"><div class="card"><h2>Evening report</h2><p class="mut">One message for the owner every evening: sales, feedback, stock, approvals and tomorrow's reminders.</p>
+<button class="btn dark" onclick="makeReport()">Generate today's report</button>
+<pre id="reportOut">Press the button to generate the report.</pre>
+<div class="row"><button class="btn green" onclick="queueDraft('Evening report',document.getElementById('reportOut').textContent)">Send report for approval</button><button class="btn ghost" onclick="copyText('reportOut')">Copy report</button></div></div></section>
+
+<section id="approvals"><div class="card"><h2>Approval queue</h2><p class="mut">Every email, WhatsApp reply, post and report waits here. Approve means it can be sent in the live setup. In this sample, approved items move to the Sent log below — nothing leaves your phone.</p>
+<div id="approvalList"></div><h3 style="margin-top:22px">Sent log (sample)</h3><div id="sentList"></div></div></section>
+</main>
+<footer>Built by Shahab Ullah Khattak, Founder of Nexora AI · 2026<br>Sample for demonstration. Live Gmail, Drive and WhatsApp connections are set up after purchase, with owner approval on every message.</footer>
+<div id="toast"></div>
+
+<script>
+const tabs=[['overview','Overview'],['email','Email'],['whatsapp','WhatsApp'],['drive','Drive Search'],['feedback','Feedback'],['stock','Stock'],['social','Social Post'],['meeting','Meeting Notes'],['calendar','Reminders'],['invoice','Invoice'],['report','Evening Report'],['approvals','Approvals']];
+const nav=document.getElementById('nav');
+tabs.forEach(([id,label])=>{const b=document.createElement('button');b.textContent=label;b.dataset.id=id;b.onclick=()=>go(id);nav.appendChild(b)});
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));window.scrollTo({top:0,behavior:'smooth'})}
+go('overview');
+let state=JSON.parse(localStorage.getItem('nexoraAgent')||'null')||{
+ approvals:[{type:'WhatsApp',text:'Assalam o Alaikum Fatima, size 42 available hai, price Rs 3,499 hai. Order confirm kar dun?',time:'Today 4:12 PM'}],
+ sent:[],
+ feedback:[
+  {name:'Usman',text:'Delivery was fast, quality is very good. Happy customer!',sent:'Positive'},
+  {name:'Ayesha',text:'Colour was different from the picture. I am not happy.',sent:'Negative'},
+  {name:'Bilal',text:'Price is okay, packaging can be better.',sent:'Neutral'}],
+ stock:[
+  {name:'Mobile covers',qty:8,low:15},{name:'Chargers (Type-C)',qty:42,low:15},{name:'Shoes size 42',qty:5,low:10},
+  {name:'Headphones',qty:27,low:10},{name:'Power banks',qty:3,low:8}],
+ reminders:[{title:'Supplier meeting',when:'Tomorrow 11:00 AM'},{title:'Post new shoes reel',when:'Today 7:00 PM'}],
+ posts:[{platform:'Instagram',time:'19:00',product:'New summer shoes'}],
+ invoice:[]};
+function save(){localStorage.setItem('nexoraAgent',JSON.stringify(state));render()}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function copyText(id){const el=document.getElementById(id);const v=el.value!==undefined&&el.tagName!=='PRE'?el.value:el.textContent;if(!v.trim())return toast('Nothing to copy yet');navigator.clipboard.writeText(v).then(()=>toast('Copied'))}
+function queueDraft(type,text){if(!text||!text.trim()||text.includes('Press the button'))return toast('Write the draft first');state.approvals.unshift({type,text:text.trim(),time:'Just now'});save();toast(type+' sent for your approval');go('approvals')}
+function makeEmail(){const n=document.getElementById('emailName').value.trim()||'Customer',m=document.getElementById('emailMsg').value,t=document.getElementById('emailTone').value;
+ let body='Thank you for your message. We have noted your request and our team is checking it. We will confirm the delivery time and colour change shortly. If you need anything else, please reply to this email.';
+ if(/deliver|delivery|when/i.test(m))body='Thank you for your order. Your parcel is being prepared and delivery is expected within 2 working days. We have also noted your colour change request and will confirm it before dispatch.';
+ if(t==='Short')body='Thank you for your message. Delivery is expected within 2 working days, and we have noted your colour change request. We will confirm shortly.';
+ document.getElementById('emailDraft').value=(t==='Formal'?`Dear ${n},\n\n`:`Assalam o Alaikum ${n},\n\n`)+body+'\n\nRegards,\nNexora Business Team';toast('Email draft ready — edit, then send for approval')}
+function makeWA(){const n=document.getElementById('waName').value.trim()||'Customer',f=document.getElementById('waFacts').value.trim();
+ document.getElementById('waDraft').value=`Assalam o Alaikum ${n}, shukriya message karne ke liye. ${f?f+'.':''} Agar aap confirm karein to main order book kar dun?`;toast('WhatsApp draft ready')}
+const docs=[
+ {name:'Price List 2026.pdf',type:'PDF',info:'All product prices, updated this month. Covers Rs 650, chargers Rs 1,200, shoes Rs 3,499.'},
+ {name:'Supplier Invoice — January.pdf',type:'PDF',info:'Supplier bill for chargers and power banks, payment due Friday.'},
+ {name:'Warranty Policy.docx',type:'Document',info:'7-day replacement for faulty items with receipt. No cash refund on used items.'},
+ {name:'Customer Orders Sheet',type:'Sheet',info:'Order list with names, phone numbers, delivery status.'},
+ {name:'Shop Rent Agreement.pdf',type:'PDF',info:'Rent agreement, monthly rent and renewal date.'}];
+function searchDrive(){const q=document.getElementById('driveQ').value.toLowerCase().trim();
+ const res=docs.filter(d=>!q||(d.name+' '+d.info).toLowerCase().includes(q));
+ document.getElementById('driveResults').innerHTML=res.length?res.map(d=>`<div class="item"><span class="pill">${d.type}</span> <b>${esc(d.name)}</b><p class="mut">${esc(d.info)}</p><button class="btn small ghost" onclick="toast('In live setup this opens the real Drive file')">Open file</button></div>`).join(''):'<p class="mut">No document matched. Try price, invoice or warranty.</p>'}
+function sentiment(t){t=t.toLowerCase();if(/good|great|happy|fast|excellent|love|best|shukriya|acha/.test(t))return'Positive';if(/bad|not happy|different|late|broken|poor|worst|ghalat|kharab/.test(t))return'Negative';return'Neutral'}
+function addFeedback(){const n=document.getElementById('fbName').value.trim(),t=document.getElementById('fbText').value.trim();if(!n||!t)return toast('Write customer name and feedback');
+ state.feedback.unshift({name:n,text:t,sent:sentiment(t)});document.getElementById('fbName').value='';document.getElementById('fbText').value='';save();toast('Feedback saved — agent marked it '+sentiment(t))}
+function fbReply(i){const f=state.feedback[i];const txt=f.sent==='Negative'?`Assalam o Alaikum ${f.name}, sorry for the trouble. Please share your order number, we will fix this today.`:`Assalam o Alaikum ${f.name}, thank you for your kind words. We are glad you are happy!`;
+ queueDraft('Feedback reply',txt)}
+function restock(i){state.stock[i].qty+=20;save();toast(state.stock[i].name+' restocked +20')}
+function makePost(){const p=document.getElementById('postProduct').value.trim(),pl=document.getElementById('postPlatform').value,t=document.getElementById('postTime').value;
+ if(!p)return toast('Write the product or offer');
+ document.getElementById('postCaption').value=`${p} ✨\nQuality you can trust, price you will love.\nMessage us on WhatsApp to order today.\n#Pakistan #SmallBusiness #ShopLocal #NexoraAI`;
+ state.posts.unshift({platform:pl,time:t,product:p});state.reminders.unshift({title:`Post on ${pl}: ${p}`,when:'Today '+t});save();toast('Caption ready and reminder set for '+t)}
+function makeMeeting(){const txt=document.getElementById('meetNotes').value;const lines=txt.split(/[.\n]/).map(s=>s.trim()).filter(Boolean);
+ const actions=lines.filter(l=>/will|decided|next meeting|tomorrow|friday|monday/i.test(l));
+ document.getElementById('meetOut').innerHTML='<b>Summary</b><p class="mut">'+esc(lines.slice(0,2).join('. '))+'.</p><b>Action items</b>'+(actions.length?actions.map(a=>`<div class="item">☐ ${esc(a)}</div>`).join(''):'<p class="mut">No clear action items found. Write who will do what.</p>')}
+function addReminder(){const t=document.getElementById('calTitle').value.trim(),w=document.getElementById('calWhen').value;if(!t||!w)return toast('Write reminder and choose date/time');
+ state.reminders.unshift({title:t,when:new Date(w).toLocaleString()});document.getElementById('calTitle').value='';save();toast('Reminder added')}
+function addInvoiceItem(){const item=document.getElementById('invItem').value.trim(),qty=+document.getElementById('invQty').value,price=+document.getElementById('invPrice').value;
+ if(!item||qty<1||price<0)return toast('Check item, quantity and price');state.invoice.push({item,qty,price});save();toast('Item added to invoice')}
+function clearInvoice(){state.invoice=[];save();toast('Invoice cleared')}
+function invoiceText(){const cust=document.getElementById('invCustomer').value||'Customer',tax=+document.getElementById('invTax').value||0;
+ let sub=0;const lines=state.invoice.map(i=>{sub+=i.qty*i.price;return `${i.item} x ${i.qty} = Rs ${(i.qty*i.price).toLocaleString()}`});
+ const taxAmt=Math.round(sub*tax/100);return `INVOICE — Nexora Business\nCustomer: ${cust}\nDate: ${new Date().toLocaleDateString()}\n\n${lines.join('\n')}\n\nSubtotal: Rs ${sub.toLocaleString()}\nTax (${tax}%): Rs ${taxAmt.toLocaleString()}\nTotal: Rs ${(sub+taxAmt).toLocaleString()}\n\nThank you for your business.`}
+function downloadInvoice(){if(!state.invoice.length)return toast('Add an item first');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([invoiceText()],{type:'text/plain'}));a.download='invoice.txt';a.click();toast('Invoice downloaded')}
+function makeReport(){const low=state.stock.filter(s=>s.qty<=s.low),neg=state.feedback.filter(f=>f.sent==='Negative').length,pos=state.feedback.filter(f=>f.sent==='Positive').length;
+ document.getElementById('reportOut').textContent=`Evening Report — ${new Date().toLocaleDateString()}\n\nSales today: Rs 48,650 (sample)\nCustomer feedback: ${state.feedback.length} (${pos} positive, ${neg} negative)\nLow stock: ${low.length?low.map(s=>s.name+' ('+s.qty+' left)').join(', '):'none'}\nWaiting for your approval: ${state.approvals.length} draft(s)\nReminders: ${state.reminders.slice(0,3).map(r=>r.title+' — '+r.when).join(' | ')||'none'}\n\nAgent suggestion: ${low.length?'Restock '+low[0].name+' before it finishes.':'Stock looks healthy.'} ${neg?'Reply to negative feedback first tomorrow morning.':'Customers are happy today.'}`;
+ toast('Evening report ready')}
+function decide(i,ok){const a=state.approvals.splice(i,1)[0];if(ok)state.sent.unshift({...a,time:'Approved just now'});save();toast(ok?'Approved — moved to Sent log':'Rejected and removed')}
+function render(){
+ document.getElementById('kpiApproval').textContent=state.approvals.length;
+ const low=state.stock.filter(s=>s.qty<=s.low);document.getElementById('kpiStock').textContent=low.length;
+ document.getElementById('kpiFeedback').textContent=state.feedback.length;
+ document.getElementById('kpiFeedbackSub').textContent=state.feedback.filter(f=>f.sent==='Negative').length+' negative — reply first.';
+ const alerts=[];
+ low.forEach(s=>alerts.push(['warn','Stock alert',`${s.name} only ${s.qty} left. Restock soon.`]));
+ state.feedback.filter(f=>f.sent==='Negative').forEach(f=>alerts.push(['bad','Negative feedback',`${f.name}: “${f.text}”`]));
+ if(state.approvals.length)alerts.push(['','Approval waiting',state.approvals.length+' draft(s) need your approval.']);
+ state.posts.slice(0,1).forEach(p=>alerts.push(['ok','Post reminder',`${p.platform} post at ${p.time}: ${p.product}`]));
+ document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>`<div class="item"><span class="pill ${a[0]}">${a[1]}</span><p class="mut" style="margin:6px 0 0">${esc(a[2])}</p></div>`).join(''):'<p class="mut">All clear. No alerts.</p>';
+ document.getElementById('fbList').innerHTML=state.feedback.map((f,i)=>`<div class="item"><b>${esc(f.name)}</b> <span class="pill ${f.sent==='Positive'?'ok':f.sent==='Negative'?'bad':'warn'}">${f.sent}</span><p class="mut">${esc(f.text)}</p><button class="btn small" onclick="fbReply(${i})">Draft reply</button></div>`).join('');
+ document.getElementById('stockTable').innerHTML='<table><tr><th>Item</th><th>Qty</th><th>Status</th><th></th></tr>'+state.stock.map((s,i)=>`<tr><td>${esc(s.name)}</td><td>${s.qty}</td><td>${s.qty<=s.low?'<span class="pill bad">Low — alert</span>':'<span class="pill ok">OK</span>'}</td><td><button class="btn small teal" onclick="restock(${i})">Restock +20</button></td></tr>`).join('')+'</table>';
+ document.getElementById('postReminders').innerHTML=state.posts.map(p=>`<div class="item"><span class="pill">${esc(p.platform)}</span> <b>${esc(p.time)}</b><p class="mut">${esc(p.product)}</p></div>`).join('');
+ document.getElementById('calList').innerHTML=state.reminders.length?state.reminders.map((r,i)=>`<div class="item"><b>${esc(r.title)}</b><p class="mut">${esc(r.when)}</p><button class="btn small ghost" onclick="state.reminders.splice(${i},1);save();toast('Reminder done')">Done</button></div>`).join(''):'<p class="mut">No reminders.</p>';
+ document.getElementById('invOut').innerHTML=state.invoice.length?'<pre>'+esc(invoiceText())+'</pre>':'<p class="mut">Add an item to see the invoice.</p>';
+ document.getElementById('approvalList').innerHTML=state.approvals.length?state.approvals.map((a,i)=>`<div class="item"><span class="pill">${esc(a.type)}</span> <span class="mut">${esc(a.time)}</span><p style="white-space:pre-wrap;line-height:1.55">${esc(a.text)}</p><div class="row"><button class="btn green" onclick="decide(${i},true)">Approve & send</button><button class="btn red" onclick="decide(${i},false)">Reject</button></div></div>`).join(''):'<p class="mut">Queue empty. Create a draft in Email, WhatsApp or Social Post.</p>';
+ document.getElementById('sentList').innerHTML=state.sent.length?state.sent.map(a=>`<div class="item"><span class="pill ok">${esc(a.type)} sent</span><p class="mut">${esc(a.text)}</p></div>`).join(''):'<p class="mut">Nothing sent yet.</p>';
+}
+searchDrive();render();
+</script></body></html>

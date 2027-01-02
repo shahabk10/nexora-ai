@@ -1,0 +1,12 @@
+'use strict';
+const test=require('node:test'); const assert=require('node:assert');
+const a=require('../src/agent');
+test('email draft waits for approval',()=>{const d=a.emailDraft({from:'Ali',subject:'Price?',body:'hello'});assert.equal(d.status,'pending_approval');assert.match(d.subject,/Re:/);});
+test('whatsapp draft uses price and stock facts',()=>{const d=a.whatsappDraft({name:'Ali',product:'Sugar 1kg',price:180,inStock:true});assert.match(d.body,/Rs 180/);assert.match(d.body,/in stock/);});
+test('drive search ranks matches',()=>{const r=a.driveSearch([{title:'Price List',body:'sugar rates'},{title:'Leave',body:'holiday'}],'sugar');assert.equal(r.length,1);});
+test('low stock alert',()=>{assert.equal(a.lowStock([{name:'Sugar',qty:2},{name:'Tea',qty:20}]).length,1);});
+test('sentiment + report + approval queue',()=>{assert.equal(a.sentiment('worst, broken, refund'),'negative');
+  const q=new a.ApprovalQueue();const it=q.add(a.emailDraft({}));assert.equal(q.pending().length,1);
+  q.decide(it.id,true);assert.equal(q.pending().length,0);
+  const r=a.eveningReport({sales:5000,orders:9,items:[{name:'Sugar',qty:1}],feedback:[{text:'bad'}],approvals:q.items});
+  assert.match(r.summary,/5,000/);assert.equal(r.negativeFeedback,1);});
