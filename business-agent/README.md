@@ -4,6 +4,16 @@ A working AI business agent for small businesses — shops, salons, clinics, res
 
 **Live test:** https://nexoraai.team/demos/business-agent/
 
+## What's new in v2
+- **Ask the Agent** — chat in English/Roman Urdu: sales, profit, low stock, pending orders, feedback, report, reminders, prices
+- **Orders** — add orders, Pending → Packed → Delivered, sales + 7-day chart update live
+- **Customers (CRM)** — VIP marking, search, spending history, one-tap follow-up drafts
+- **Money book** — income/expense entries and daily profit
+- **Smarter drafts** — email intent detection (delivery/price/refund/complaint), WhatsApp language choice + quick templates
+- **Stock** — search, +/- quantity, prices, stock value, reorder suggestions
+- **Feedback** — happiness score and filters; **Invoice** — discount, WhatsApp copy, print
+- **Settings + backup** — business name in every draft, export/import/reset, mobile bottom navigation, 1-minute demo button
+
 ## What works today
 - **Email reply drafts** — tone selectable, editable, queued for approval
 - **WhatsApp reply drafts** — uses real price/stock facts

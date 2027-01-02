@@ -10,3 +10,13 @@ test('sentiment + report + approval queue',()=>{assert.equal(a.sentiment('worst,
   q.decide(it.id,true);assert.equal(q.pending().length,0);
   const r=a.eveningReport({sales:5000,orders:9,items:[{name:'Sugar',qty:1}],feedback:[{text:'bad'}],approvals:q.items});
   assert.match(r.summary,/5,000/);assert.equal(r.negativeFeedback,1);});
+test('v2 intent detection',()=>{assert.equal(a.detectIntent('I want a refund, item broken'),'refund');
+  assert.equal(a.detectIntent('wholesale price for 50 pieces?'),'price');
+  assert.equal(a.detectIntent('when will delivery arrive?'),'delivery');});
+test('v2 orders, profit, reorder, ask',()=>{
+  const t=a.orderTotals([{amount:1000,status:'Pending'},{amount:2500,status:'Delivered'}]);
+  assert.equal(t.sales,3500);assert.equal(t.pending,1);
+  assert.equal(a.profit([{type:'Income',amount:5000},{type:'Expense',amount:1500}]),3500);
+  assert.ok(a.reorderQty({qty:3,low:8})>=20);
+  assert.match(a.askAgent('low stock?',{items:[{name:'Sugar',qty:1,low:5}]}),/Sugar/);
+  assert.equal(a.topCustomer([{name:'A',spent:10},{name:'B',spent:99}]).name,'B');});

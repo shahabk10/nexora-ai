@@ -56,3 +56,27 @@ class ApprovalQueue {
 }
 
 module.exports = { sentiment, emailDraft, whatsappDraft, driveSearch, lowStock, eveningReport, ApprovalQueue };
+
+/* ---- v2 additions: intent, orders, money, customers, reorder ---- */
+function detectIntent(text=''){const m=text.toLowerCase();
+  if(/refund|return|wapis/.test(m))return 'refund';
+  if(/complaint|broken|kharab|damage|wrong|late/.test(m))return 'complaint';
+  if(/price|rate|cost|discount|bulk|wholesale/.test(m))return 'price';
+  if(/deliver|delivery|track|parcel|when/.test(m))return 'delivery';
+  if(/available|stock|size|colour|color/.test(m))return 'availability';
+  return 'general';}
+const orderTotals=(orders=[])=>({count:orders.length,
+  sales:orders.reduce((a,o)=>a+Number(o.amount||0),0),
+  pending:orders.filter(o=>o.status!=='Delivered').length,
+  delivered:orders.filter(o=>o.status==='Delivered').length});
+const profit=(entries=[])=>entries.reduce((a,e)=>a+(e.type==='Income'?1:-1)*Number(e.amount||0),0);
+const reorderQty=(item={})=>Math.max(20,((item.low??5)*3)-Number(item.qty||0));
+const topCustomer=(customers=[])=>[...customers].sort((a,b)=>(b.spent||0)-(a.spent||0))[0]||null;
+function askAgent(question='',ctx={}){const t=question.toLowerCase();
+  const low=lowStock(ctx.items||[]),tot=orderTotals(ctx.orders||[]);
+  if(/stock|khatam/.test(t))return low.length?`Low stock: ${low.map(s=>`${s.name} (${s.qty} left, reorder ~${reorderQty(s)})`).join(', ')}`:'Stock is healthy.';
+  if(/profit|munafa/.test(t))return `Profit today: Rs ${profit(ctx.money||[]).toLocaleString('en-PK')}.`;
+  if(/sale|bikri/.test(t))return `Sales today: Rs ${tot.sales.toLocaleString('en-PK')} from ${tot.count} orders (${tot.pending} pending).`;
+  if(/order/.test(t))return `${tot.pending} pending order(s), ${tot.delivered} delivered.`;
+  return 'Ask me about sales, profit, stock or orders.';}
+Object.assign(module.exports,{detectIntent,orderTotals,profit,reorderQty,topCustomer,askAgent});

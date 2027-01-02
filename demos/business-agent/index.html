@@ -1,221 +1,582 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nexora Business Agent — Sample</title>
+<title>Nexora Business Agent — Live Demo</title>
+<meta name="description" content="AI business agent for small businesses: drafts, orders, customers, stock, feedback, money and evening report. Nothing sent without owner approval.">
 <style>
-:root{--navy:#0b1f4a;--blue:#1769e0;--teal:#00b8a9;--bg:#f3f6fc;--card:#fff;--ink:#14213d;--mut:#64748b;--amber:#f59e0b;--red:#e11d48;--green:#059669;--line:#e2e8f0}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:22px 18px 18px}
-.wrap{max-width:1120px;margin:auto}.brand{font-weight:900;letter-spacing:.5px}.brand span{color:#7dd3fc}
-h1{margin:8px 0 4px;font-size:clamp(24px,4vw,38px)}header p{margin:0;opacity:.9;max-width:760px;line-height:1.5}
-.badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:5px 10px;border-radius:999px;font-size:12px;margin-top:12px}
-nav{display:flex;gap:8px;overflow:auto;padding:14px 18px;position:sticky;top:0;background:rgba(243,246,252,.95);backdrop-filter:blur(8px);z-index:5}
-nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:999px;font-weight:700;cursor:pointer;color:var(--ink)}
+:root{--navy:#0a1c44;--blue:#1769e0;--sky:#38bdf8;--teal:#00a896;--bg:#eef3fb;--card:#fff;--ink:#13203c;--mut:#5b6b84;--amber:#d97706;--red:#dc2645;--green:#059669;--line:#dbe4f2;--rad:18px;--shadow:0 10px 30px rgba(13,38,84,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 420px at 85% -80px,#cfe6ff,transparent),var(--bg);color:var(--ink)}
+header{background:linear-gradient(125deg,#07163a,var(--navy) 45%,var(--blue));color:#fff;padding:26px 18px 22px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.45),transparent 65%)}
+.wrap{max-width:1160px;margin:auto;position:relative;z-index:1}.brand{font-weight:900;letter-spacing:.4px;font-size:18px}.brand span{color:var(--sky)}
+h1{margin:10px 0 6px;font-size:clamp(27px,4.5vw,42px);letter-spacing:-.5px}header p{margin:0;opacity:.92;max-width:780px;line-height:1.55}
+.heroRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.25)}
+.heroBtn{background:#fff;color:var(--navy);border:0;padding:11px 18px;border-radius:999px;font-weight:900;cursor:pointer}
+.heroBtn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+nav{display:flex;gap:8px;overflow:auto;padding:13px 18px;position:sticky;top:0;background:rgba(238,243,251,.94);backdrop-filter:blur(10px);z-index:6;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:10px 15px;border-radius:999px;font-weight:750;cursor:pointer;color:var(--ink);font-size:14px}
 nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-main{max-width:1120px;margin:auto;padding:4px 18px 40px}
-section{display:none}section.active{display:block;animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
-.card h2,.card h3{margin:0 0 8px}.mut{color:var(--mut);line-height:1.55}.kpi{font-size:32px;font-weight:900;color:var(--navy)}
-label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;background:#fff}
-textarea{min-height:96px;resize:vertical}
-.btn{background:var(--blue);color:#fff;border:0;padding:12px 16px;border-radius:12px;font-weight:800;cursor:pointer;margin-top:12px}
-.btn.teal{background:var(--teal)}.btn.dark{background:var(--navy)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.btn.red{background:var(--red)}.btn.green{background:var(--green)}.btn.small{padding:8px 11px;margin-top:0;font-size:13px}
+.nbadge{background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:6px;vertical-align:2px}
+main{max-width:1160px;margin:auto;padding:6px 18px 92px}section{display:none}section.active{display:block;animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:19px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 7px;font-size:20px}.card h3{margin:0 0 8px}.mut{color:var(--mut);line-height:1.55}.small{font-size:13px}
+.kpi{font-size:33px;font-weight:900;color:var(--navy);letter-spacing:-.5px;margin:4px 0}.kpi small{font-size:15px;color:var(--mut);font-weight:700}
+label{display:block;font-weight:750;font-size:13px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #c7d4e8;border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid #93c5fd;border-color:var(--blue)}
+textarea{min-height:92px;resize:vertical;line-height:1.5}
+.btn{background:var(--blue);color:#fff;border:0;padding:12px 17px;border-radius:12px;font-weight:850;cursor:pointer;margin-top:12px;font-size:14.5px}
+.btn:hover{filter:brightness(1.07)}.btn.teal{background:var(--teal)}.btn.dark{background:var(--navy)}.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.red{background:var(--red)}.btn.green{background:var(--green)}.btn.small{padding:8px 12px;margin-top:0;font-size:13px;border-radius:10px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row .btn{flex:0 0 auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{border:1.5px solid var(--line);background:#f4f8ff;padding:8px 13px;border-radius:999px;font-weight:700;cursor:pointer;font-size:13px;color:var(--navy)}
+.chip:hover{border-color:var(--blue)}
 .item{border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:10px;background:#fbfdff}
-.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;background:#dbeafe;color:#1e40af}
-.pill.warn{background:#fef3c7;color:#92400e}.pill.bad{background:#ffe4e6;color:#9f1239}.pill.ok{background:#d1fae5;color:#065f46}
-table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);font-size:14px}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:13px 18px;border-radius:999px;font-weight:700;transition:.3s;z-index:20;max-width:92vw;text-align:center}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:850;background:#dbeafe;color:#1e40af}
+.pill.warn{background:#fef3c7;color:#92400e}.pill.bad{background:#ffe4e6;color:#9f1239}.pill.ok{background:#d1fae5;color:#065f46}.pill.grey{background:#e8edf5;color:#475569}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+.qtyBtn{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:900;cursor:pointer}
+.bar{height:10px;background:#e8eef7;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:99px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:14px}.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.col i{display:block;width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--sky),var(--blue))}.col.today i{background:linear-gradient(180deg,#2dd4bf,var(--teal))}
+.col span{font-size:11px;color:var(--mut);font-weight:700}.col b{font-size:11px;color:var(--navy)}
+.chatBox{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding:4px 2px}
+.msg{max-width:86%;padding:12px 15px;border-radius:16px;line-height:1.55;white-space:pre-wrap;font-size:14.5px}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:5px}
+.msg.agent{align-self:flex-start;background:#eef4ff;border:1px solid var(--line);border-bottom-left-radius:5px}
+.askRow{display:flex;gap:9px;margin-top:13px}.askRow input{flex:1}.askRow .btn{margin-top:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.step{background:#f4f8ff;border:1px solid var(--line);border-radius:15px;padding:15px}.step b.num{display:inline-flex;width:27px;height:27px;border-radius:50%;background:var(--navy);color:#fff;align-items:center;justify-content:center;margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(90px);background:var(--navy);color:#fff;padding:13px 19px;border-radius:999px;font-weight:750;transition:.3s;z-index:30;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 #toast.show{transform:translateX(-50%)}
-footer{text-align:center;color:var(--mut);padding:24px;font-size:13px}
-pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:16px;border-radius:14px;line-height:1.55;overflow:auto}
-@media(max-width:640px){.row>*{flex:1 1 100%}.row .btn{flex:1 1 100%}th:nth-child(3),td:nth-child(3){display:none}}
+.bottomBar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:none;z-index:20;padding:7px 6px calc(7px + env(safe-area-inset-bottom))}
+.bottomBar button{flex:1;border:0;background:none;font:inherit;font-size:11.5px;font-weight:800;color:var(--mut);padding:7px 2px;cursor:pointer;border-radius:11px}
+.bottomBar button.active{color:var(--navy);background:#eaf1fe}.bottomBar .ic{display:block;font-size:18px;line-height:1.15}
+footer{text-align:center;color:var(--mut);padding:8px 20px 30px;font-size:13px;line-height:1.6}
+pre{white-space:pre-wrap;background:#0c1a38;color:#dbeafe;padding:17px;border-radius:14px;line-height:1.6;overflow:auto;font-size:14px}
+@media(max-width:680px){.bottomBar{display:flex}.row>*{flex:1 1 100%}.row .btn{flex:1 1 100%}th.hideM,td.hideM{display:none}main{padding-bottom:104px}.msg{max-width:94%}}
+@media print{nav,.bottomBar,header .heroRow,#toast{display:none}section{display:none!important}section.active{display:block!important}}
 </style></head><body>
-<header><div class="wrap"><div class="brand">nexora <span>AI</span></div>
-<h1>Business Agent</h1><p>Your shop assistant that drafts emails and WhatsApp replies, watches stock and customer feedback, reminds you about posts and meetings, and sends you one clear report every evening. Nothing is sent without your approval.</p>
-<span class="badge">Sample version — try every button. Real Gmail, Drive and WhatsApp connect in the paid setup.</span></div></header>
+<header><div class="wrap">
+<div class="brand">nexora <span>AI</span></div>
+<h1>Business Agent</h1>
+<p id="heroText">Your shop assistant that drafts email and WhatsApp replies, tracks orders and customers, watches stock and feedback, counts your money, and sends one clear report every evening. <b>Nothing is sent without your approval.</b></p>
+<div class="heroRow">
+<span class="badge"><span class="dot"></span> Live demo — try every button</span>
+<span class="badge">Data stays on your device</span>
+<button class="heroBtn" onclick="runDemo()">▶ Run 1-minute demo</button>
+<button class="heroBtn ghost" onclick="go('ask')">Ask the agent</button>
+</div></div></header>
 
 <nav id="nav"></nav>
 <main>
+
 <section id="overview" class="active">
  <div class="grid">
-  <div class="card"><div class="mut">Waiting for your approval</div><div class="kpi" id="kpiApproval">0</div><p class="mut">Drafts the agent prepared. You approve or reject — nothing goes out alone.</p><button class="btn" onclick="go('approvals')">Review approvals</button></div>
-  <div class="card"><div class="mut">Low stock alerts</div><div class="kpi" id="kpiStock">0</div><p class="mut">Items that may finish soon.</p><button class="btn teal" onclick="go('stock')">Check stock</button></div>
-  <div class="card"><div class="mut">Customer feedback today</div><div class="kpi" id="kpiFeedback">0</div><p class="mut" id="kpiFeedbackSub"></p><button class="btn dark" onclick="go('feedback')">See feedback</button></div>
-  <div class="card"><div class="mut">Today's sales (sample)</div><div class="kpi">Rs 48,650</div><p class="mut">Evening report will summarise sales, feedback, stock and pending work.</p><button class="btn" onclick="go('report')">Make evening report</button></div>
+  <div class="card"><div class="mut">Waiting for your approval</div><div class="kpi" id="kpiApproval">0</div><p class="mut">Drafts the agent prepared. Approve or reject — nothing goes out alone.</p><button class="btn" onclick="go('approvals')">Review approvals</button></div>
+  <div class="card"><div class="mut">Sales today</div><div class="kpi" id="kpiSales">Rs 0</div><p class="mut" id="kpiOrders"></p><button class="btn teal" onclick="go('orders')">See orders</button></div>
+  <div class="card"><div class="mut">Profit today</div><div class="kpi" id="kpiProfit">Rs 0</div><p class="mut" id="kpiMoneySub"></p><button class="btn dark" onclick="go('money')">Money book</button></div>
+  <div class="card"><div class="mut">Low stock alerts</div><div class="kpi" id="kpiStock">0</div><p class="mut" id="kpiStockSub"></p><button class="btn" onclick="go('stock')">Check stock</button></div>
  </div>
- <div class="card" style="margin-top:14px"><h2>Agent alerts for the owner</h2><p class="mut">The agent speaks first when something needs attention.</p><div id="alerts"></div></div>
+ <div class="grid2" style="margin-top:14px">
+  <div class="card"><h2>Sales — last 7 days</h2><p class="mut small">Today's bar updates live when you add orders.</p><div class="chart" id="salesChart"></div></div>
+  <div class="card"><h2>Agent alerts for the owner</h2><p class="mut small">The agent speaks first when something needs attention.</p><div id="alerts"></div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h2>How it works</h2>
+  <div class="steps">
+   <div class="step"><b class="num">1</b><br><b>Agent prepares</b><p class="mut small">Replies, captions, reports and alerts are drafted automatically from your business facts.</p></div>
+   <div class="step"><b class="num">2</b><br><b>You approve</b><p class="mut small">Every message waits in the approval queue. Edit, approve or reject in one tap.</p></div>
+   <div class="step"><b class="num">3</b><br><b>Business grows</b><p class="mut small">Orders, customers, stock and money stay organised — one evening report, zero tension.</p></div>
+  </div></div>
 </section>
 
-<section id="email"><div class="grid">
- <div class="card"><h2>Email draft</h2><p class="mut">Paste a customer email. The agent writes a polite reply for your approval.</p>
+<section id="ask"><div class="card">
+ <h2>Ask the agent</h2><p class="mut">Type in simple words — English or Roman Urdu. Try: “stock khatam honay wala hai?”, “aaj ki sales?”, “report banao”.</p>
+ <div class="chatBox" id="chatBox"></div>
+ <div class="chips">
+  <button class="chip" onclick="askQuick('Aaj ki sales kitni hai?')">Aaj ki sales?</button>
+  <button class="chip" onclick="askQuick('Low stock kya hai?')">Low stock?</button>
+  <button class="chip" onclick="askQuick('Pending orders batao')">Pending orders</button>
+  <button class="chip" onclick="askQuick('Negative feedback hai?')">Negative feedback?</button>
+  <button class="chip" onclick="askQuick('Evening report banao')">Report banao</button>
+  <button class="chip" onclick="askQuick('Profit kitna hua?')">Profit?</button>
+ </div>
+ <div class="askRow"><input id="askInput" placeholder="Agent se poochhein…" onkeydown="if(event.key==='Enter')askAgent()"><button class="btn" onclick="askAgent()">Send</button></div>
+</div></section>
+
+<section id="email"><div class="grid2">
+ <div class="card"><h2>Email draft</h2><p class="mut">Paste a customer email. The agent understands the topic — delivery, price, refund, complaint — and writes the right reply.</p>
  <label>Customer name</label><input id="emailName" value="Ali Raza">
  <label>Customer message</label><textarea id="emailMsg">Assalam o Alaikum, I ordered a mobile cover yesterday. When will it be delivered? Also, can I change the colour to black?</textarea>
+ <div class="chips">
+  <button class="chip" onclick="emailSample('price')">Price question</button>
+  <button class="chip" onclick="emailSample('refund')">Refund</button>
+  <button class="chip" onclick="emailSample('complaint')">Complaint</button>
+  <button class="chip" onclick="emailSample('bulk')">Bulk order</button>
+ </div>
  <label>Tone</label><select id="emailTone"><option>Friendly</option><option>Formal</option><option>Short</option></select>
  <button class="btn" onclick="makeEmail()">Write draft</button></div>
- <div class="card"><h3>Draft</h3><textarea id="emailDraft" style="min-height:220px" placeholder="Your draft will appear here. You can edit it before approval."></textarea>
- <div class="row"><button class="btn green" onclick="queueDraft('Email',document.getElementById('emailDraft').value)">Send for approval</button><button class="btn ghost" onclick="copyText('emailDraft')">Copy</button></div></div>
+ <div class="card"><h3>Draft <span class="pill grey" id="emailIntent"></span></h3><textarea id="emailDraft" style="min-height:235px" placeholder="Your draft will appear here. You can edit it before approval."></textarea>
+ <div class="row"><button class="btn green" onclick="queueDraft('Email',val('emailDraft'))">Send for approval</button><button class="btn ghost" onclick="copyText('emailDraft')">Copy</button></div></div>
 </div></section>
 
-<section id="whatsapp"><div class="grid">
- <div class="card"><h2>WhatsApp reply draft</h2><p class="mut">Customer messages on WhatsApp. The agent drafts the answer; you approve before it is sent.</p>
+<section id="whatsapp"><div class="grid2">
+ <div class="card"><h2>WhatsApp reply draft</h2><p class="mut">Customer messages on WhatsApp. The agent drafts the answer from your facts; you approve before it is sent.</p>
  <label>Customer name</label><input id="waName" value="Fatima">
  <label>WhatsApp message</label><textarea id="waMsg">Bhai, ye shoes size 42 mein available hain? Price bhi bata dein.</textarea>
- <label>Answer facts (price, stock, timing)</label><input id="waFacts" value="Size 42 available, Rs 3,499, delivery 2 days">
+ <label>Answer facts (price, stock, timing)</label><input id="waFacts" value="Size 42 available, Rs 3,499, delivery 2 days, cash on delivery available">
+ <label>Reply language</label><select id="waLang"><option>Roman Urdu</option><option>English</option><option>Urdu script mix</option></select>
+ <div class="chips">
+  <button class="chip" onclick="waTemplate('cod')">Cash on delivery</button>
+  <button class="chip" onclick="waTemplate('location')">Shop location</button>
+  <button class="chip" onclick="waTemplate('timing')">Shop timing</button>
+  <button class="chip" onclick="waTemplate('discount')">Discount reply</button>
+ </div>
  <button class="btn teal" onclick="makeWA()">Write WhatsApp draft</button></div>
- <div class="card"><h3>Draft</h3><textarea id="waDraft" style="min-height:200px" placeholder="WhatsApp draft will appear here."></textarea>
- <div class="row"><button class="btn green" onclick="queueDraft('WhatsApp',document.getElementById('waDraft').value)">Send for approval</button><button class="btn ghost" onclick="copyText('waDraft')">Copy</button></div></div>
+ <div class="card"><h3>Draft</h3><textarea id="waDraft" style="min-height:210px" placeholder="WhatsApp draft will appear here."></textarea>
+ <div class="row"><button class="btn green" onclick="queueDraft('WhatsApp',val('waDraft'))">Send for approval</button><button class="btn ghost" onclick="copyText('waDraft')">Copy</button></div>
+ <p class="mut small">In the live setup this connects to your WhatsApp Business number. Every reply still waits for your approval.</p></div>
 </div></section>
 
-<section id="drive"><div class="card"><h2>Drive document search</h2><p class="mut">Ask for a file in simple words. In the paid setup this searches your real Google Drive.</p>
-<label>Search documents</label><div class="row"><input id="driveQ" placeholder="Try: price, invoice, warranty, supplier" oninput="searchDrive()"><button class="btn" onclick="searchDrive()">Search</button></div>
-<div id="driveResults"></div></div></section>
+<section id="orders"><div class="grid2">
+ <div class="card"><h2>Add order</h2>
+ <label>Customer</label><input id="ordCustomer" placeholder="Customer name">
+ <label>Item</label><input id="ordItem" placeholder="e.g. Shoes size 42">
+ <div class="row"><div><label>Amount (Rs)</label><input id="ordAmount" type="number" min="0" placeholder="3499"></div>
+ <div><label>Status</label><select id="ordStatus"><option>Pending</option><option>Packed</option><option>Delivered</option></select></div></div>
+ <button class="btn" onclick="addOrder()">Add order</button>
+ <p class="mut small">Sales, chart and evening report update automatically.</p></div>
+ <div class="card"><h3>Today's orders</h3><div id="orderList"></div></div>
+</div></section>
 
-<section id="feedback"><div class="grid">
+<section id="customers"><div class="card">
+ <h2>Customers</h2><p class="mut">Your regulars, their spending, and one-tap follow-up drafts. The agent reminds you who has not ordered for a while.</p>
+ <div class="row"><input id="custSearch" placeholder="Search customer…" oninput="render()"><button class="btn ghost" onclick="document.getElementById('custSearch').value='';render()">Clear</button></div>
+ <div id="custList"></div>
+ <h3 style="margin-top:20px">Add customer</h3>
+ <div class="row"><input id="custName" placeholder="Name"><input id="custPhone" placeholder="Phone / WhatsApp"><input id="custNote" placeholder="Note (size, city…)"></div>
+ <button class="btn teal" onclick="addCustomer()">Add customer</button>
+</div></section>
+
+<section id="drive"><div class="card"><h2>Document search</h2><p class="mut">Ask for a file in simple words — the agent finds it and answers from inside the document. In the paid setup this searches your real Google Drive.</p>
+<label>Search documents</label><div class="row"><input id="driveQ" placeholder="Try: price, invoice, warranty, supplier, rent" oninput="searchDrive()"><button class="btn" onclick="searchDrive()">Search</button></div>
+<div id="driveAnswer"></div><div id="driveResults"></div></div></section>
+
+<section id="feedback"><div class="grid2">
  <div class="card"><h2>Add customer feedback</h2>
  <label>Customer</label><input id="fbName" placeholder="Customer name">
  <label>Feedback</label><textarea id="fbText" placeholder="What did the customer say?"></textarea>
- <button class="btn" onclick="addFeedback()">Save feedback</button></div>
- <div class="card"><h3>Feedback inbox</h3><div id="fbList"></div></div>
+ <button class="btn" onclick="addFeedback()">Save feedback</button>
+ <h3 style="margin-top:20px">Happiness score</h3><div id="fbScore"></div></div>
+ <div class="card"><h3>Feedback inbox</h3>
+ <div class="chips" style="margin:0 0 6px">
+  <button class="chip" onclick="fbFilter='All';render()">All</button>
+  <button class="chip" onclick="fbFilter='Positive';render()">Positive</button>
+  <button class="chip" onclick="fbFilter='Negative';render()">Negative</button>
+  <button class="chip" onclick="fbFilter='Neutral';render()">Neutral</button>
+ </div><div id="fbList"></div></div>
 </div></section>
 
-<section id="stock"><div class="card"><h2>Stock watch</h2><p class="mut">The agent alerts you before an item finishes. Press Restock when new stock arrives.</p><div id="stockTable"></div></div></section>
+<section id="stock"><div class="card"><h2>Stock watch</h2><p class="mut">The agent alerts you before an item finishes and suggests how much to reorder. Use + / − as stock moves.</p>
+<div class="row"><input id="stockSearch" placeholder="Search item…" oninput="render()"></div>
+<div id="stockTable"></div>
+<h3 style="margin-top:20px">Add item</h3>
+<div class="row"><input id="stkName" placeholder="Item name"><input id="stkQty" type="number" placeholder="Qty" min="0"><input id="stkPrice" type="number" placeholder="Price Rs" min="0"><input id="stkLow" type="number" placeholder="Alert below" min="0"></div>
+<button class="btn teal" onclick="addStock()">Add item</button>
+<p class="mut small" id="stockValue"></p></div></section>
 
-<section id="social"><div class="grid">
+<section id="money"><div class="grid2">
+ <div class="card"><h2>Money book</h2><p class="mut">Daily income and expense. The agent counts profit for the evening report — no notebook needed.</p>
+ <div class="kpi" id="moneyProfit">Rs 0</div><p class="mut" id="moneySub"></p>
+ <label>Type</label><select id="monType"><option>Income</option><option>Expense</option></select>
+ <label>Detail</label><input id="monNote" placeholder="e.g. Supplier payment, shop rent, cash sale">
+ <label>Amount (Rs)</label><input id="monAmount" type="number" min="0" placeholder="5000">
+ <button class="btn" onclick="addMoney()">Add entry</button></div>
+ <div class="card"><h3>Today's entries</h3><div id="moneyList"></div></div>
+</div></section>
+
+<section id="social"><div class="grid2">
  <div class="card"><h2>Social media post</h2>
  <label>Product / offer</label><input id="postProduct" value="New summer shoes — 20% off this week">
- <label>Platform</label><select id="postPlatform"><option>Instagram</option><option>Facebook</option><option>TikTok</option></select>
+ <label>Platform</label><select id="postPlatform" onchange="postHint()"><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>WhatsApp Status</option></select>
  <label>Post time</label><input id="postTime" type="time" value="19:00">
+ <p class="mut small" id="postHint"></p>
  <button class="btn" onclick="makePost()">Write caption + set reminder</button></div>
- <div class="card"><h3>Caption & reminders</h3><textarea id="postCaption" style="min-height:150px" placeholder="Caption will appear here."></textarea>
- <div class="row"><button class="btn green" onclick="queueDraft('Social post',document.getElementById('postCaption').value)">Send for approval</button><button class="btn ghost" onclick="copyText('postCaption')">Copy</button></div>
+ <div class="card"><h3>Caption & reminders</h3><textarea id="postCaption" style="min-height:155px" placeholder="Caption will appear here."></textarea>
+ <div class="row"><button class="btn green" onclick="queueDraft('Social post',val('postCaption'))">Send for approval</button><button class="btn ghost" onclick="copyText('postCaption')">Copy</button></div>
  <div id="postReminders"></div></div>
 </div></section>
 
-<section id="meeting"><div class="grid">
- <div class="card"><h2>Meeting notes</h2><p class="mut">Write rough notes. The agent pulls out decisions and action items.</p>
- <textarea id="meetNotes" style="min-height:200px">Supplier meeting: New stock will arrive on Friday. Ahmed will check prices of chargers. We decided to give 10% discount on covers. Sara will call the delivery company tomorrow. Next meeting Monday 11 am.</textarea>
+<section id="meeting"><div class="grid2">
+ <div class="card"><h2>Meeting notes</h2><p class="mut">Write rough notes. The agent pulls out decisions, who will do what, and deadlines.</p>
+ <textarea id="meetNotes" style="min-height:205px">Supplier meeting: New stock will arrive on Friday. Ahmed will check prices of chargers. We decided to give 10% discount on covers. Sara will call the delivery company tomorrow. Next meeting Monday 11 am.</textarea>
  <button class="btn dark" onclick="makeMeeting()">Make summary</button></div>
- <div class="card"><h3>Summary & actions</h3><div id="meetOut"><p class="mut">Summary will appear here.</p></div></div>
+ <div class="card"><h3>Summary & actions</h3><div id="meetOut"><p class="mut">Summary will appear here.</p></div>
+ <div class="row"><button class="btn green" onclick="queueDraft('Meeting summary',document.getElementById('meetOut').innerText)">Send for approval</button></div></div>
 </div></section>
 
-<section id="calendar"><div class="grid">
- <div class="card"><h2>Calendar reminder</h2>
+<section id="calendar"><div class="grid2">
+ <div class="card"><h2>Reminder</h2>
  <label>Reminder</label><input id="calTitle" placeholder="e.g. Pay supplier, call customer">
  <label>Date & time</label><input id="calWhen" type="datetime-local">
+ <div class="chips">
+  <button class="chip" onclick="quickReminder('Pay supplier bill')">Supplier bill</button>
+  <button class="chip" onclick="quickReminder('Restock low items')">Restock</button>
+  <button class="chip" onclick="quickReminder('Post social media reel')">Post reel</button>
+ </div>
  <button class="btn" onclick="addReminder()">Add reminder</button></div>
  <div class="card"><h3>Upcoming reminders</h3><div id="calList"></div></div>
 </div></section>
 
-<section id="invoice"><div class="grid">
+<section id="invoice"><div class="grid2">
  <div class="card"><h2>Invoice maker</h2>
  <label>Customer</label><input id="invCustomer" value="Ali Raza" oninput="render()">
  <label>Item</label><input id="invItem" value="Mobile cover">
- <div class="row"><div><label>Qty</label><input id="invQty" type="number" value="2" min="1"></div><div><label>Price each (Rs)</label><input id="invPrice" type="number" value="650" min="0"></div><div><label>Tax %</label><input id="invTax" type="number" value="0" min="0" oninput="render()"></div></div>
+ <div class="row"><div><label>Qty</label><input id="invQty" type="number" value="2" min="1"></div><div><label>Price each (Rs)</label><input id="invPrice" type="number" value="650" min="0"></div></div>
+ <div class="row"><div><label>Discount %</label><input id="invDisc" type="number" value="0" min="0" max="90" oninput="render()"></div><div><label>Tax %</label><input id="invTax" type="number" value="0" min="0" oninput="render()"></div></div>
  <button class="btn" onclick="addInvoiceItem()">Add item</button>
  <button class="btn ghost" onclick="clearInvoice()">Clear invoice</button></div>
  <div class="card"><h3>Invoice preview</h3><div id="invOut"><p class="mut">Add an item to see the invoice.</p></div>
- <button class="btn teal" onclick="downloadInvoice()">Download invoice</button></div>
+ <div class="row"><button class="btn teal" onclick="downloadInvoice()">Download</button><button class="btn ghost" onclick="copyInvoice()">Copy for WhatsApp</button><button class="btn dark" onclick="printInvoice()">Print</button></div></div>
 </div></section>
 
-<section id="report"><div class="card"><h2>Evening report</h2><p class="mut">One message for the owner every evening: sales, feedback, stock, approvals and tomorrow's reminders.</p>
+<section id="report"><div class="card"><h2>Evening report</h2><p class="mut">One message for the owner every evening: sales, orders, profit, feedback, stock, approvals and tomorrow's reminders — with the agent's suggestion for tomorrow.</p>
 <button class="btn dark" onclick="makeReport()">Generate today's report</button>
 <pre id="reportOut">Press the button to generate the report.</pre>
-<div class="row"><button class="btn green" onclick="queueDraft('Evening report',document.getElementById('reportOut').textContent)">Send report for approval</button><button class="btn ghost" onclick="copyText('reportOut')">Copy report</button></div></div></section>
+<div class="row"><button class="btn green" onclick="queueDraft('Evening report',document.getElementById('reportOut').textContent)">Send report for approval</button><button class="btn ghost" onclick="copyText('reportOut')">Copy report</button><button class="btn ghost" onclick="downloadReport()">Download</button></div></div></section>
 
-<section id="approvals"><div class="card"><h2>Approval queue</h2><p class="mut">Every email, WhatsApp reply, post and report waits here. Approve means it can be sent in the live setup. In this sample, approved items move to the Sent log below — nothing leaves your phone.</p>
-<div id="approvalList"></div><h3 style="margin-top:22px">Sent log (sample)</h3><div id="sentList"></div></div></section>
+<section id="approvals"><div class="card"><h2>Approval queue</h2><p class="mut">Every email, WhatsApp reply, post and report waits here. You can edit before approving. In this demo, approved items move to the Sent log — nothing leaves your phone.</p>
+<div class="row"><button class="btn green" onclick="approveAll()">Approve all</button><button class="btn ghost" onclick="state.sent=[];save();toast('Sent log cleared')">Clear sent log</button></div>
+<div id="approvalList"></div><h3 style="margin-top:24px">Sent log (demo)</h3><div id="sentList"></div></div></section>
+
+<section id="settings"><div class="grid2">
+ <div class="card"><h2>Business settings</h2><p class="mut">Your business name appears in drafts, invoices and reports automatically.</p>
+ <label>Business name</label><input id="setBiz">
+ <label>Owner name</label><input id="setOwner">
+ <label>City</label><input id="setCity">
+ <label>Shop timing</label><input id="setTiming">
+ <button class="btn" onclick="saveSettings()">Save settings</button></div>
+ <div class="card"><h3>Your data</h3><p class="mut">Everything in this demo is saved only on this device. Back it up or move it to another phone.</p>
+ <button class="btn dark" onclick="exportData()">Download backup (JSON)</button>
+ <label>Restore backup</label><input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)">
+ <button class="btn red" onclick="resetDemo()">Reset demo data</button>
+ <h3 style="margin-top:20px">Live setup includes</h3>
+ <p class="mut">✓ Real Gmail + Google Drive connection<br>✓ WhatsApp Business number<br>✓ Automatic evening report on WhatsApp<br>✓ Owner alerts for stock, feedback and post time<br>✓ Approval on every outgoing message</p></div>
+</div></section>
 </main>
-<footer>Built by Shahab Ullah Khattak, Founder of Nexora AI · 2026<br>Sample for demonstration. Live Gmail, Drive and WhatsApp connections are set up after purchase, with owner approval on every message.</footer>
-<div id="toast"></div>
 
+<footer><span id="footBiz">Built by Shahab Ullah Khattak, Founder of Nexora AI · © 2026 Nexora AI</span><br>
+Live demo — Gmail, Drive and WhatsApp connect in the paid setup, with owner approval on every message.<br>
+<a href="https://nexoraai.team/" style="color:var(--blue);font-weight:800">nexoraai.team</a></footer>
+
+<div class="bottomBar" id="bottomBar"></div>
+<div id="toast"></div>
 <script>
-const tabs=[['overview','Overview'],['email','Email'],['whatsapp','WhatsApp'],['drive','Drive Search'],['feedback','Feedback'],['stock','Stock'],['social','Social Post'],['meeting','Meeting Notes'],['calendar','Reminders'],['invoice','Invoice'],['report','Evening Report'],['approvals','Approvals']];
-const nav=document.getElementById('nav');
-tabs.forEach(([id,label])=>{const b=document.createElement('button');b.textContent=label;b.dataset.id=id;b.onclick=()=>go(id);nav.appendChild(b)});
-function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));window.scrollTo({top:0,behavior:'smooth'})}
-go('overview');
-let state=JSON.parse(localStorage.getItem('nexoraAgent')||'null')||{
- approvals:[{type:'WhatsApp',text:'Assalam o Alaikum Fatima, size 42 available hai, price Rs 3,499 hai. Order confirm kar dun?',time:'Today 4:12 PM'}],
+const $=id=>document.getElementById(id), val=id=>$(id).value;
+const tabs=[['overview','Overview','⌂'],['ask','Ask Agent','✦'],['email','Email','✉'],['whatsapp','WhatsApp','◉'],['orders','Orders','▦'],['customers','Customers','☺'],['drive','Documents','▤'],['feedback','Feedback','★'],['stock','Stock','▥'],['money','Money','Rs'],['social','Social Post','▶'],['meeting','Meeting','☰'],['calendar','Reminders','◷'],['invoice','Invoice','🧾'],['report','Report','▧'],['approvals','Approvals','✓'],['settings','Settings','⚙']];
+const nav=$('nav');
+tabs.forEach(([id,label])=>{const b=document.createElement('button');b.innerHTML=label+(id==='approvals'?'<span class="nbadge" id="navBadge" style="display:none"></span>':'');b.dataset.id=id;b.onclick=()=>go(id);nav.appendChild(b)});
+[['overview','Home','⌂'],['ask','Ask','✦'],['orders','Orders','▦'],['approvals','Approve','✓'],['report','Report','▧']].forEach(([id,label,ic])=>{
+ const b=document.createElement('button');b.innerHTML='<span class="ic">'+ic+'</span>'+label;b.dataset.id=id;b.onclick=()=>go(id);$('bottomBar').appendChild(b)});
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id));
+ document.querySelectorAll('nav button,.bottomBar button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+ const nb=document.querySelector('nav button[data-id="'+id+'"]');if(nb)nb.scrollIntoView({inline:'center',block:'nearest'});
+ window.scrollTo({top:0,behavior:'smooth'})}
+
+function seed(){return {
+ settings:{biz:'Nexora Business',owner:'Owner',city:'Islamabad',timing:'10 AM – 10 PM'},
+ approvals:[{type:'WhatsApp',text:'Assalam o Alaikum Fatima, size 42 available hai, price Rs 3,499 hai, cash on delivery bhi hai. Order confirm kar dun?',time:'Today 4:12 PM'}],
  sent:[],
+ orders:[
+  {customer:'Ali Raza',item:'Mobile cover + charger',amount:12400,status:'Delivered',time:'10:24 AM'},
+  {customer:'Fatima Noor',item:'Shoes size 42',amount:9850,status:'Packed',time:'12:05 PM'},
+  {customer:'Usman Tariq',item:'Headphones',amount:15600,status:'Pending',time:'2:41 PM'},
+  {customer:'Ayesha Khan',item:'Power bank + cable',amount:10800,status:'Pending',time:'4:18 PM'}],
+ customers:[
+  {name:'Ali Raza',phone:'03xx-xxxx123',note:'Regular, cover size large',spent:38400,orders:9,last:'Today'},
+  {name:'Fatima Noor',phone:'03xx-xxxx456',note:'Shoes size 42, COD',spent:21750,orders:5,last:'Today'},
+  {name:'Usman Tariq',phone:'03xx-xxxx789',note:'Price sensitive',spent:15900,orders:3,last:'12 days ago'},
+  {name:'Ayesha Khan',phone:'03xx-xxxx321',note:'Gift orders',spent:9200,orders:2,last:'21 days ago'}],
  feedback:[
   {name:'Usman',text:'Delivery was fast, quality is very good. Happy customer!',sent:'Positive'},
   {name:'Ayesha',text:'Colour was different from the picture. I am not happy.',sent:'Negative'},
-  {name:'Bilal',text:'Price is okay, packaging can be better.',sent:'Neutral'}],
+  {name:'Bilal',text:'Price is okay, packaging can be better.',sent:'Neutral'},
+  {name:'Hira',text:'Zabardast service, shukriya! Price bhi acha hai.',sent:'Positive'}],
  stock:[
-  {name:'Mobile covers',qty:8,low:15},{name:'Chargers (Type-C)',qty:42,low:15},{name:'Shoes size 42',qty:5,low:10},
-  {name:'Headphones',qty:27,low:10},{name:'Power banks',qty:3,low:8}],
+  {name:'Mobile covers',qty:8,low:15,price:650},{name:'Chargers (Type-C)',qty:42,low:15,price:1200},
+  {name:'Shoes size 42',qty:5,low:10,price:3499},{name:'Headphones',qty:27,low:10,price:4500},
+  {name:'Power banks',qty:3,low:8,price:3200},{name:'Data cables',qty:64,low:20,price:450}],
+ money:[
+  {type:'Income',note:'Cash sales (counter)',amount:18200},{type:'Income',note:'Online orders paid',amount:12400},
+  {type:'Expense',note:'Delivery rider',amount:2400},{type:'Expense',note:'Packaging material',amount:1650}],
  reminders:[{title:'Supplier meeting',when:'Tomorrow 11:00 AM'},{title:'Post new shoes reel',when:'Today 7:00 PM'}],
  posts:[{platform:'Instagram',time:'19:00',product:'New summer shoes'}],
- invoice:[]};
-function save(){localStorage.setItem('nexoraAgent',JSON.stringify(state));render()}
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
-function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function copyText(id){const el=document.getElementById(id);const v=el.value!==undefined&&el.tagName!=='PRE'?el.value:el.textContent;if(!v.trim())return toast('Nothing to copy yet');navigator.clipboard.writeText(v).then(()=>toast('Copied'))}
-function queueDraft(type,text){if(!text||!text.trim()||text.includes('Press the button'))return toast('Write the draft first');state.approvals.unshift({type,text:text.trim(),time:'Just now'});save();toast(type+' sent for your approval');go('approvals')}
-function makeEmail(){const n=document.getElementById('emailName').value.trim()||'Customer',m=document.getElementById('emailMsg').value,t=document.getElementById('emailTone').value;
- let body='Thank you for your message. We have noted your request and our team is checking it. We will confirm the delivery time and colour change shortly. If you need anything else, please reply to this email.';
- if(/deliver|delivery|when/i.test(m))body='Thank you for your order. Your parcel is being prepared and delivery is expected within 2 working days. We have also noted your colour change request and will confirm it before dispatch.';
- if(t==='Short')body='Thank you for your message. Delivery is expected within 2 working days, and we have noted your colour change request. We will confirm shortly.';
- document.getElementById('emailDraft').value=(t==='Formal'?`Dear ${n},\n\n`:`Assalam o Alaikum ${n},\n\n`)+body+'\n\nRegards,\nNexora Business Team';toast('Email draft ready — edit, then send for approval')}
-function makeWA(){const n=document.getElementById('waName').value.trim()||'Customer',f=document.getElementById('waFacts').value.trim();
- document.getElementById('waDraft').value=`Assalam o Alaikum ${n}, shukriya message karne ke liye. ${f?f+'.':''} Agar aap confirm karein to main order book kar dun?`;toast('WhatsApp draft ready')}
+ invoice:[], week:[31200,28450,35900,30100,42300,38950]}}
+let state;
+try{state=JSON.parse(localStorage.getItem('nexoraAgentV2')||'null')}catch(e){state=null}
+if(!state){state=seed();
+ try{const old=JSON.parse(localStorage.getItem('nexoraAgent')||'null');
+  if(old&&old.approvals)state.approvals=old.approvals.concat(state.approvals);
+  if(old&&old.sent)state.sent=old.sent;}catch(e){}}
+let fbFilter='All';
+function save(){try{localStorage.setItem('nexoraAgentV2',JSON.stringify(state))}catch(e){}render()}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2700)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const rs=n=>'Rs '+Math.round(Number(n)||0).toLocaleString('en-PK');
+const salesToday=()=>state.orders.reduce((a,o)=>a+Number(o.amount||0),0);
+const moneyIn=()=>state.money.filter(m=>m.type==='Income').reduce((a,m)=>a+Number(m.amount||0),0);
+const moneyOut=()=>state.money.filter(m=>m.type==='Expense').reduce((a,m)=>a+Number(m.amount||0),0);
+const lowItems=()=>state.stock.filter(s=>s.qty<=s.low);
+function copyText(id){const el=$(id);const v=(el.tagName==='PRE')?el.textContent:el.value;
+ if(!v||!v.trim())return toast('Nothing to copy yet');
+ if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>toast('Copied'));
+ else{el.select&&el.select();document.execCommand('copy');toast('Copied')}}
+function queueDraft(type,text){if(!text||!text.trim()||text.includes('Press the button'))return toast('Write the draft first');
+ state.approvals.unshift({type,text:text.trim(),time:'Just now'});save();toast(type+' sent for your approval');go('approvals')}
+
+/* ---------- Ask Agent ---------- */
+const chat=[{who:'agent',text:'Assalam o Alaikum! Main aap ka Business Agent hun. Sales, stock, orders, feedback ya report — jo poochna hai, simple words mein poochhein.'}];
+function renderChat(){$('chatBox').innerHTML=chat.map(m=>'<div class="msg '+m.who+'">'+esc(m.text)+'</div>').join('');
+ $('chatBox').scrollTop=$('chatBox').scrollHeight}
+function askQuick(q){$('askInput').value=q;askAgent()}
+function agentAnswer(q){const t=q.toLowerCase();
+ const low=lowItems(),neg=state.feedback.filter(f=>f.sent==='Negative'),pend=state.orders.filter(o=>o.status!=='Delivered');
+ if(/report/.test(t)){makeReport(true);return 'Evening report tayyar hai — Report tab mein dekh lein, approval ke liye bhej bhi sakte hain.\n\n'+$('reportOut').textContent}
+ if(/stock|khatam|inventory/.test(t))return low.length?('Low stock alert:\n'+low.map(s=>'• '+s.name+' — sirf '+s.qty+' left (reorder ~'+Math.max(20,(s.low*3)-s.qty)+' pcs)').join('\n')+'\nStock tab se restock kar lein.'):('Stock theek hai, koi item low nahi. Total stock value '+rs(state.stock.reduce((a,s)=>a+s.qty*(s.price||0),0))+'.');
+ if(/profit|munafa|paisa|money|kharcha|expense/.test(t))return 'Aaj income '+rs(moneyIn())+', expense '+rs(moneyOut())+', profit '+rs(moneyIn()-moneyOut())+'. Sales (orders) '+rs(salesToday())+' hain.';
+ if(/sale|bikri|kamai/.test(t))return 'Aaj ki sales '+rs(salesToday())+' hain, '+state.orders.length+' orders se. Delivered: '+state.orders.filter(o=>o.status==='Delivered').length+', pending/packed: '+pend.length+'.';
+ if(/order/.test(t))return pend.length?('Pending orders:\n'+pend.map(o=>'• '+o.customer+' — '+o.item+' ('+rs(o.amount)+', '+o.status+')').join('\n')):'Koi pending order nahi, sab delivered hain.';
+ if(/feedback|complaint|negative|naraz/.test(t))return neg.length?('Negative feedback '+neg.length+' hai:\n'+neg.map(f=>'• '+f.name+': "'+f.text+'"').join('\n')+'\nFeedback tab se reply draft bana lein — pehle in ko jawab dein.'):'Koi negative feedback nahi. Customers khush hain.';
+ if(/approval|approve|draft/.test(t))return state.approvals.length?(state.approvals.length+' draft(s) approval ke wait mein hain: '+state.approvals.map(a=>a.type).join(', ')+'. Approvals tab mein approve kar dein.'):'Approval queue khaali hai.';
+ if(/customer|gahak/.test(t)){const top=[...state.customers].sort((a,b)=>b.spent-a.spent)[0];
+  return 'Total '+state.customers.length+' customers. Sab se bara customer '+top.name+' hai — '+rs(top.spent)+' ki shopping, '+top.orders+' orders. Jo puranay customers hain un ko follow-up draft Customers tab se bhej sakte hain.'}
+ if(/price|rate|qeemat|kitne/.test(t)){const hit=state.stock.find(s=>t.split(/\s+/).some(w=>w.length>3&&s.name.toLowerCase().includes(w)));
+  return hit?(hit.name+' ki price '+rs(hit.price)+' hai, stock mein '+hit.qty+' available hain.'):'Price list: '+state.stock.map(s=>s.name+' '+rs(s.price)).join(' · ')}
+ if(/remind|yaad/.test(t)){const title=q.replace(/remind(er)?( me)?/i,'').trim()||'Follow up';
+  state.reminders.unshift({title:title.charAt(0).toUpperCase()+title.slice(1),when:'Tomorrow 10:00 AM'});save();
+  return 'Reminder laga diya: "'+title+'" — kal 10:00 AM. Reminders tab mein hai.'}
+ if(/post|caption|instagram|facebook|tiktok/.test(t))return 'Social Post tab mein product likhein, caption aur post-time reminder main bana dunga. Best time aam tor par sham 7–9 baje hota hai.';
+ if(/salam|hello|hi\b/.test(t))return 'Wa Alaikum Assalam! Aaj sales '+rs(salesToday())+', '+state.approvals.length+' approval pending, '+low.length+' low-stock alert. Kya karun aap ke liye?';
+ return 'Samajh gaya. Main ye kar sakta hun: sales/profit batana, low stock check, pending orders, feedback summary, evening report, reminder lagana, price batana. Ek try karein: "low stock kya hai?"'}
+function askAgent(){const q=val('askInput').trim();if(!q)return toast('Pehle sawal likhein');
+ chat.push({who:'me',text:q});$('askInput').value='';renderChat();
+ setTimeout(()=>{chat.push({who:'agent',text:agentAnswer(q)});renderChat()},350)}
+
+/* ---------- Email / WhatsApp ---------- */
+function detectIntent(m){m=m.toLowerCase();
+ if(/refund|wapis|return|paisay wapis/.test(m))return'Refund request';
+ if(/complaint|broken|kharab|damage|wrong|ghalat|not happy|late/.test(m))return'Complaint';
+ if(/price|rate|cost|kitne|discount|bulk|wholesale/.test(m))return'Price enquiry';
+ if(/deliver|delivery|when|track|parcel|order status/.test(m))return'Delivery / order status';
+ if(/available|stock|size|colour|color/.test(m))return'Availability';
+ return'General enquiry'}
+function emailSample(k){const s={price:'Assalam o Alaikum, what is the price of Type-C chargers if I buy 50 pieces for my shop? Please share wholesale rates.',
+ refund:'I received a damaged power bank yesterday. It does not charge. I want a refund or replacement please.',
+ complaint:'My order is 4 days late and nobody replied to my last email. This is very disappointing service.',
+ bulk:'We run a small store in Lahore and want a monthly supply of covers and cables. Please send your catalogue and terms.'};
+ $('emailMsg').value=s[k];toast('Sample loaded — now Write draft')}
+function makeEmail(){const n=val('emailName').trim()||'Customer',m=val('emailMsg'),t=val('emailTone'),intent=detectIntent(m),biz=state.settings.biz;
+ const bodies={
+ 'Delivery / order status':'Thank you for your order. Your parcel is being prepared and delivery is expected within 2 working days. We have noted your request and will confirm before dispatch, and we will share the tracking detail as soon as it is sent.',
+ 'Price enquiry':'Thank you for your enquiry. Our best rates are in the attached price list, and for bulk quantities we offer special wholesale pricing with delivery across Pakistan. Please tell us the quantity you need and we will confirm the final rate today.',
+ 'Refund request':'We are sorry the item reached you in this condition. Please share your order number and a photo of the item — we will arrange a replacement or refund within 7 days, as per our warranty policy. You will not have to pay any extra delivery charge.',
+ 'Complaint':'We sincerely apologise for the delay and for not replying sooner — that is not the service we want to give. We are checking your order right now and will update you today with a clear delivery time.',
+ 'Availability':'Thank you for asking. The item is available, and we can reserve it for you today. Please confirm the size/colour you want and your delivery city, and we will book your order.',
+ 'General enquiry':'Thank you for your message. We have noted your request and our team is checking it. We will confirm the details shortly. If anything is urgent, please reply to this email.'};
+ let body=bodies[intent];
+ if(t==='Short')body=body.split('. ').slice(0,2).join('. ')+'.';
+ $('emailIntent').textContent=intent;
+ $('emailDraft').value='Subject: Re: Your message — '+biz+'\n\n'+(t==='Formal'?'Dear '+n+',':'Assalam o Alaikum '+n+',')+'\n\n'+body+'\n\nRegards,\n'+biz+' Team'+(state.settings.city?', '+state.settings.city:'');
+ toast('Draft ready ('+intent+') — edit, then send for approval')}
+function waTemplate(k){const biz=state.settings.biz,tm=state.settings.timing,city=state.settings.city;
+ const s={cod:'Ji bilkul, cash on delivery available hai. Parcel milne par payment kar dein, koi advance nahi chahiye.',
+ location:'Hamari shop '+city+' mein hai. Aap location pin ke liye "location" likh kar bhej dein, main bhej deta hun. Timing: '+tm+'.',
+ timing:'Shop timing '+tm+' hai, haftay ke 7 din khuli hai. Online order 24 ghantay le lete hain.',
+ discount:'Sir, ye already best price hai quality ke hisaab se. Agar aap 2 ya zyada lein to main delivery free kar dunga.'};
+ $('waFacts').value=s[k];toast('Template loaded — Write WhatsApp draft')}
+function makeWA(){const n=val('waName').trim()||'Customer',f=val('waFacts').trim(),lang=val('waLang');
+ let txt;
+ if(lang==='English')txt='Assalam o Alaikum '+n+', thank you for your message. '+(f?f+'. ':'')+'Please confirm and I will book your order right away.';
+ else if(lang==='Urdu script mix')txt='السلام علیکم '+n+'، شکریہ میسج کرنے کے لیے۔ '+(f?f+'۔ ':'')+'اگر آپ کنفرم کریں تو میں آرڈر بک کر دوں؟';
+ else txt='Assalam o Alaikum '+n+', shukriya message karne ke liye. '+(f?f+'. ':'')+'Agar aap confirm karein to main order book kar dun?';
+ $('waDraft').value=txt;toast('WhatsApp draft ready')}
+
+/* ---------- Orders / Customers ---------- */
+function addOrder(){const c=val('ordCustomer').trim(),i=val('ordItem').trim(),a=+val('ordAmount'),s=val('ordStatus');
+ if(!c||!i||!(a>0))return toast('Customer, item aur amount likhein');
+ state.orders.unshift({customer:c,item:i,amount:a,status:s,time:'Just now'});
+ const cust=state.customers.find(x=>x.name.toLowerCase()===c.toLowerCase());
+ if(cust){cust.spent+=a;cust.orders++;cust.last='Today'}else state.customers.unshift({name:c,phone:'—',note:'New customer',spent:a,orders:1,last:'Today'});
+ $('ordCustomer').value='';$('ordItem').value='';$('ordAmount').value='';save();toast('Order added — sales updated')}
+function advanceOrder(i){const o=state.orders[i];
+ o.status=o.status==='Pending'?'Packed':o.status==='Packed'?'Delivered':'Delivered';save();
+ toast(o.customer+' order: '+o.status)}
+function addCustomer(){const n=val('custName').trim();if(!n)return toast('Customer name likhein');
+ state.customers.unshift({name:n,phone:val('custPhone').trim()||'—',note:val('custNote').trim()||'New customer',spent:0,orders:0,last:'—'});
+ $('custName').value='';$('custPhone').value='';$('custNote').value='';save();toast('Customer added')}
+function custFollowup(i){const c=state.customers[i];
+ queueDraft('WhatsApp follow-up','Assalam o Alaikum '+c.name+', umeed hai aap theek honge. '+state.settings.biz+' par nayi collection aa gayi hai aur puranay customers ke liye khaas offer hai. Agar kuch chahiye ho to bata dein, main details bhej deta hun.')}
+
+/* ---------- Documents ---------- */
 const docs=[
- {name:'Price List 2026.pdf',type:'PDF',info:'All product prices, updated this month. Covers Rs 650, chargers Rs 1,200, shoes Rs 3,499.'},
- {name:'Supplier Invoice — January.pdf',type:'PDF',info:'Supplier bill for chargers and power banks, payment due Friday.'},
+ {name:'Price List 2026.pdf',type:'PDF',info:'All product prices, updated this month. Covers Rs 650, chargers Rs 1,200, shoes Rs 3,499, headphones Rs 4,500, power banks Rs 3,200.'},
+ {name:'Supplier Invoice — January.pdf',type:'PDF',info:'Supplier bill for chargers and power banks, payment due Friday. Total Rs 86,400.'},
  {name:'Warranty Policy.docx',type:'Document',info:'7-day replacement for faulty items with receipt. No cash refund on used items.'},
  {name:'Customer Orders Sheet',type:'Sheet',info:'Order list with names, phone numbers, delivery status.'},
- {name:'Shop Rent Agreement.pdf',type:'PDF',info:'Rent agreement, monthly rent and renewal date.'}];
-function searchDrive(){const q=document.getElementById('driveQ').value.toLowerCase().trim();
- const res=docs.filter(d=>!q||(d.name+' '+d.info).toLowerCase().includes(q));
- document.getElementById('driveResults').innerHTML=res.length?res.map(d=>`<div class="item"><span class="pill">${d.type}</span> <b>${esc(d.name)}</b><p class="mut">${esc(d.info)}</p><button class="btn small ghost" onclick="toast('In live setup this opens the real Drive file')">Open file</button></div>`).join(''):'<p class="mut">No document matched. Try price, invoice or warranty.</p>'}
-function sentiment(t){t=t.toLowerCase();if(/good|great|happy|fast|excellent|love|best|shukriya|acha/.test(t))return'Positive';if(/bad|not happy|different|late|broken|poor|worst|ghalat|kharab/.test(t))return'Negative';return'Neutral'}
-function addFeedback(){const n=document.getElementById('fbName').value.trim(),t=document.getElementById('fbText').value.trim();if(!n||!t)return toast('Write customer name and feedback');
- state.feedback.unshift({name:n,text:t,sent:sentiment(t)});document.getElementById('fbName').value='';document.getElementById('fbText').value='';save();toast('Feedback saved — agent marked it '+sentiment(t))}
-function fbReply(i){const f=state.feedback[i];const txt=f.sent==='Negative'?`Assalam o Alaikum ${f.name}, sorry for the trouble. Please share your order number, we will fix this today.`:`Assalam o Alaikum ${f.name}, thank you for your kind words. We are glad you are happy!`;
- queueDraft('Feedback reply',txt)}
-function restock(i){state.stock[i].qty+=20;save();toast(state.stock[i].name+' restocked +20')}
-function makePost(){const p=document.getElementById('postProduct').value.trim(),pl=document.getElementById('postPlatform').value,t=document.getElementById('postTime').value;
- if(!p)return toast('Write the product or offer');
- document.getElementById('postCaption').value=`${p} ✨\nQuality you can trust, price you will love.\nMessage us on WhatsApp to order today.\n#Pakistan #SmallBusiness #ShopLocal #NexoraAI`;
- state.posts.unshift({platform:pl,time:t,product:p});state.reminders.unshift({title:`Post on ${pl}: ${p}`,when:'Today '+t});save();toast('Caption ready and reminder set for '+t)}
-function makeMeeting(){const txt=document.getElementById('meetNotes').value;const lines=txt.split(/[.\n]/).map(s=>s.trim()).filter(Boolean);
- const actions=lines.filter(l=>/will|decided|next meeting|tomorrow|friday|monday/i.test(l));
- document.getElementById('meetOut').innerHTML='<b>Summary</b><p class="mut">'+esc(lines.slice(0,2).join('. '))+'.</p><b>Action items</b>'+(actions.length?actions.map(a=>`<div class="item">☐ ${esc(a)}</div>`).join(''):'<p class="mut">No clear action items found. Write who will do what.</p>')}
-function addReminder(){const t=document.getElementById('calTitle').value.trim(),w=document.getElementById('calWhen').value;if(!t||!w)return toast('Write reminder and choose date/time');
- state.reminders.unshift({title:t,when:new Date(w).toLocaleString()});document.getElementById('calTitle').value='';save();toast('Reminder added')}
-function addInvoiceItem(){const item=document.getElementById('invItem').value.trim(),qty=+document.getElementById('invQty').value,price=+document.getElementById('invPrice').value;
- if(!item||qty<1||price<0)return toast('Check item, quantity and price');state.invoice.push({item,qty,price});save();toast('Item added to invoice')}
+ {name:'Shop Rent Agreement.pdf',type:'PDF',info:'Rent agreement, monthly rent Rs 45,000, renewal date 1 March.'},
+ {name:'Delivery Charges.docx',type:'Document',info:'Delivery Rs 250 in city, Rs 350 other cities. Free delivery above Rs 5,000.'}];
+function searchDrive(){const q=val('driveQ').toLowerCase().trim();
+ const scored=docs.map(d=>({d,score:q?(d.name+' '+d.info).toLowerCase().split(q).length-1:1})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+ $('driveAnswer').innerHTML=(q&&scored.length)?'<div class="item" style="background:#eef7f4;border-color:#bfe6da"><span class="pill ok">Agent answer</span><p style="margin:7px 0 0;line-height:1.55">From <b>'+esc(scored[0].d.name)+'</b>: '+esc(scored[0].d.info)+'</p></div>':'';
+ $('driveResults').innerHTML=scored.length?scored.map(x=>'<div class="item"><span class="pill">'+x.d.type+'</span> <b>'+esc(x.d.name)+'</b><p class="mut">'+esc(x.d.info)+'</p><button class="btn small ghost" onclick="toast(\'In live setup this opens the real Drive file\')">Open file</button></div>').join(''):'<p class="mut">No document matched. Try price, invoice, warranty, rent or delivery.</p>'}
+
+/* ---------- Feedback / Stock / Money ---------- */
+function sentiment(t){t=t.toLowerCase();
+ if(/good|great|happy|fast|excellent|love|best|shukriya|acha|zabardast|khush/.test(t))return'Positive';
+ if(/bad|not happy|different|late|broken|poor|worst|ghalat|kharab|naraz|refund/.test(t))return'Negative';return'Neutral'}
+function addFeedback(){const n=val('fbName').trim(),t=val('fbText').trim();if(!n||!t)return toast('Customer name aur feedback likhein');
+ state.feedback.unshift({name:n,text:t,sent:sentiment(t)});$('fbName').value='';$('fbText').value='';save();
+ toast('Feedback saved — marked '+sentiment(t))}
+function fbReply(i){const f=state.feedback[i];
+ queueDraft('Feedback reply',f.sent==='Negative'
+  ?'Assalam o Alaikum '+f.name+', sorry for the trouble. Please share your order number, we will fix this today — replacement ya refund, jo aap chahein.'
+  :'Assalam o Alaikum '+f.name+', thank you for your kind words! Aap ki khushi hi hamari kamyabi hai. Dobara zaroor aayein.')}
+function stockQty(i,d){state.stock[i].qty=Math.max(0,state.stock[i].qty+d);save()}
+function restock(i){const s=state.stock[i],qty=Math.max(20,(s.low*3)-s.qty);s.qty+=qty;save();toast(s.name+' restocked +'+qty)}
+function addStock(){const n=val('stkName').trim();if(!n)return toast('Item name likhein');
+ state.stock.push({name:n,qty:+val('stkQty')||0,price:+val('stkPrice')||0,low:+val('stkLow')||5});
+ $('stkName').value='';$('stkQty').value='';$('stkPrice').value='';$('stkLow').value='';save();toast('Item added')}
+function addMoney(){const a=+val('monAmount'),note=val('monNote').trim();
+ if(!(a>0)||!note)return toast('Detail aur amount likhein');
+ state.money.unshift({type:val('monType'),note,amount:a});$('monNote').value='';$('monAmount').value='';save();toast('Entry added')}
+
+/* ---------- Social / Meeting / Calendar ---------- */
+function postHint(){const p=val('postPlatform');
+ $('postHint').textContent={Instagram:'Best time: 7–9 PM. Reel + price in first line works best.',Facebook:'Best time: 8–10 PM. Add WhatsApp number in caption.',TikTok:'Best time: 6–8 PM. First 2 seconds mein product dikhayein.','WhatsApp Status':'Best time: 9 AM aur 8 PM. Price lazmi likhein.'}[p]||''}
+function makePost(){const p=val('postProduct').trim(),pl=val('postPlatform'),t=val('postTime');
+ if(!p)return toast('Product / offer likhein');
+ const tags={Instagram:'#Pakistan #SmallBusiness #ShopLocal #OnlineShopping #NexoraAI',Facebook:'#Pakistan #ShopLocal #CashOnDelivery',TikTok:'#fyp #Pakistan #SmallBusiness #Shopping','WhatsApp Status':''}[pl];
+ $('postCaption').value=p+' ✨\nQuality you can trust, price you will love.\nCash on delivery available — message us on WhatsApp to order today.\n'+state.settings.biz+', '+state.settings.city+'\n'+tags;
+ state.posts.unshift({platform:pl,time:t,product:p});
+ state.reminders.unshift({title:'Post on '+pl+': '+p,when:'Today '+t});save();toast('Caption ready, reminder set for '+t)}
+function makeMeeting(){const lines=val('meetNotes').split(/[.\n]/).map(s=>s.trim()).filter(Boolean);
+ const actions=lines.filter(l=>/will|decided|next meeting|tomorrow|friday|monday|deadline/i.test(l));
+ const owners=actions.map(a=>{const m=a.match(/^([A-Z][a-z]+)\s+will/);return m?m[1]:null}).filter(Boolean);
+ $('meetOut').innerHTML='<b>Summary</b><p class="mut">'+esc(lines.slice(0,2).join('. '))+'.</p><b>Action items</b>'+
+  (actions.length?actions.map(a=>'<div class="item">☐ '+esc(a)+'</div>').join(''):'<p class="mut">No clear action items. Write who will do what.</p>')+
+  (owners.length?'<p class="mut small">Owners: '+esc([...new Set(owners)].join(', '))+' — agent in ko reminder bhej sakta hai (approval ke baad).</p>':'');
+ toast('Meeting summary ready')}
+function quickReminder(t){$('calTitle').value=t;const d=new Date(Date.now()+864e5);d.setHours(10,0,0,0);
+ $('calWhen').value=d.toISOString().slice(0,16);toast('Reminder bhara gaya — Add dabayein')}
+function addReminder(){const t=val('calTitle').trim(),w=val('calWhen');if(!t||!w)return toast('Reminder aur date/time choose karein');
+ state.reminders.unshift({title:t,when:new Date(w).toLocaleString('en-PK',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})});
+ $('calTitle').value='';save();toast('Reminder added')}
+
+/* ---------- Invoice / Report ---------- */
+function addInvoiceItem(){const item=val('invItem').trim(),qty=+val('invQty'),price=+val('invPrice');
+ if(!item||qty<1||price<0)return toast('Item, quantity aur price check karein');
+ state.invoice.push({item,qty,price});save();toast('Item added')}
 function clearInvoice(){state.invoice=[];save();toast('Invoice cleared')}
-function invoiceText(){const cust=document.getElementById('invCustomer').value||'Customer',tax=+document.getElementById('invTax').value||0;
- let sub=0;const lines=state.invoice.map(i=>{sub+=i.qty*i.price;return `${i.item} x ${i.qty} = Rs ${(i.qty*i.price).toLocaleString()}`});
- const taxAmt=Math.round(sub*tax/100);return `INVOICE — Nexora Business\nCustomer: ${cust}\nDate: ${new Date().toLocaleDateString()}\n\n${lines.join('\n')}\n\nSubtotal: Rs ${sub.toLocaleString()}\nTax (${tax}%): Rs ${taxAmt.toLocaleString()}\nTotal: Rs ${(sub+taxAmt).toLocaleString()}\n\nThank you for your business.`}
-function downloadInvoice(){if(!state.invoice.length)return toast('Add an item first');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([invoiceText()],{type:'text/plain'}));a.download='invoice.txt';a.click();toast('Invoice downloaded')}
-function makeReport(){const low=state.stock.filter(s=>s.qty<=s.low),neg=state.feedback.filter(f=>f.sent==='Negative').length,pos=state.feedback.filter(f=>f.sent==='Positive').length;
- document.getElementById('reportOut').textContent=`Evening Report — ${new Date().toLocaleDateString()}\n\nSales today: Rs 48,650 (sample)\nCustomer feedback: ${state.feedback.length} (${pos} positive, ${neg} negative)\nLow stock: ${low.length?low.map(s=>s.name+' ('+s.qty+' left)').join(', '):'none'}\nWaiting for your approval: ${state.approvals.length} draft(s)\nReminders: ${state.reminders.slice(0,3).map(r=>r.title+' — '+r.when).join(' | ')||'none'}\n\nAgent suggestion: ${low.length?'Restock '+low[0].name+' before it finishes.':'Stock looks healthy.'} ${neg?'Reply to negative feedback first tomorrow morning.':'Customers are happy today.'}`;
- toast('Evening report ready')}
-function decide(i,ok){const a=state.approvals.splice(i,1)[0];if(ok)state.sent.unshift({...a,time:'Approved just now'});save();toast(ok?'Approved — moved to Sent log':'Rejected and removed')}
+function invoiceText(){const cust=val('invCustomer')||'Customer',tax=+val('invTax')||0,disc=+val('invDisc')||0;
+ let sub=0;const lines=state.invoice.map(i=>{sub+=i.qty*i.price;return i.item+' x '+i.qty+' = '+rs(i.qty*i.price)});
+ const dAmt=Math.round(sub*disc/100),taxAmt=Math.round((sub-dAmt)*tax/100);
+ return 'INVOICE — '+state.settings.biz+'\nCustomer: '+cust+'\nDate: '+new Date().toLocaleDateString('en-PK')+'\n\n'+lines.join('\n')+
+ '\n\nSubtotal: '+rs(sub)+(disc?'\nDiscount ('+disc+'%): -'+rs(dAmt):'')+'\nTax ('+tax+'%): '+rs(taxAmt)+'\nTOTAL: '+rs(sub-dAmt+taxAmt)+'\n\nThank you for your business!'}
+function downloadInvoice(){if(!state.invoice.length)return toast('Pehle item add karein');download('invoice.txt',invoiceText());toast('Invoice downloaded')}
+function copyInvoice(){if(!state.invoice.length)return toast('Pehle item add karein');
+ navigator.clipboard&&navigator.clipboard.writeText(invoiceText()).then(()=>toast('Invoice copied for WhatsApp'))}
+function printInvoice(){if(!state.invoice.length)return toast('Pehle item add karein');
+ const w=window.open('','_blank');w.document.write('<pre style="font:16px monospace;padding:30px">'+esc(invoiceText())+'</pre>');w.document.close();w.print()}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click()}
+function reportText(){const low=lowItems(),neg=state.feedback.filter(f=>f.sent==='Negative').length,
+ pos=state.feedback.filter(f=>f.sent==='Positive').length,pend=state.orders.filter(o=>o.status!=='Delivered');
+ const top=[...state.orders].sort((a,b)=>b.amount-a.amount)[0];
+ return 'Evening Report — '+state.settings.biz+' — '+new Date().toLocaleDateString('en-PK')+'\n\n'+
+ 'Sales today: '+rs(salesToday())+' ('+state.orders.length+' orders, '+pend.length+' pending)\n'+
+ (top?'Biggest order: '+top.customer+' — '+top.item+' ('+rs(top.amount)+')\n':'')+
+ 'Income: '+rs(moneyIn())+' | Expense: '+rs(moneyOut())+' | Profit: '+rs(moneyIn()-moneyOut())+'\n'+
+ 'Customer feedback: '+state.feedback.length+' ('+pos+' positive, '+neg+' negative)\n'+
+ 'Low stock: '+(low.length?low.map(s=>s.name+' ('+s.qty+' left)').join(', '):'none')+'\n'+
+ 'Waiting for your approval: '+state.approvals.length+' draft(s)\n'+
+ 'Reminders: '+(state.reminders.slice(0,3).map(r=>r.title+' — '+r.when).join(' | ')||'none')+'\n\n'+
+ 'Agent suggestion for tomorrow: '+(low.length?'Restock '+low[0].name+' before it finishes. ':'Stock looks healthy. ')+
+ (neg?'Reply to negative feedback first in the morning. ':'Customers are happy — post one offer reel in the evening.')}
+function makeReport(silent){$('reportOut').textContent=reportText();if(!silent)toast('Evening report ready')}
+function downloadReport(){makeReport(true);download('evening-report.txt',reportText());toast('Report downloaded')}
+
+/* ---------- Approvals / Demo / Settings ---------- */
+function decide(i,ok){const a=state.approvals.splice(i,1)[0];
+ if(ok)state.sent.unshift({...a,time:'Approved just now'});save();
+ toast(ok?'Approved — Sent log mein gaya':'Rejected')}
+function editApproval(i){const el=$('apprText'+i);state.approvals[i].text=el.value;save();toast('Draft updated')}
+function approveAll(){if(!state.approvals.length)return toast('Queue khaali hai');
+ state.approvals.forEach(a=>state.sent.unshift({...a,time:'Approved just now'}));state.approvals=[];save();toast('Sab approve ho gaye')}
+function runDemo(){
+ state.approvals.unshift({type:'WhatsApp',text:'Assalam o Alaikum Fatima, size 42 available hai, price Rs 3,499 hai, cash on delivery bhi hai. Order confirm kar dun?',time:'Demo — just now'});
+ state.orders.unshift({customer:'Demo Customer',item:'Shoes size 42',amount:3499,status:'Pending',time:'Just now'});
+ save();go('approvals');
+ toast('Demo: naya order + WhatsApp draft approval ke liye tayyar hai')}
+function saveSettings(){state.settings={biz:val('setBiz').trim()||'Nexora Business',owner:val('setOwner').trim(),city:val('setCity').trim(),timing:val('setTiming').trim()};
+ save();toast('Settings saved — drafts mein naya naam aayega')}
+function exportData(){download('business-agent-backup.json',JSON.stringify(state,null,2));toast('Backup downloaded')}
+function importData(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const s=JSON.parse(r.result);if(!s.settings||!s.orders)throw 0;state=s;save();toast('Backup restore ho gaya')}catch(e){toast('Ye backup file sahi nahi')}};
+ r.readAsText(f)}
+function resetDemo(){if(!confirm('Demo data reset kar dein? Aap ki entries hat jayengi.'))return;
+ state=seed();save();go('overview');toast('Demo reset ho gaya')}
+
+/* ---------- Render ---------- */
 function render(){
- document.getElementById('kpiApproval').textContent=state.approvals.length;
- const low=state.stock.filter(s=>s.qty<=s.low);document.getElementById('kpiStock').textContent=low.length;
- document.getElementById('kpiFeedback').textContent=state.feedback.length;
- document.getElementById('kpiFeedbackSub').textContent=state.feedback.filter(f=>f.sent==='Negative').length+' negative — reply first.';
+ const low=lowItems(),neg=state.feedback.filter(f=>f.sent==='Negative').length;
+ $('kpiApproval').textContent=state.approvals.length;
+ const badge=$('navBadge');if(badge){badge.style.display=state.approvals.length?'':'none';badge.textContent=state.approvals.length}
+ $('kpiSales').textContent=rs(salesToday());
+ $('kpiOrders').textContent=state.orders.length+' orders · '+state.orders.filter(o=>o.status!=='Delivered').length+' pending';
+ $('kpiProfit').textContent=rs(moneyIn()-moneyOut());
+ $('kpiMoneySub').textContent='Income '+rs(moneyIn())+' · Expense '+rs(moneyOut());
+ $('kpiStock').textContent=low.length;
+ $('kpiStockSub').textContent=low.length?low.map(s=>s.name).join(', '):'Sab items theek hain.';
+ const week=state.week.concat([salesToday()]),days=['Sat','Sun','Mon','Tue','Wed','Thu','Today'],max=Math.max(...week,1);
+ $('salesChart').innerHTML=week.map((v,i)=>'<div class="col'+(i===6?' today':'')+'"><b>'+Math.round(v/1000)+'k</b><i style="height:'+Math.max(6,Math.round(v/max*82))+'px"></i><span>'+days[i]+'</span></div>').join('');
  const alerts=[];
- low.forEach(s=>alerts.push(['warn','Stock alert',`${s.name} only ${s.qty} left. Restock soon.`]));
- state.feedback.filter(f=>f.sent==='Negative').forEach(f=>alerts.push(['bad','Negative feedback',`${f.name}: “${f.text}”`]));
- if(state.approvals.length)alerts.push(['','Approval waiting',state.approvals.length+' draft(s) need your approval.']);
- state.posts.slice(0,1).forEach(p=>alerts.push(['ok','Post reminder',`${p.platform} post at ${p.time}: ${p.product}`]));
- document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>`<div class="item"><span class="pill ${a[0]}">${a[1]}</span><p class="mut" style="margin:6px 0 0">${esc(a[2])}</p></div>`).join(''):'<p class="mut">All clear. No alerts.</p>';
- document.getElementById('fbList').innerHTML=state.feedback.map((f,i)=>`<div class="item"><b>${esc(f.name)}</b> <span class="pill ${f.sent==='Positive'?'ok':f.sent==='Negative'?'bad':'warn'}">${f.sent}</span><p class="mut">${esc(f.text)}</p><button class="btn small" onclick="fbReply(${i})">Draft reply</button></div>`).join('');
- document.getElementById('stockTable').innerHTML='<table><tr><th>Item</th><th>Qty</th><th>Status</th><th></th></tr>'+state.stock.map((s,i)=>`<tr><td>${esc(s.name)}</td><td>${s.qty}</td><td>${s.qty<=s.low?'<span class="pill bad">Low — alert</span>':'<span class="pill ok">OK</span>'}</td><td><button class="btn small teal" onclick="restock(${i})">Restock +20</button></td></tr>`).join('')+'</table>';
- document.getElementById('postReminders').innerHTML=state.posts.map(p=>`<div class="item"><span class="pill">${esc(p.platform)}</span> <b>${esc(p.time)}</b><p class="mut">${esc(p.product)}</p></div>`).join('');
- document.getElementById('calList').innerHTML=state.reminders.length?state.reminders.map((r,i)=>`<div class="item"><b>${esc(r.title)}</b><p class="mut">${esc(r.when)}</p><button class="btn small ghost" onclick="state.reminders.splice(${i},1);save();toast('Reminder done')">Done</button></div>`).join(''):'<p class="mut">No reminders.</p>';
- document.getElementById('invOut').innerHTML=state.invoice.length?'<pre>'+esc(invoiceText())+'</pre>':'<p class="mut">Add an item to see the invoice.</p>';
- document.getElementById('approvalList').innerHTML=state.approvals.length?state.approvals.map((a,i)=>`<div class="item"><span class="pill">${esc(a.type)}</span> <span class="mut">${esc(a.time)}</span><p style="white-space:pre-wrap;line-height:1.55">${esc(a.text)}</p><div class="row"><button class="btn green" onclick="decide(${i},true)">Approve & send</button><button class="btn red" onclick="decide(${i},false)">Reject</button></div></div>`).join(''):'<p class="mut">Queue empty. Create a draft in Email, WhatsApp or Social Post.</p>';
- document.getElementById('sentList').innerHTML=state.sent.length?state.sent.map(a=>`<div class="item"><span class="pill ok">${esc(a.type)} sent</span><p class="mut">${esc(a.text)}</p></div>`).join(''):'<p class="mut">Nothing sent yet.</p>';
+ low.forEach(s=>alerts.push(['warn','Stock alert',s.name+' sirf '+s.qty+' left hai. Reorder ~'+Math.max(20,(s.low*3)-s.qty)+' pcs.']));
+ state.feedback.filter(f=>f.sent==='Negative').forEach(f=>alerts.push(['bad','Negative feedback',f.name+': "'+f.text+'"']));
+ if(state.approvals.length)alerts.push(['','Approval waiting',state.approvals.length+' draft(s) aap ke approval ke wait mein hain.']);
+ state.orders.filter(o=>o.status==='Pending').slice(0,2).forEach(o=>alerts.push(['warn','Pending order',o.customer+' — '+o.item+' ('+rs(o.amount)+') pack karna hai.']));
+ state.posts.slice(0,1).forEach(p=>alerts.push(['ok','Post reminder',p.platform+' post at '+p.time+': '+p.product]));
+ $('alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="item"><span class="pill '+a[0]+'">'+a[1]+'</span><p class="mut" style="margin:6px 0 0">'+esc(a[2])+'</p></div>').join(''):'<p class="mut">All clear. No alerts.</p>';
+ $('orderList').innerHTML=state.orders.length?state.orders.map((o,i)=>'<div class="item"><b>'+esc(o.customer)+'</b> <span class="pill '+(o.status==='Delivered'?'ok':o.status==='Packed'?'warn':'bad')+'">'+o.status+'</span><p class="mut" style="margin:5px 0">'+esc(o.item)+' · <b>'+rs(o.amount)+'</b> · '+esc(o.time)+'</p>'+(o.status!=='Delivered'?'<button class="btn small teal" onclick="advanceOrder('+i+')">'+(o.status==='Pending'?'Mark Packed':'Mark Delivered')+'</button> ':'')+'<button class="btn small ghost" onclick="state.orders.splice('+i+',1);save();toast(\'Order removed\')">Remove</button></div>').join(''):'<p class="mut">No orders yet.</p>';
+ const cq=(val('custSearch')||'').toLowerCase();
+ $('custList').innerHTML=state.customers.filter(c=>!cq||(c.name+' '+c.note).toLowerCase().includes(cq)).map(c=>{
+  const i=state.customers.indexOf(c);
+  return '<div class="item"><b>'+esc(c.name)+'</b> '+(c.spent>=20000?'<span class="pill ok">VIP</span>':'')+' <span class="pill grey">'+esc(c.last)+'</span><p class="mut" style="margin:5px 0">'+esc(c.phone)+' · '+esc(c.note)+'<br>Spent <b>'+rs(c.spent)+'</b> · '+c.orders+' orders</p><button class="btn small" onclick="custFollowup('+i+')">Follow-up draft</button></div>'}).join('')||'<p class="mut">No customer matched.</p>';
+ const pos=state.feedback.filter(f=>f.sent==='Positive').length,total=state.feedback.length||1,pct=Math.round(pos/total*100);
+ $('fbScore').innerHTML='<div class="kpi" style="font-size:26px">'+pct+'% <small>positive</small></div><div class="bar"><i style="width:'+pct+'%"></i></div><p class="mut small">'+pos+' positive · '+neg+' negative · '+state.feedback.length+' total</p>';
+ $('fbList').innerHTML=state.feedback.map((f,i)=>({f,i})).filter(x=>fbFilter==='All'||x.f.sent===fbFilter).map(x=>
+  '<div class="item"><b>'+esc(x.f.name)+'</b> <span class="pill '+(x.f.sent==='Positive'?'ok':x.f.sent==='Negative'?'bad':'warn')+'">'+x.f.sent+'</span><p class="mut">'+esc(x.f.text)+'</p><button class="btn small" onclick="fbReply('+x.i+')">Draft reply</button></div>').join('')||'<p class="mut">Is filter mein feedback nahi.</p>';
+ const sq=(val('stockSearch')||'').toLowerCase();
+ $('stockTable').innerHTML='<table><tr><th>Item</th><th>Qty</th><th class="hideM">Price</th><th>Status</th><th></th></tr>'+
+  state.stock.map((s,i)=>({s,i})).filter(x=>!sq||x.s.name.toLowerCase().includes(sq)).map(x=>
+  '<tr><td><b>'+esc(x.s.name)+'</b></td><td><button class="qtyBtn" onclick="stockQty('+x.i+',-1)">−</button> <b>'+x.s.qty+'</b> <button class="qtyBtn" onclick="stockQty('+x.i+',1)">+</button></td><td class="hideM">'+rs(x.s.price)+'</td><td>'+(x.s.qty<=x.s.low?'<span class="pill bad">Low</span>':'<span class="pill ok">OK</span>')+'</td><td><button class="btn small teal" onclick="restock('+x.i+')">Restock</button></td></tr>').join('')+'</table>';
+ $('stockValue').textContent='Total stock value: '+rs(state.stock.reduce((a,s)=>a+s.qty*(s.price||0),0))+' · '+state.stock.reduce((a,s)=>a+s.qty,0)+' items';
+ $('moneyProfit').textContent=rs(moneyIn()-moneyOut());
+ $('moneySub').textContent='Income '+rs(moneyIn())+' · Expense '+rs(moneyOut());
+ $('moneyList').innerHTML=state.money.length?state.money.map((m,i)=>'<div class="item"><span class="pill '+(m.type==='Income'?'ok':'bad')+'">'+m.type+'</span> <b>'+rs(m.amount)+'</b><p class="mut" style="margin:5px 0">'+esc(m.note)+'</p><button class="btn small ghost" onclick="state.money.splice('+i+',1);save();toast(\'Entry removed\')">Remove</button></div>').join(''):'<p class="mut">No entries.</p>';
+ $('postReminders').innerHTML=state.posts.map(p=>'<div class="item"><span class="pill">'+esc(p.platform)+'</span> <b>'+esc(p.time)+'</b><p class="mut">'+esc(p.product)+'</p></div>').join('');
+ $('calList').innerHTML=state.reminders.length?state.reminders.map((r,i)=>'<div class="item"><b>'+esc(r.title)+'</b><p class="mut">'+esc(r.when)+'</p><button class="btn small ghost" onclick="state.reminders.splice('+i+',1);save();toast(\'Reminder done\')">Done</button></div>').join(''):'<p class="mut">No reminders.</p>';
+ $('invOut').innerHTML=state.invoice.length?'<pre>'+esc(invoiceText())+'</pre>':'<p class="mut">Add an item to see the invoice.</p>';
+ $('approvalList').innerHTML=state.approvals.length?state.approvals.map((a,i)=>
+  '<div class="item"><span class="pill">'+esc(a.type)+'</span> <span class="mut">'+esc(a.time)+'</span>'+
+  '<textarea id="apprText'+i+'" style="min-height:96px;margin-top:10px">'+esc(a.text)+'</textarea>'+
+  '<div class="row"><button class="btn green" onclick="editApproval('+i+');decide('+i+',true)">Approve & send</button>'+
+  '<button class="btn ghost" onclick="editApproval('+i+')">Save edit</button>'+
+  '<button class="btn red" onclick="decide('+i+',false)">Reject</button></div></div>').join('')
+  :'<p class="mut">Queue empty. Email, WhatsApp ya Social Post se draft banayein.</p>';
+ $('sentList').innerHTML=state.sent.length?state.sent.map(a=>'<div class="item"><span class="pill ok">'+esc(a.type)+' sent</span><p class="mut">'+esc(a.text)+'</p></div>').join(''):'<p class="mut">Nothing sent yet.</p>';
+ if(document.activeElement.id.indexOf('set')!==0){
+  $('setBiz').value=state.settings.biz;$('setOwner').value=state.settings.owner||'';
+  $('setCity').value=state.settings.city||'';$('setTiming').value=state.settings.timing||''}
 }
-searchDrive();render();
+renderChat();searchDrive();postHint();render();go('overview');
 </script></body></html>
